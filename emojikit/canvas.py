@@ -249,37 +249,38 @@ class Texture:
         im.alpha_mode = "CHANNEL_PACKED"
         im.pixels.foreach_set(np.dstack([self.rgb, self.a]).astype(np.float32).ravel())
         im.pack()
-        m = ob.data.materials[0].copy()
-        ob.data.materials[0] = m
-        t = m.node_tree
-        add, link = t.nodes.new, t.links.new
-        geo, mp, tex, mix = (add("ShaderNodeNewGeometry"), add("ShaderNodeMapping"),
-                             add("ShaderNodeTexImage"), add("ShaderNodeMix"))
-        mp.vector_type = "TEXTURE"
-        mp.inputs["Location"].default_value = (self.x0, self.y0, 0)
-        mp.inputs["Scale"].default_value = (self.x1-self.x0, self.y1-self.y0, 1)
-        tex.image, tex.extension = im, "CLIP"
-        mix.data_type = "RGBA"
-        base = t.nodes["Principled BSDF"].inputs["Base Color"]
-        if base.is_linked:
-            link(base.links[0].from_socket, mix.inputs[6])
-        else:
-            mix.inputs[6].default_value = base.default_value
-        if local:
-            geo = add("ShaderNodeTexCoord")
-        link(geo.outputs["Object" if local else "Position"], mp.inputs[0])
-        link(mp.outputs[0], tex.inputs[0])
-        link(tex.outputs["Color"], mix.inputs[7])
-        link(tex.outputs["Alpha"], mix.inputs[0])
-        link(mix.outputs[2], base)
-        link(mix.outputs[2], t.nodes["Principled BSDF"].inputs["Emission Color"])
-        t.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = GLOW.get(m.name.split(".")[0], .24)
-        # Paint is matte, so reflections never fog the eyes.
-        for name in ("Coat Weight", "Specular IOR Level"):
-            sock, mr = t.nodes["Principled BSDF"].inputs[name], add("ShaderNodeMapRange")
-            mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = sock.default_value, .02
-            link(tex.outputs["Alpha"], mr.inputs["Value"])
-            link(mr.outputs[0], sock)
+        for slot in range(1 if local else len(ob.data.materials)):
+            m = ob.data.materials[slot].copy()
+            ob.data.materials[slot] = m
+            t = m.node_tree
+            add, link = t.nodes.new, t.links.new
+            geo, mp, tex, mix = (add("ShaderNodeNewGeometry"), add("ShaderNodeMapping"),
+                                 add("ShaderNodeTexImage"), add("ShaderNodeMix"))
+            mp.vector_type = "TEXTURE"
+            mp.inputs["Location"].default_value = (self.x0, self.y0, 0)
+            mp.inputs["Scale"].default_value = (self.x1-self.x0, self.y1-self.y0, 1)
+            tex.image, tex.extension = im, "CLIP"
+            mix.data_type = "RGBA"
+            base = t.nodes["Principled BSDF"].inputs["Base Color"]
+            if base.is_linked:
+                link(base.links[0].from_socket, mix.inputs[6])
+            else:
+                mix.inputs[6].default_value = base.default_value
+            if local:
+                geo = add("ShaderNodeTexCoord")
+            link(geo.outputs["Object" if local else "Position"], mp.inputs[0])
+            link(mp.outputs[0], tex.inputs[0])
+            link(tex.outputs["Color"], mix.inputs[7])
+            link(tex.outputs["Alpha"], mix.inputs[0])
+            link(mix.outputs[2], base)
+            link(mix.outputs[2], t.nodes["Principled BSDF"].inputs["Emission Color"])
+            t.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = GLOW.get(m.name.split(".")[0], .24)
+            # Paint is matte, so reflections never fog the eyes.
+            for name in ("Coat Weight", "Specular IOR Level"):
+                sock, mr = t.nodes["Principled BSDF"].inputs[name], add("ShaderNodeMapRange")
+                mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = sock.default_value, .02
+                link(tex.outputs["Alpha"], mr.inputs["Value"])
+                link(mr.outputs[0], sock)
 
 
 def studio(scene):
