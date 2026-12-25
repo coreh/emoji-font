@@ -7,6 +7,7 @@ from scipy.interpolate import LinearNDInterpolator
 
 from . import props
 from .canvas import GX, GY
+from .creatures import Creature, Shape, above, drawn, fits, oval, point_ears, whiskers, without
 from .palette import tint
 from .parts import *
 from .people import _sculpt
@@ -30,21 +31,34 @@ def adopt(c, ob, outline):
 
 # ---------------------------------------------------------------- cat
 
-CAT = blob((-.42, .62), (0, .56), (.42, .62), (.78, .2), (.74, -.36), (.4, -.74), (0, -.82), (-.4, -.74), (-.74, -.36), (-.78, .2))
+CAT_BLACK = tint("#34343E")
 
 
-def cat_head(c, coat="yellow", stripe="#E08A10", nose=-.16):
-    """The smiley's colours on 🐱's head: ears, nose and whiskers. Mouths go below y = -.35."""
-    for s in (-1, 1):
-        c.puff(poly((s*.8, .92), (s*.18, .6), (s*.76, .1), r=.05), coat, .8)
-        c.puff(poly((s*.67, .74), (s*.36, .56), (s*.65, .32), r=.03), "pink", .6)
-    c.puff(CAT, coat, .95)
-    for x, l in ((0, .27), (-.19, .2), (.19, .2)):
-        c.line([(x, .57), (x*.8, .57-l)], stripe, .13, .6)
-    for s in (-1, 1):
-        for y0, y1 in ((-.2, -.13), (-.3, -.34)):
-            c.line([(s*.5, y0), (s*.96, y1)], "#6A3A10", .03, .5)
-    c.puff(poly((-.1, nose+.05), (.1, nose+.05), (0, nose-.07), r=.025), "pink")
+def cat_head(c, muzzle=False, nose=-.16):
+    """MSN's cat: a black cap over a white face. The eyes, and brows up to y = .46, land on the white; open mouths go below
+    y = -.3. muzzle adds the cheeks and chin of a plain, closed-mouthed cat."""
+    b, sh = Creature(c, (0, 0, 0)), Shape("x")
+    pink = tint("#F49AA8")
+    inner = point_ears(sh, (.76, .93), (.16, .54), (.74, .1), inset=.11, depth=.24, r=.06)
+    sh.ell((0, -.02, 0), (.76, .66, .5)).ell((.36, -.28, .08), (.43, .4, .4), k=.15, both=True)
+    if muzzle:
+        sh.ell((.14, nose-.12, .5), (.19, .15, .16), k=.07, both=True).ell((0, nose-.31, .4), (.16, .11, .15), k=.06)
+    side = union(ell(.31, .16, .27, .33), blob((-.05, .1), (.3, .06), (.55, .04), (.66, -.2), (1.0, -.34), (1.0, -1.1), (-.05, -1.1)))
+    white = union(side, affinity.scale(side, -1, 1, origin=(0, 0))).buffer(.05).buffer(-.05)
+    b.add(sh, CAT_BLACK, [(drawn(white), "white"), (without(inner, oval((0, -.02, 0), (.73, .63, 9))), pink)])
+    b.ball((0, nose, fits(sh, 0, nose)+.03), (.11, .08, .07), pink)
+    b.done(fit=False, y=-.03)
+    whiskers(c, .46, nose-.12, length=.46)
+
+
+def cat_paw(c, x, y, s=1.0, turn=0):
+    """Raised front paw seen from the back: black, with a white sock."""
+    b, sh = Creature(c, (0, 0, turn)), Shape("x", .04)
+    sh.cap((0, -.3, 0), (0, .02, 0), .125, .15).ell((0, .1, .02), (.19, .15, .13))
+    sh.ell((.0, .22, .04), (.07, .1, .09), k=.02).ell((.12, .18, .03), (.065, .095, .08), k=.02, both=True)
+    b.add(sh, CAT_BLACK, [(above(.02), "white")], step=.012)
+    with c.at(x, y, s):
+        b.done(fit=False)
 
 
 # ---------------------------------------------------------------- monkey

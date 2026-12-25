@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 from emojikit.creatures import *
+from emojikit.masks import cat_head
 from emojikit.palette import INK, tint
 from emojikit.parts import *
 from emojikit.shapes import *
@@ -598,20 +599,9 @@ def dog_face(c):
 
 @emoji("🐱")
 def cat_face(c):
-    """MSN's black-and-white cat."""
-    b, sh = _front(c), _face()
-    ink = tint("#34343E")
-    inner = point_ears(sh, (.76, .93), (.16, .54), (.74, .1), inset=.11, depth=.24, r=.06)
-    sh.ell((0, -.02, 0), (.74, .64, .5)).ell((.36, -.26, .08), (.42, .38, .4), k=.15, both=True)
-    sh.ell((.14, -.33, .5), (.19, .15, .16), k=.07, both=True).ell((0, -.52, .4), (.16, .11, .15), k=.06)
-    half = blob((.03, .7), (.4, .95), (1, 1.1), (1.1, .2), (.8, -.14), (.46, -.12), (.16, .16))
-    mask = union(half, affinity.scale(half, -1, 1, origin=(0, 0)))
-    b.add(sh, "white", [(drawn(mask), ink), (inner, PINK)])
-    _nose(b, sh, -.21, (.11, .08, .07), PINK)
-    b.done(fit=False, y=-.03)
-    face_eyes(c, .33, .08, .86)
-    mouth(c, 0, -.36, .12, .1)
-    whiskers(c, .42, -.32, length=.5)
+    cat_head(c, muzzle=True)
+    face_eyes(c, .3, .13, .86)
+    mouth(c, 0, -.33, .12, .1)
 
 
 @emoji("🦊")
