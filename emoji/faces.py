@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from emojikit import masks, props
+from emojikit import creatures, masks, props
 from emojikit.palette import BROW, INK, MOUTH, THROAT, TONGUE, WHITE
 from emojikit.lettering import text
 from emojikit.hand import POSES, aim
@@ -921,25 +921,31 @@ def cat_pout(c):
 
 # ---------------------------------------------------------------- monkeys
 
+MONKEY_AT = (0, .09, .92)
+
+
 def monkey_smile(c):
-    m = blob((-.24, -.4), (0, -.44), (.24, -.4), (.16, -.58), (0, -.62), (-.16, -.58)); open_mouth(c, m); c.rim(m, MOUTH, .042)
+    with c.at(0, -.4):
+        open_smile(c, .25, .03, .05, .24, .3)
 
 @emoji("🙈")
 def see_no_evil(c):
-    masks.monkey_head(c); monkey_smile(c)
+    with c.at(*MONKEY_AT):
+        creatures.monkey_head(c); monkey_smile(c)
     for s in (-1, 1):
-        c.hand(masks.MONKEY_PAW, dict(POSES["raised"], arm=(-.3, -.75, -.35)), s*.29, .06, 1.12, (4, 180, s*8), .52, mirror=s < 0)
+        creatures.monkey_paw(c, (s*.28, .14, .58), s*20, (s*.68, -1.1, .4), 1.2)
 
 @emoji("🙉")
 def hear_no_evil(c):
-    with c.at(0, 0, .96):
-        masks.monkey_head(c, ears=False)
-        eyes(c, (0, .2), w=.95, h=.9); monkey_smile(c)
+    with c.at(*MONKEY_AT):
+        creatures.monkey_head(c, ears=False)
+        creatures.face_eyes(c, .27, .13, .78); monkey_smile(c)
     for s in (-1, 1):
-        c.hand(masks.MONKEY_PAW, dict(POSES["flat"], arm=(-.05, -.85, -.1)), s*.7, .1, .62, (0, 180+s*36, s*6), .5, mirror=s < 0)
+        creatures.monkey_paw(c, (s*.7, .04, .2), s*3, (s*.74, -1.1, .15), 1.17)
 
 @emoji("🙊")
 def speak_no_evil(c):
-    masks.monkey_head(c); eyes(c, (0, .2), w=.95, h=.9)
-    for s in (-1, 1):
-        c.hand(masks.MONKEY_PAW, dict(POSES["raised"], arm=(-.1, -.6, -.3)), s*.16, -.5, 1.12+.12*(s > 0), (4, 180, s*56), .47, mirror=s < 0)
+    with c.at(*MONKEY_AT):
+        creatures.monkey_head(c); creatures.face_eyes(c, .27, .15, .78)
+    for s, z in ((-1, .66), (1, .84)):
+        creatures.monkey_paw(c, (s*.13, -.39, z), s*36, (s*.56, -1.1, z-.12), 1.16)

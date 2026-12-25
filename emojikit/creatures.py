@@ -649,16 +649,63 @@ def spikes(sh, c, r, n, size, thick, a0=0, a1=360, z=0.0, k=.05, sag=0.0, jitter
     return sh
 
 
-def monkey_head(c, coat="#A5673A", skin="#F6CF9E"):
+def pale(body):
+    """tint() for creams and other near-white coats: their shadow stays soft instead of turning orange or violet."""
+    r, g, b = (int(body[i:i+2], 16) for i in (1, 3, 5))
+    warm = r >= b
+    k = (.86, .74, .64) if warm else (.68, .7, .8)
+    return tint(body, "#" + "".join(f"{round(v*q):02X}" for v, q in zip((r, g, b), k)))
+
+
+MONKEY_COAT, MONKEY_SKIN = "#A5673A", "#F6CF9E"
+
+
+def monkey_head(c, ears=True):
     """Monkey face without eyes and mouth. Paint features on it with face_eyes, c.flat, open_smile ..."""
     b, sh = Creature(c, (0, 0, 0)), Shape("x")
-    skin = tint(skin)
-    inner = round_ears(sh, .74, .06, .22, .13, -.02, .62)
+    skin, marks = pale(MONKEY_SKIN), []
+    if ears:
+        marks = [(round_ears(sh, .74, .06, .22, .13, -.02, .62), skin)]
     sh.ell((0, .06, 0), (.7, .74, .52)).ell((0, -.36, .14), (.56, .42, .42), k=.12)
     mask = union(ell(-.25, .14, .3, .36), ell(.25, .14, .3, .36), ell(0, -.42, .54, .4)).buffer(.05).buffer(-.05)
-    b.add(sh, tint(coat), [(drawn(mask), skin), (inner, skin)])
+    b.add(sh, tint(MONKEY_COAT), [(drawn(mask), skin)] + marks)
     b.done(fit=False, y=-.02)
+    c.flat(union(ell(-.055, -.21, .03, .022), ell(.055, -.21, .03, .022)), "#8A4E2C")
     return b
+
+
+def monkey_paw(c, at, turn, elbow, s=1.0, lean=0, floor=-.97):
+    """Big stubby monkey hand seen from the back, on a furry arm that comes up from elbow and is cut flat at the floor.
+    at: middle of the palm (x, y, z); turn: degrees the fingers lean to the left; lean: tips towards the viewer."""
+    b, f = Creature(c, (0, 0, 0)), Frame(at, (lean, 0, turn), s)
+    hand = Shape("x", .05)
+    hand.f = f
+    hand.ell((0, 0, 0), (.225, .2, .115))
+    for x, l in ((-.165, .27), (-.056, .33), (.056, .33), (.165, .27)):
+        hand.cap((x*.9, .06, .01), (x*1.12, l, -.015), .074, .07, k=.018)
+    b.add(hand, pale("#EDBE8C"), step=.013)
+    arm = Shape("x", .05)
+    wrist, e = f((0, -.17, -.01)), np.array(elbow, float)
+    d = (wrist-e)/np.linalg.norm(wrist-e)
+    n = np.array((d[1], -d[0], 0))
+    n /= np.linalg.norm(n)
+    arm.tube([wrist, wrist*.5 + e*.5 + n*.0, e], (.155*s, .165*s, .185*s))
+    a0 = math.degrees(math.atan2(d[1], d[0]))
+    for u, z, l in ((-.15, .0, .1), (-.09, .1, .13), (-.02, .14, .1), (.05, .13, .14), (.11, .08, .1), (.155, .0, .11)):   # ragged cuff
+        q = wrist + (n*u + (0, 0, z))*s
+        arm.cap(q - d*.03*s, q + d*(l+.03)*s - (0, 0, .02), .055*s, .008, k=.025)
+    L = np.linalg.norm(wrist-e)
+    for t in np.arange(.2, L, .15*s):                                                         # tufts down both sides
+        for k in (-1, 1):
+            q = wrist - d*t + n*k*.13*s
+            arm.cap(q, q + (n*k*.075 - d*.09)*s, .05*s, .01, k=.03)
+    arm.cut.box((0, floor-1, 0), (3, 1, 3), .01, k=.02)
+    b.add(arm, tint(MONKEY_COAT), step=.013)
+    b.done(fit=False)
+    for t, u in ((.22, -.05), (.3, .05), (.42, -.03), (.52, .06), (.64, -.05), (.74, .04)):    # fur strokes
+        q = wrist - d*t*s + n*u*s
+        if q[1] > floor+.12:
+            c.line(spline([q[:2], (q - d*.045*s + n*.008*s)[:2], (q - d*.085*s + n*.024*s)[:2]]), "#6E3E20", .026, .5)
 
 
 def tufts(n, r0, r1, turn=0, swirl=.35, soft=.03):

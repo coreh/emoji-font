@@ -15,7 +15,7 @@ WHITE_FUR = "fur"
 BLACK_FUR = tint("#33343F", "#14141C", "#6A6E86", "#0C0C12")
 GREY = tint("#9AA2BC")
 BROWN = tint("#8E5630")
-GOLDEN, GOLDEN_EAR, GOLDEN_PALE = tint("#F7BC40"), tint("#CC7F22"), tint("#FFEDBB")
+GOLDEN, GOLDEN_EAR, GOLDEN_PALE = tint("#F7BC40"), tint("#CC7F22"), pale("#FFEDBB")
 
 
 def black_nose(b, x=0, y=-.2, z=.8, r=(.13, .09, .08), mat="dark"):
@@ -607,7 +607,7 @@ def cat_face(c):
 @emoji("🦊")
 def fox(c):
     b, sh = _front(c), _face()
-    cream, ink = tint("#FFF4E4"), tint("#4A2A22")
+    cream, ink = pale("#FFF4E4"), tint("#4A2A22")
     sh.ell((0, .06, 0), (.68, .54, .45)).ell((.36, -.18, .02), (.42, .32, .34), k=.15, both=True)
     fur(sh, [(.68, -.12, 0, -12), (.62, -.3, .02, -28), (.48, -.45, .04, -48)], .22, .12, .06)
     sh.cap((0, -.18, .22), (0, -.44, .48), .36, .22, k=.16)
@@ -636,7 +636,7 @@ def lion(c):
     inner = round_ears(sh, .46, .48, .18, .13, .12)
     sh.ell((0, .02, .1), (.58, .54, .45)).ell((.26, -.24, .16), (.34, .3, .36), k=.12, both=True)
     sh.ell((.16, -.28, .5), (.21, .17, .17), k=.08, both=True).ell((0, -.48, .4), (.19, .13, .17), k=.06)
-    b.add(sh, tint("#FBB936"), [(inner, tint("#A8481C")), (oval((0, -.38, .7), (.42, .26, .5)), tint("#FFF1D2"))])
+    b.add(sh, tint("#FBB936"), [(inner, tint("#A8481C")), (oval((0, -.38, .7), (.42, .26, .5)), pale("#FFF1D2"))])
     _nose(b, sh, -.13, (.15, .1, .08), tint("#7A3420"))
     b.done(fit=False)
     face_eyes(c, .27, .15, .74)
@@ -646,7 +646,7 @@ def lion(c):
 @emoji("🐯")
 def tiger(c):
     b, sh = _front(c), _face()
-    cream, ink = tint("#FFF8EA"), tint("#35241E")
+    cream, ink = pale("#FFF8EA"), tint("#35241E")
     inner = round_ears(sh, .56, .58, .26, .16)
     sh.ell((0, .0, 0), (.76, .7, .5)).ell((.36, -.3, .1), (.42, .4, .4), k=.15, both=True)
     sh.ell((.17, -.34, .5), (.21, .17, .17), k=.08, both=True).ell((0, -.54, .38), (.2, .14, .18), k=.08)
@@ -669,7 +669,6 @@ def monkey(c):
     monkey_head(c)
     face_eyes(c, .27, .13, .78)
     with c.at(0, -.4):
-        c.flat(union(ell(-.055, .19, .03, .022), ell(.055, .19, .03, .022)), "#8A4E2C")
         open_smile(c, .34, .06, .07, .26, .3)
 
 
@@ -698,7 +697,7 @@ def cow(c):
 @emoji("🐷")
 def pig(c):
     b, sh = _front(c), _face()
-    pink, deep, hole = tint("#FBA9B4"), tint("#F0808F"), tint("#8E2F48")
+    pink, deep, hole = tint("#FBA9B4", "#D9707F"), tint("#F0808F"), tint("#8E2F48")
     sh.ell((0, -.04, 0), (.82, .74, .55)).ell((.4, -.28, .08), (.46, .42, .42), k=.15, both=True)
     b.add(sh, pink)
     e = Shape("x")
@@ -729,11 +728,11 @@ def pig_nose(c):
 @emoji("🐭")
 def mouse(c):
     b, sh = _front(c), _face()
-    coat, pale = tint("#B8BCD8"), tint("#F4F4FC")
+    coat, muzzle = tint("#B8BCD8"), pale("#F4F4FC")
     inner = round_ears(sh, .58, .5, .4, .15, -.12, .68)
     sh.ell((0, -.12, 0), (.62, .56, .5)).ell((.24, -.36, .1), (.36, .3, .36), k=.12, both=True)
     sh.ell((.11, -.44, .48), (.17, .14, .16), k=.07, both=True).ell((0, -.58, .4), (.14, .09, .14), k=.06)
-    b.add(sh, coat, [(inner, PINK), (oval((0, -.5, .6), (.36, .22, .4)), pale)])
+    b.add(sh, coat, [(inner, PINK), (oval((0, -.5, .6), (.36, .22, .4)), muzzle)])
     _nose(b, sh, -.32, (.13, .1, .1), tint("#F4788E"))
     b.done(fit=False)
     face_eyes(c, .26, .0, .76)
@@ -744,7 +743,7 @@ def mouse(c):
 @emoji("🐹")
 def hamster(c):
     b, sh = _front(c), _face()
-    cream, coat = tint("#FFF6E8"), tint("#F0A24A")
+    cream, coat = pale("#FFF6E8"), tint("#F0A24A")
     inner = round_ears(sh, .56, .58, .25, .14, -.05, .62)
     sh.ell((0, .06, 0), (.72, .66, .5)).ell((.44, -.34, .1), (.44, .4, .42), k=.15, both=True)
     sh.ell((0, -.3, .5), (.24, .18, .14), k=.1)
@@ -782,7 +781,7 @@ def rabbit(c):
 @emoji("🐨")
 def koala(c):
     b, sh = _front(c), _face()
-    coat, pale = tint("#A4A8BE"), tint("#E6E6F0")
+    coat, chin = tint("#A4A8BE"), pale("#E6E6F0")
     e = Shape("x", .04)
     e.ell((.68, .34, -.1), (.27, .29, .13), both=True)
     e.cut.ell((.66, .32, .06), (.17, .19, .08), k=.04, both=True)
@@ -790,7 +789,7 @@ def koala(c):
     b.add(e, coat, [(both(drawn(union(ell(.66, .32, .17, .19), ell(-.66, .32, .17, .19))), above(-.06, 2)), tint("#F0BCCB"))])
     sh.ell((0, .06, 0), (.68, .62, .5)).ell((.28, -.32, .05), (.46, .36, .4), k=.15, both=True)
     sh.ell((0, -.42, .36), (.28, .2, .2), k=.1)
-    b.add(sh, coat, [(oval((0, -.62, .4), (.4, .22, .5)), pale)])
+    b.add(sh, coat, [(oval((0, -.62, .4), (.4, .22, .5)), chin)])
     n = Shape("x")
     n.cap((0, .06, .48), (0, -.2, .56), .11, .185)
     b.add(n, "dark")
