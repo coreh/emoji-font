@@ -7,7 +7,7 @@ from scipy.interpolate import LinearNDInterpolator
 
 from . import props
 from .canvas import GX, GY
-from .creatures import Creature, Shape, above, drawn, fits, oval, point_ears, whiskers, without
+from .creatures import Creature, Frame, Shape, drawn, fits, oval, point_ears, whiskers, without
 from .palette import tint
 from .parts import *
 from .people import _sculpt
@@ -51,14 +51,17 @@ def cat_head(c, muzzle=False, nose=-.16):
     whiskers(c, .46, nose-.12, length=.46)
 
 
-def cat_paw(c, x, y, s=1.0, turn=0):
-    """Raised front paw seen from the back: black, with a white sock."""
-    b, sh = Creature(c, (0, 0, turn)), Shape("x", .04)
-    sh.cap((0, -.3, 0), (0, .02, 0), .125, .15).ell((0, .1, .02), (.19, .15, .13))
-    sh.ell((.0, .22, .04), (.07, .1, .09), k=.02).ell((.12, .18, .03), (.065, .095, .08), k=.02, both=True)
-    b.add(sh, CAT_BLACK, [(above(.02), "white")], step=.012)
-    with c.at(x, y, s):
-        b.done(fit=False)
+def cat_paw(c, at, turn=0, s=1.0, floor=-.95):
+    """Open front paw laid flat on something, seen from its black back: toes up and spread, foreleg cut at the floor."""
+    b, sh = Creature(c, (0, 0, 0)), Shape("x", .05)
+    sh.f = Frame(at, (0, 0, turn), s)
+    sh.ell((0, 0, 0), (.2, .19, .09))
+    sh.ell((.062, .2, 0), (.072, .12, .075), (0, 0, -6), k=.015, both=True).ell((.168, .12, -.01), (.066, .11, .07), (0, 0, -24), k=.015, both=True)
+    sh.cap((0, -.1, 0), (0, -.8, -.03), .135, .15, k=.06)
+    sh.f = Frame()
+    sh.cut.box((0, floor-1, 0), (3, 1, 3), .01, k=.02)
+    b.add(sh, CAT_BLACK, step=.012)
+    b.done(fit=False)
 
 
 # ---------------------------------------------------------------- skull
