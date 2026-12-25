@@ -33,6 +33,7 @@ def adopt(c, ob, outline):
 # ---------------------------------------------------------------- cat
 
 CAT_BLACK = tint("#1D1D23", "#0B0B0F", "#474752")
+CAT_WHITE = tint("#E6EBF8", "#D3DBF0", "#F6F8FF", "#8E96B4")               # pale shadows: grey under the muzzle reads as a beard
 CAT_INK = "#121217"
 
 
@@ -43,16 +44,20 @@ def cat_head(c, nose=-.14, turn=0.0):
     b, sh = Creature(c, (0, 0, 0)), Shape("x")
     point_ears(sh, (.72, .97), (.24, .5), (.82, .1), depth=.24, r=.05)
     sh.ell((0, .06, 0), (.84, .57, .5)).ell((0, -.26, .0), (.63, .53, .46), k=.2, both=True)
-    sh.ell((-.8*turn, -.39, .36), (.52, .29, .34), k=.09, both=not turn)                          # the muzzle stands out
+    sh.ell((-.8*turn, -.42, .26), (.54, .36, .38), k=.08, both=not turn)                          # the muzzle: a ledge on top, no chin
     sh.hi = np.asarray(sh.hi) + .1                                          # the blend bulges past either shape
     half = [(.42, .48), (.66, .4), (.73, .17), (.63, -.02), (.42, -.12), (.42, -.2), (.55, -.33), (.56, -.46), (.46, -.62), (.26, -.7)]
     face = blob((0, .47), *half, (0, -.72), *[(-x, y) for x, y in half[::-1]])      # wide round the eyes, black cheeks, muzzle
     if turn:
         face = affinity.translate(affinity.scale(face, 1-.7*turn, 1), -.55*turn, 0)
-    b.add(sh, CAT_BLACK, [(drawn(face), "white")])
+    b.add(sh, CAT_BLACK, [(drawn(face), CAT_WHITE)])
     b.done(fit=False, y=-.03)
     x = -turn
-    c.flat(poly((x-.15, nose+.05), (x+.15, nose+.05), (x, nose-.11), r=.018), CAT_INK)
+    snout = poly((x-.15, nose+.05), (x+.15, nose+.05), (x, nose-.11), r=.018)
+    c.flat(snout, CAT_INK)
+    white = affinity.translate(face, 0, -.03).buffer(-.01).difference(snout)
+    c.glint(white, x, -.08, .52, .13, "#98A0B8", .6)                # the muzzle: a faint shade above it, light along its top
+    c.glint(white.intersection(ell(x, -.42, .62, .27)), x, -.29, .5, .13, "#FFFFFF", 1)
     for s in (-1, 1):
         for y, dy in ((-.1, .03), (-.27, -.05)):
             c.line([(x+s*.5, nose+y+.04), (s*.92, nose+y+.04+dy)], CAT_INK, .065, .15)
