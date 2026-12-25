@@ -106,10 +106,10 @@ def library():
     from emojikit import hand, parts, props
     from emojikit.canvas import Canvas, studio
     studio(setup())
-    at = {"party_hat": (0, 0, 0), "horn_blower": (0, 0, 0), "tear": (0, 0, 0)}
+    at = {"party_hat": (0, 0, 0), "horn_blower": (0, 0, 0), "tear": (0, 0, 0), "thermometer": (0, -.5, 0)}
     items = [(n, lambda c, f=f: f(c)) for n, f in parts.PARTS.items()]
     items += [(n, lambda c, f=f, a=at.get(n, ()): f(c, *a)) for n, f in vars(props).items()
-              if getattr(f, "__module__", "") == props.__name__ and callable(f) and n not in ("Model", "spike")]
+              if getattr(f, "__module__", "") == props.__name__ and callable(f) and n not in ("Model", "spike", "front", "smoke", "wrapped")]
     items += [(f"hand_{p}", lambda c, p=p: c.hand("skin0", p)) for p in hand.POSES]
     for i, (name, draw) in enumerate(items):
         c = Canvas(name)

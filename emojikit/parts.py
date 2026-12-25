@@ -273,7 +273,6 @@ def wobbly_mouth(c, w=.36, y=-.48, a=.05, waves=2.5, color=MOUTH):
     c.line(np.c_[w*t, y + a*np.sin(t*waves*math.pi)], color, .062)
 
 
-@part
 def motion_arcs(c, r, a0, a1, x=0, y=0, w=.05, gap=.13, n=2, color="#7E88AC"):
     """Comic movement lines around a point, outermost longest."""
     for i in range(n):
