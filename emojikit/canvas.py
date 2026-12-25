@@ -5,6 +5,7 @@ projected from the front by its shader nodes."""
 from contextlib import contextmanager
 import math
 
+import bmesh
 import bpy
 import numpy as np
 import shapely
@@ -25,12 +26,84 @@ AX = np.linspace(-EXT, EXT, N)
 GX, GY = np.meshgrid(AX, AX)
 LIGHT = Vector((-.46, .56, .69)).normalized()   # upper left, like the MSN icons
 GLOW = {"white": 0, "paper": 0, "steel": .08, "fur": .05, **{f"skin{i}": .06 for i in range(6)}}   # self-lit share
-GLOSS = {"steel": .16, "dark": .12, "water": .06, "gold": .18, "bulb": .06, "coffee": .08}
+GLOSS = {"steel": .3, "dark": .25, "water": .15, "gold": .32, "bulb": .15, "coffee": .15}
 
 
 def linear(hexcol):
     c = [int(hexcol[i:i+2], 16)/255 for i in (1, 3, 5)]
     return [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in c] + [1]
+
+
+def _shell_material(name):
+    """Visible from behind only, so an enlarged copy of a solid shows up as its outline."""
+    key = "outline:" + name
+    if key in bpy.data.materials:
+        return bpy.data.materials[key]
+    m = bpy.data.materials.new(key)
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    add, link = t.nodes.new, t.links.new
+    out, em, tr, mix, geo = (add("ShaderNodeOutputMaterial"), add("ShaderNodeEmission"), add("ShaderNodeBsdfTransparent"),
+                             add("ShaderNodeMixShader"), add("ShaderNodeNewGeometry"))
+    # Halfway between the line colour and the surface's own shadow, and slightly see-through.
+    em.inputs[0].default_value = [(a+b)/2 for a, b in zip(linear(LINES[name]), linear(RAMPS[name][0]))]
+    soft = add("ShaderNodeMath")
+    soft.operation = "MULTIPLY"
+    soft.inputs[1].default_value = .8
+    link(geo.outputs["Backfacing"], soft.inputs[0])
+    link(soft.outputs[0], mix.inputs[0])
+    link(tr.outputs[0], mix.inputs[1])
+    link(em.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], out.inputs[0])
+    return m
+
+
+def outline(scene, width=.0075):
+    """Cel outline: a slightly inflated shell around every shaded solid. Rebuilt on each render."""
+    for ob in [o for o in scene.objects if o.name.startswith("outline")]:
+        bpy.data.objects.remove(ob)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in [o for o in scene.objects if o.type in ("MESH", "CURVE") and o.active_material]:
+        name = ob.active_material.name.split(".")[0]
+        if name not in LINES:
+            continue
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
+        me.transform(ob.matrix_world)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.normal_update()
+        # Inside creases the shell would fold through itself and leave specks, so it shrinks away there.
+        grow = []
+        for v in bm.verts:
+            rays = [e.other_vert(v).co - v.co for e in v.link_edges]
+            bend = sum(r.dot(v.normal) for r in rays)/max(sum(r.length for r in rays), 1e-9)
+            grow.append(bend)
+        bm.verts.index_update()
+        near = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
+        for _ in range(4):                                      # single triangles are too noisy to judge by
+            grow = [(grow[i] + sum(grow[j] for j in n))/(1+len(n)) for i, n in enumerate(near)]
+        grow = [min(1, max(0, 1.4 - b/.06)) for b in grow]
+        for step in (min, min, min, None, None, None, None):    # widen the crease, then feather it
+            grow = [(step((grow[i], *(grow[j] for j in n))) if step else (grow[i] + sum(grow[j] for j in n))/(1+len(n)))
+                    for i, n in enumerate(near)]
+        normals = [v.normal.copy() for v in bm.verts]
+        for v, n, k in zip(bm.verts, normals, grow):
+            v.co += n*width*k
+        shell = bpy.data.meshes.new("outline")
+        bm.to_mesh(shell)
+        bm.free()
+        bpy.data.meshes.remove(me)
+        shell.materials.clear()
+        shell.materials.append(_shell_material(name))
+        for p in shell.polygons:
+            p.material_index = 0
+        o = bpy.data.objects.new("outline", shell)
+        o.visible_shadow = o.visible_diffuse = o.visible_glossy = o.visible_transmission = False
+        scene.collection.objects.link(o)
 
 
 def material(name):
@@ -41,10 +114,10 @@ def material(name):
     t = m.node_tree
     add, link = t.nodes.new, t.links.new
     b = t.nodes["Principled BSDF"]
-    b.inputs["Coat Weight"].default_value = .25
-    b.inputs["Coat Roughness"].default_value = .1
-    b.inputs["Specular IOR Level"].default_value = .3
-    b.inputs["Roughness"].default_value = GLOSS.get(name, .36)
+    b.inputs["Coat Weight"].default_value = .4 if name in GLOSS else .06
+    b.inputs["Coat Roughness"].default_value = .25
+    b.inputs["Specular IOR Level"].default_value = .2
+    b.inputs["Roughness"].default_value = GLOSS.get(name, .52)
     if name not in RAMPS:
         b.inputs["Base Color"].default_value = linear(name)
         return m
@@ -85,6 +158,20 @@ def material(name):
         link(mr.outputs[0], mix.inputs[0])
         link(color, mix.inputs[6])
         color = mix.outputs[2]
+    # Ambient occlusion in the object's own hue: a broad falloff, then a tight crease line.
+    for dist, lo, hi, tint, amount in ((.38, .35, .95, shadow, .9), (.07, .3, .8, linear(LINES[name]), .6)):
+        ao, mr, mix = add("ShaderNodeAmbientOcclusion"), add("ShaderNodeMapRange"), add("ShaderNodeMix")
+        ao.samples = 3
+        ao.inputs["Distance"].default_value = dist
+        mr.interpolation_type = "SMOOTHSTEP"
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = lo, hi
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = amount, 0
+        mix.data_type = "RGBA"
+        mix.inputs[7].default_value = [v*.8 for v in tint[:3]] + [1]
+        link(ao.outputs["AO"], mr.inputs["Value"])
+        link(mr.outputs[0], mix.inputs[0])
+        link(color, mix.inputs[6])
+        color = mix.outputs[2]
     link(color, b.inputs["Base Color"])
     link(color, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = GLOW.get(name, .24)
@@ -118,10 +205,22 @@ class Texture:
                     d.polygon([((x-self.x0)*k, (y-self.y0)*k) for x, y in ring.coords], fill=v)
         self._over(color, np.asarray(im.resize(self.size, Image.BOX))/255)
 
-    def glow(self, x, y, rx, ry, color, alpha):
+    def _mask(self, g):
+        keep = self.rgb, self.a
+        self.rgb, self.a = np.zeros_like(self.rgb), np.zeros_like(self.a)
+        self.fill(g, "#FFFFFF")
+        mask, (self.rgb, self.a) = self.a, keep
+        return mask
+
+    def fade(self, g, color, top, bottom, power):
+        _, y0, _, y1 = g.bounds
+        t = np.clip((np.arange(self.size[1])[:, None]/self.PPU + self.y0 - y0)/max(y1-y0, 1e-6), 0, 1)
+        self._over(color, self._mask(g)*(bottom*(1-t)**power + top*t**power))
+
+    def glow(self, x, y, rx, ry, color, alpha, inside=None):
         Y, X = np.mgrid[:self.size[1], :self.size[0]]/self.PPU
         r = np.clip((np.hypot((X+self.x0-x)/rx, (Y+self.y0-y)/ry) - .15)/.85, 0, 1)
-        self._over(color, alpha*(1 - r*r*(3-2*r)))
+        self._over(color, alpha*(1 - r*r*(3-2*r))*(1 if inside is None else self._mask(inside)))
 
     def apply(self, ob):
         im = bpy.data.images.new("face", *self.size, alpha=True)
@@ -167,14 +266,14 @@ def studio(scene):
         o.location = loc
         o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         scene.collection.objects.link(o)
-    area((-2.6, 3.4, 4.2), 1.7, 300)                      # key, upper left
+    area((-2.6, 3.4, 4.2), 1.1, 330)                      # key, upper left
     area((3.2, .4, 4.5), 4, 45, (1, .95, .88))            # warm fill
     area((1.8, -3.6, 1.0), 2.2, 42, (1, .84, .62))        # bounce under the chin
     w = bpy.data.worlds.new("World")
     scene.world = w
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (.86, .92, 1, 1)
-    w.node_tree.nodes["Background"].inputs[1].default_value = .4
+    w.node_tree.nodes["Background"].inputs[1].default_value = .34
 
 
 class Canvas:
@@ -184,6 +283,7 @@ class Canvas:
         self.m = [1, 0, 0, 1, 0, 0]
         self.h = np.zeros((N, N))
         self.turn = None
+        self.depth = 0            # pushes everything drawn towards (+) or away from the camera
         self.solids = []          # [object, outline, Texture or None]
 
     @contextmanager
@@ -262,7 +362,7 @@ class Canvas:
         f[flip] = f[flip][:, ::-1]
         rim = np.abs(zf-zb) < 1e-6
         back = np.where(rim, np.arange(n), np.arange(n)+n)
-        verts = np.r_[np.c_[v, zf], np.c_[v, zb]].tolist()
+        verts = np.r_[np.c_[v, zf+self.depth], np.c_[v, zb+self.depth]].tolist()
         fb = back[f][:, ::-1]
         fb = fb[~rim[f].all(1)]
         me = bpy.data.meshes.new(mat)
@@ -314,6 +414,21 @@ class Canvas:
     def flat(self, g, color):
         self._paint(g, color, .3)
 
+    def fade(self, g, color, top=0.0, bottom=0.0, power=1.5):
+        """Painted vertical gradient inside g, from alpha `top` to alpha `bottom`."""
+        g = self._xf(g)
+        for s in self.solids:
+            if s[1].intersects(g) and s[2]:
+                s[2].fade(g, color, top, bottom, power)
+
+    def glint(self, g, x, y, rx, ry, color, alpha):
+        """Soft round glow at (x, y), clipped to g."""
+        p, g = self._xf(ell(x, y, .01)).centroid, self._xf(g)
+        k = self._scale
+        for s in self.solids:
+            if s[1].intersects(g) and s[2]:
+                s[2].glow(p.x, p.y, rx*k, ry*k, color, alpha, g)
+
     def line(self, pts, color, w=.05, taper=0.0):
         self._paint(stroke(pts, w, taper), color, .75)
 
@@ -323,7 +438,7 @@ class Canvas:
     def hand(self, tone, pose, x=0, y=0, z=0, rot=(0, 0, 0), s=1.0, mirror=False):
         from . import hand
         a, b, c, d, e, f = self.m
-        return hand.place(self.col, material(tone), pose, (a*x+b*y+e, c*x+d*y+f, z), rot, s*self._scale, mirror)
+        return hand.place(self.col, material(tone), pose, (a*x+b*y+e, c*x+d*y+f, z*self._scale + self.depth), rot, s*self._scale, mirror)
 
     def finish(self):
         for ob, _, tex in self.solids:

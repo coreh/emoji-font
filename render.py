@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-SIZE = 384
+SIZE = int(os.environ.get("EMOJI_SIZE", 384))
 
 
 def setup():
@@ -21,19 +21,17 @@ def setup():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
-    cam.data.type, cam.data.ortho_scale = "ORTHO", 2.04
+    cam.data.type, cam.data.ortho_scale = "ORTHO", 2.14
     cam.data.clip_end, cam.location = 200, (0, 0, 100)
     s.collection.objects.link(cam)
     s.camera = cam
     s.render.engine = "CYCLES"
-    s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = 32, True, True
+    s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = int(os.environ.get("EMOJI_SAMPLES", 32)), True, True
     s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces = 4, 2, 2
     s.cycles.transparent_max_bounces = 8
     s.render.threads_mode, s.render.threads = "FIXED", 1
     s.render.resolution_x = s.render.resolution_y = SIZE
     s.render.film_transparent = True
-    s.render.image_settings.file_format = "PNG"
-    s.render.image_settings.color_mode = "RGBA"
     s.view_settings.view_transform = "Standard"
     return s
 
@@ -41,23 +39,31 @@ def setup():
 def work(keys, blend):
     import bpy
     from emoji import REGISTRY
-    from emojikit.canvas import Canvas, studio
+    from emojikit.canvas import Canvas, outline, studio
+    from emojikit import hand, lines
     for k in keys:
         over = ROOT/"overrides"/f"{k}.blend"
         if over.exists():
             bpy.ops.wm.open_mainfile(filepath=str(over))
             s = bpy.context.scene
+            hand.reskin(s)
         else:
             s = setup()
             studio(s)
             c = Canvas(k)
             REGISTRY[k](c)
             c.finish()
+        outline(s)
         if blend:
             (ROOT/"build/blend").mkdir(parents=True, exist_ok=True)
             bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/f"build/blend/{k}.blend"))
-        s.render.filepath = str(ROOT/f"build/png/{k}.png")
+        png = ROOT/f"build/png/{k}.png"
+        out = s.render.image_settings
+        out.file_format, out.color_mode, out.color_depth = "PNG", "RGBA", "16"
+        s.render.filepath = str(png)
         bpy.ops.render.render(write_still=True)
+        exr = lines.render_normals(s, png.with_suffix(".exr"))
+        lines.finish(png, exr, s.camera.data.ortho_scale)
 
 
 def library():

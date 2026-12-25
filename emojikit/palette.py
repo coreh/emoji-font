@@ -32,6 +32,9 @@ RAMPS = {
     "pink":    ("#C83C62", "#F47E94", "#FFC2CA"),
     "tongue":  ("#CC4424", "#F27048", "#FFB08E"),
     "paper":   ("#8E9AC0", "#CDD5EA", "#EEF1FB"),
+    "hair":    ("#3E1E0C", "#7E4A22", "#B87C46"),
+    "hairdark": ("#0E0A0C", "#2E2426", "#6A5A5E"),
+    "blond":   ("#B8761C", "#EDB848", "#FFE69A"),
     "bulb":    ("#DDA83A", "#FBE48A", "#FFFBDC"),
     "cream":   ("#DDA848", "#FBE09A", "#FFF6D2"),
     "crust":   ("#9C5A1C", "#DB9A44", "#F6CE86"),
@@ -49,7 +52,7 @@ LINES = {
     "white": "#7E88AC", "steel": "#4E5E86", "dark": "#0A0A10", "red": "#8E140C", "flame": "#B83A08",
     "orange": "#AE420A", "gold": "#94600A", "sun": "#E08A08", "green": "#174A28",
     "blue": "#2A4C86", "indigo": "#18184E", "purple": "#4A2480", "lavender": "#6068AE",
-    "water": "#1E66AC", "pink": "#98243E", "bulb": "#A87824", "tongue": "#A63418", "paper": "#6A749A", "cream": "#9C6C1E",
+    "water": "#1E66AC", "pink": "#98243E", "bulb": "#A87824", "hair": "#30160A", "hairdark": "#0A0608", "blond": "#8E5810", "tongue": "#A63418", "paper": "#6A749A", "cream": "#9C6C1E",
     "crust": "#74400E", "cheese": "#A8660E", "coffee": "#200C04", "fur": "#30303C",
 }
 

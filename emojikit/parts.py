@@ -1,6 +1,9 @@
 """The shared library: heads, eyes, brows, mouths, hands, props. Everything takes a Canvas."""
 import math
 
+import numpy as np
+from shapely.geometry import LineString, Polygon
+
 from shapely import affinity
 
 from .palette import BLUSH, BROW, EYE, INK, LINES, MOUTH, THROAT, TONGUE, WHITE
@@ -44,8 +47,11 @@ def eyes(c, look=(0, -1), sides="both", w=1.0, h=1.0, pupil=(1.0, 1.0), lid=0.0,
         qx, qy = .118*w*pupil[0], .138*h*pupil[1]
         px, py = x + look[0]*max(rx-qx-.014, 0), cy + look[1]*max(ry-qy-.016, 0)
         c.flat(white, WHITE)
-        c.flat(pill(px, py, qx, qy).intersection(white.buffer(-.008)), INK)
-        c.flat(ell(px-.3*qx, py+.34*qy, .3*qx, .3*qx), WHITE)
+        c.fade(white, "#5A68A8", .5, .06, 2.2)                    # shade from the lid
+        iris = pill(px, py, qx, qy).intersection(white.buffer(-.008))
+        c.flat(iris, INK)
+        c.glint(iris, px+.1*qx, py-.75*qy, 1.05*qx, .9*qy, "#8A4A22", .28)   # barely lifted at the bottom
+        c.glint(iris, px-.28*qx, py+.4*qy, .62*qx, .62*qx, WHITE, 1)       # soft highlight
         c.rim(white, EYE, .03)
 
 
@@ -53,13 +59,13 @@ def eyes(c, look=(0, -1), sides="both", w=1.0, h=1.0, pupil=(1.0, 1.0), lid=0.0,
 def happy_eyes(c, sides="both", up=True):
     for s in _side(sides):
         a = arc(s*EX, EY-.08, .15, .19, 12, 168) if up else arc(s*EX, EY+.08, .16, .14, 195, 345)
-        c.line(a, INK, .076, .4)
+        c.line(a, INK, .072)
 
 
 @part
 def wink(c, side="right"):
     s = 1 if side == "right" else -1
-    c.line(spline([(s*.17, EY+.02), (s*.34, EY+.07), (s*.5, EY-.02)]), INK, .074, .4)
+    c.line(spline([(s*.17, EY+.02), (s*.34, EY+.07), (s*.5, EY-.02)]), INK, .07)
 
 
 @part
@@ -83,16 +89,16 @@ def brows(c, y=.52, tilt=0.0, arch=.08, sides="both", x=.36, half=.17, dy=(0, 0)
 
 
 @part
-def smile(c, w=.38, depth=.22, y=-.36, x=0, color=MOUTH):
-    c.line(arc(x, y, w, depth, 188, 352), color, .072, .4)
-    if w > .3:                    # dimples
-        for s in (-1, 1):
-            c.line([(x+s*(w+.03), y+.01), (x+s*(w-.05), y-.0)], color, .04, .4)
+def smile(c, w=.38, depth=.22, y=-.36, x=0, color=MOUTH, lean=0):
+    """Closed smile; lean lifts the right corner (negative: the left)."""
+    t = np.linspace(-1, 1, 40)
+    c.line(np.c_[x + w*t, y - depth*(1 - np.abs(t)**2.3) + lean*t*abs(t)], color, .066)
 
 
 @part
-def frown(c, w=.38, depth=.2, y=-.62, x=0):
-    c.line(arc(x, y, w, depth, 12, 168), MOUTH, .072, .4)
+def frown(c, w=.37, depth=.2, y=-.62, x=0):
+    t = np.linspace(-1, 1, 40)
+    c.line(np.c_[x + w*t, y + depth*(1 - np.abs(t)**2.3)], MOUTH, .066)
 
 
 @part
@@ -103,46 +109,80 @@ def flat_mouth(c, w=.31, y=-.55, dy=0):
 @part
 def open_smile(c, w=.54, y=-.15, sag=.14, h=.5, teeth=1.0, lines=False):
     """MSN's :D - a crescent with upturned corners. teeth=1 fills it, less shows the throat."""
-    m = blob((-w, y+.02), (-w*.5, y-sag*.8), (0, y-sag), (w*.5, y-sag*.8), (w, y+.02), (w*.94, y-h*.42), (w*.55, y-h*.86),
-             (0, y-h), (-w*.55, y-h*.86), (-w*.94, y-h*.42))
-    c.flat(m, WHITE if teeth == 1 else THROAT)
-    if teeth < 1:
-        c.flat(ell(0, y-h*1.04, w*.5, h*.3).intersection(m), TONGUE)
-        c.flat(m.difference(affinity.translate(m, 0, -h*teeth)).intersection(
-            rbox(-w*.86, -2, w*.86, y+1, .001)), WHITE)
+    t = np.linspace(-1, 1, 41)
+    top = np.c_[w*t, y - sag*(1 - t*t)]
+    low = np.c_[w*t, y - h*np.sqrt(1 - np.abs(t)**2.5)]
+    m = Polygon(np.r_[top, low[::-1][1:-1]]).buffer(-.03).buffer(.055).buffer(-.025)
+    if teeth == 1:
+        c.flat(m, WHITE)
+        c.fade(m, "#7A86B4", .4, .12, 2)
+    else:
+        open_mouth(c, m)
+        band = m.intersection(affinity.translate(m, 0, 0)).difference(affinity.translate(m, 0, -h*teeth))
+        band = band.intersection(rbox(-2, y-h*.62, 2, 2, .001)).buffer(-.012).buffer(.012)
+        c.flat(band, WHITE)
+        c.fade(band, "#7A86B4", .35, 0, 2)
     if lines:
         for x in (-.36, -.18, 0, .18, .36):
             c.flat(stroke([(x, y+.05), (x*.9, y-h)], .012).intersection(m), "#C9B49A")
-    c.rim(m, MOUTH, .042)
+    c.rim(m, MOUTH, .046)
+
+
+def open_mouth(c, m, tongue=.32):
+    """Throat with depth and a tongue resting at the bottom."""
+    x0, y0, x1, y1 = m.bounds
+    c.flat(m, THROAT)
+    c.fade(m, "#2C0404", .75, 0, 1.4)
+    t = ell((x0+x1)/2, y0 + (y1-y0)*.02, (x1-x0)*.33, (y1-y0)*tongue).intersection(m)
+    c.flat(t, TONGUE)
+    c.fade(t, THROAT, 0, .5, 1.5)
 
 
 @part
-def squiggle(c, x=0, y=-.44, s=1.0):
-    """MSN :S mouth."""
-    c.line(spline([(x-.32*s, y+.1*s), (x-.26*s, y-.1*s), (x-.1*s, y-.13*s), (x+.02*s, y), (x+.16*s, y+.07*s), (x+.3*s, y+.02*s), (x+.33*s, y-.13*s)]),
-           MOUTH, .07, .25)
+def snarl(c, color=MOUTH, w=.36, y=-.6):
+    """Down-turned mouth with gritted teeth."""
+    t = np.linspace(-1, 1, 31)
+    top = np.c_[w*t, y + .25*(1 - np.abs(t)**2.4)]
+    low = np.c_[w*t, y + .07*(1 - t*t)]
+    m = Polygon(np.r_[top, low[::-1][1:-1]]).buffer(-.02).buffer(.045).buffer(-.015)
+    c.flat(m, WHITE)
+    c.fade(m, "#7A86B4", .45, .1, 2)
+    mid = LineString((top+low)/2).buffer(.008).intersection(m)
+    c.flat(mid, "#A88C70")
+    for x in (-.2, -.07, .07, .2):
+        c.flat(stroke([(x, y-.1), (x*.92, y+.3)], .015).intersection(m), "#A88C70")
+    c.rim(m, color, .046)
+
+
+@part
+def squiggle(c, w=.36, y=-.47, a=.085):
+    """MSN :S mouth: one smooth wave with the ends turned in."""
+    t = np.linspace(-1, 1, 60)
+    c.line(np.c_[w*t, y - a*np.sin(-t*3.9)], MOUTH, .066)
 
 
 @part
 def o_mouth(c, rx=.14, ry=.19, y=-.45, teeth=False):
     m = ell(0, y, rx, ry)
-    c.flat(m, THROAT)
+    open_mouth(c, m)
     if teeth:
-        c.flat(rbox(-1, y+ry*.55, 1, y+1, .01).intersection(m), WHITE)
-    c.flat(ell(0, y-ry*.85, rx*.7, ry*.5).intersection(m), TONGUE)
-    c.rim(m, THROAT, .036)
+        c.flat(rbox(-1, y+ry*.5, 1, y+1, .01).intersection(m), WHITE)
+    c.rim(m, MOUTH, .044)
 
 
 @part
 def kiss_mouth(c, x=.02, y=-.4):
-    c.line(spline([(x-.06, y+.15), (x+.09, y+.1), (x, y+.01), (x+.09, y-.07), (x-.06, y-.14)]), MOUTH, .058, .4)
+    """Puckered lips from the front: a rounded 3."""
+    up, dn = arc(x, y+.065, .085, .07, 115, -75), arc(x, y-.065, .085, .07, 75, -115)
+    c.line(np.r_[up, dn], MOUTH, .06)
 
 
 @part
 def tongue(c, x=0, y=-.42, s=1.0, rot=0):
+    """Round-ended tongue hanging from the mouth line."""
     with c.at(x, y, s, rot):
-        c.puff(blob((-.18, .06), (0, .08), (.18, .06), (.19, -.2), (0, -.37), (-.19, -.2)), "tongue", .7)
-        c.line([(0, .02), (0, -.18)], LINES["tongue"], .028, .5)
+        c.puff(rbox(-.18, -.2, .18, .035, .034).union(rbox(-.18, -.4, .18, -.02, .178)), "tongue", .6)
+        c.line([(0, -.02), (0, -.17)], LINES["tongue"], .03)
 
 
 @part

@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Vector
 
+from . import sculpt
 from .palette import LINES
 from .shapes import *
 
@@ -22,7 +23,7 @@ class Model:
         k = c._scale
         self.c = c
         self.root = bpy.data.objects.new("group", None)
-        self.root.location = (a*x+b*y+f, d*x+e*y+g, z*k)
+        self.root.location = (a*x+b*y+f, d*x+e*y+g, z*k + c.depth)
         self.root.rotation_euler = Euler([R(v) for v in rot], "ZYX")
         self.root.scale = (s*k,)*3
         c.col.objects.link(self.root)
@@ -96,16 +97,16 @@ class Model:
     def slab(self, g, depth, mat, z=0, bevel=.025, loc=(0, 0, 0), rot=(0, 0, 0)):
         """Extruded 2D outline with rounded edges."""
         for p in getattr(g, "geoms", [g]):
-            cu = bpy.data.curves.new("slab", "CURVE")
-            cu.dimensions, cu.fill_mode = "2D", "BOTH"
-            cu.extrude, cu.bevel_depth, cu.bevel_resolution, cu.offset = max(depth/2-bevel, 0), bevel, 4, -bevel
-            for ring in (p.exterior, *p.interiors):
-                q = np.array(ring.simplify(.002).coords)[:-1, :2]
-                sp = cu.splines.new("POLY")
-                sp.points.add(len(q)-1)
-                sp.points.foreach_set("co", np.c_[q, np.zeros(len(q)), np.ones(len(q))].astype(np.float32).ravel())
-                sp.use_cyclic_u = True
-            self._link(cu, mat, (loc[0], loc[1], loc[2]+z), rot)
+            x0, y0, x1, y1 = p.bounds
+            step = min(.016, max(x1-x0, y1-y0)/40)
+            e, bevel = 2*step, min(bevel, depth*.48)
+            v, f, n = sculpt.mesh(sculpt.slab(p, depth, bevel), (x0-e, y0-e, -depth/2-e), (x1+e, y1+e, depth/2+e),
+                                  (step, step, min(step, depth/7)))
+            me = bpy.data.meshes.new("slab")
+            me.from_pydata(v.tolist(), [], f.tolist())
+            me.shade_smooth()
+            me.normals_split_custom_set_from_vertices(n)
+            self._link(me, mat, (loc[0], loc[1], loc[2]+z), rot)
 
 
 # ---------------------------------------------------------------- worn on heads

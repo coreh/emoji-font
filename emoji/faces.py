@@ -51,7 +51,7 @@ def winking(c):
     with c.turned(17, 0):
         wink(c, "left"); eyes(c, sides="right", dy=(0, .06)); brows(c, .5, tilt=-.05, sides="left")
         brows(c, .56, sides="right")
-        c.line(spline([(-.4, -.24), (-.34, -.42), (-.12, -.56), (.14, -.58), (.32, -.5)]), MOUTH, .07, .4)
+        smile(c, .36, .2, -.36, -.02, lean=-.07)
 
 @emoji("😊")
 def blushing(c):
@@ -82,29 +82,27 @@ def kissing_heart(c):
 
 @emoji("😋")
 def yum(c):
-    head(c); happy_eyes(c); smile(c, .44, .3, -.24); tongue(c, .37, -.47, .8, 38)
+    head(c); happy_eyes(c); smile(c, .4, .26, -.3); tongue(c, .27, -.45, .72, 32)
 
 @emoji("😛")                       # MSN :P
 def tongue_out(c):
     head(c)
     with c.turned(-12, 0):
-        eyes(c); squiggle_line = spline([(-.42, -.34), (-.22, -.44), (.02, -.44), (.3, -.36), (.42, -.26)])
-        c.line(squiggle_line, MOUTH, .07, .3); tongue(c, .2, -.42, 1.05, 24)
+        eyes(c); smile(c, .4, .15, -.32, lean=.03); tongue(c, .14, -.45, 1.0, 12)
 
 @emoji("😜")
 def zany_wink(c):
     head(c)
     with c.turned(-12, 0):
         wink(c, "left"); eyes(c, (0, 0), sides="right", w=1.2, h=1.05, pupil=(.7, .75))
-        c.line(spline([(-.42, -.32), (-.22, -.44), (.02, -.44), (.3, -.36), (.42, -.24)]), MOUTH, .07, .3)
-        tongue(c, .14, -.43, 1.05, 14)
+        smile(c, .4, .15, -.32, lean=.03); tongue(c, .1, -.45, 1.0, 8)
 
 @emoji("🤔")                       # MSN *-)
 def thinking(c):
     head(c); eyes(c, (.7, .8), w=1.1, h=.95, pupil=(.75, .75))
     c.line(spline([(-.6, .62), (-.4, .55), (-.18, .4)]), BROW, .078, .5); brows(c, .6, sides="right", arch=.1)
-    flat_mouth(c, .2, -.42, .02)
-    c.hand("skin0", "point", -.36, -.62, .95, (0, 0, -76), .44)
+    c.line([(-.1, -.36), (.32, -.32)], MOUTH, .066)
+    c.hand("skin0", "point", -.3, -.68, .85, (0, 0, -80), .5)
 
 @emoji("😐")                       # MSN :|
 def neutral(c):
@@ -123,7 +121,7 @@ def smirking(c):
     head(c)
     with c.turned(14, 0):
         eyes(c, (1, -1), lid=.24); brows(c, .42, arch=.05)
-        c.line(spline([(-.26, -.5), (.1, -.54), (.36, -.32)]), MOUTH, .07, .4)
+        smile(c, .3, .1, -.42, .04, lean=.09)
 
 @emoji("😌")
 def relieved(c):
@@ -139,15 +137,14 @@ def yawning(c):
     for s in (-1, 1):
         c.line(spline([(s*.17, .2), (s*.34, .24), (s*.5, .2)]), INK, .05, .3)
     m = rbox(-.27, -.62, .27, -.08, .1)
-    c.flat(m, THROAT); c.flat(ell(0, -.62, .2, .14).intersection(m), TONGUE)
-    c.flat(rbox(-1, -.2, 1, 0, .001).intersection(m), WHITE); c.rim(m, MOUTH, .036)
+    open_mouth(c, m)
+    c.flat(rbox(-1, -.19, 1, 0, .001).intersection(m), WHITE); c.rim(m, MOUTH, .046)
 
 @emoji("😎")                       # MSN (H)
 def cool(c):
     head(c)
     with c.turned(-18, 0):
-        m = blob((-.36, -.34), (0, -.4), (.34, -.34), (.26, -.56), (0, -.64), (-.26, -.56))
-        c.flat(m, WHITE); c.rim(m, MOUTH, .034)
+        open_smile(c, .35, -.36, .07, .28)
     props.sunglasses(c, -18)
 
 @emoji("🥳")                       # MSN <:o)
@@ -155,7 +152,7 @@ def partying(c):
     with c.at(.06, -.12, .88):
         head(c)
         with c.turned(16, 0):
-            happy_eyes(c); blush(c, alpha=.5); kiss_mouth(c, .06, -.44)
+            happy_eyes(c); blush(c, alpha=.5); kiss_mouth(c, .06, -.42)
         props.horn_blower(c, .34, -.45, .78, (34, 0, -80), .8)
     props.party_hat(c, -.4, .56, .3, (12, 0, 32), .6)
     for x, y, col in ((.3, .86, "#EC4632"), (.62, .76, "#4FA55A"), (.86, .5, "#5558B4"), (-.88, -.1, "#EC4632"),
@@ -191,11 +188,11 @@ def crying(c):
 def grimacing(c):
     head(c); eyes(c, (0, 0), h=.8, w=1.08, pupil=(.7, .75))
     m = rbox(-.47, -.62, .47, -.24, .1)
-    c.flat(m, WHITE)
+    c.flat(m, WHITE); c.fade(m, "#7A86B4", .45, .1, 2)
     c.line([(-.45, -.43), (.45, -.43)], "#A88C70", .018)
     for x in (-.28, -.09, .09, .28):
         c.flat(stroke([(x, -.2), (x, -.66)], .018).intersection(m), "#A88C70")
-    c.rim(m, MOUTH, .036)
+    c.rim(m, MOUTH, .046)
 
 @emoji("😭")
 def sobbing(c):
@@ -217,8 +214,7 @@ def pouting(c):
         eyes(c, (.4, -.6), y=.1, pupil=(.85, 1), lid=.16, slant=20)
         for s in (-1, 1):
             c.line(spline([(s*.6, .5), (s*.4, .46), (s*.15, .28)]), "#4A0C08", .062, .5)
-        m = blob((-.34, -.54), (-.1, -.42), (.16, -.38), (.34, -.5), (.26, -.62), (0, -.6))
-        c.flat(m, WHITE); c.rim(m, "#5E0E08", .036)
+        snarl(c, "#5E0E08")
 
 @emoji("😈")                       # MSN (6)
 def devil_smile(c):
@@ -233,4 +229,4 @@ def nauseated(c):
     for s in (-1, 1):
         c.soft(s*.58, -.26, .24, .2, blush_green, .75)
     eyes(c, (0, -.6)); brows(c, tilt=.08)
-    c.line(spline([(-.38, -.52), (-.22, -.44), (-.06, -.52), (.1, -.44), (.24, -.52), (.38, -.46)]), "#4A5A10", .058, .3)
+    c.line(spline([(-.38, -.52), (-.22, -.44), (-.06, -.52), (.1, -.44), (.24, -.52), (.38, -.46)]), "#4A5A10", .064)

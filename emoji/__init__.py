@@ -15,4 +15,4 @@ def emoji(text):
     return deco
 
 
-from . import faces, hands, objects  # noqa: E402,F401
+from . import faces, hands, objects, people  # noqa: E402,F401
