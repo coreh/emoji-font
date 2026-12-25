@@ -956,7 +956,7 @@ def telescope(c):
 
 @emoji("📡")
 def satellite_antenna(c):
-    m = Gear(c, 0, 0, 0, (0, 0, 0), 1)
+    m = Gear(c, .02, .04, 0, (0, 0, 0), 1.08)
     a = np.array((-.16, -.24, -.2)); d = np.array((.5, .52, .69)); d = d/np.linalg.norm(d)
     prof = [(.02, 0)] + [(.86*t, .3*t*t) for t in np.linspace(.1, 1, 16)] + [(.87, .34)] + [(.84*t, .3*t*t+.045) for t in np.linspace(1, .1, 14)] + [(.02, .045)]
     m.rod((-.42, -.96, -.3), (-.3, -.3, -.3), .12, T(DARK), .1); m.lathe([(.4, -.97), (.38, -.86), (.16, -.8)], T(DARK), (-.42, 0, -.3), bevel=.02)
@@ -995,9 +995,9 @@ def blood(c):
 @emoji("💊")
 def pill_(c):
     m = Gear(c, 0, 0, 0, (0, -24, 42), 1)
-    dome = [(max(.004, .4*math.cos(t)), .56+.4*math.sin(t)) for t in np.linspace(0, math.pi/2, 20)]
-    m.lathe([(.4, 0)]+dome, "red", bevel=0, smooth=60, n=96)
-    m.lathe([(max(.004, r*.97), -y*.985) for r, y in dome[::-1]]+[(.388, .02)], "sun", bevel=0, smooth=60, n=96)
+    dome = [(max(.004, .49*math.cos(t)), .5+.49*math.sin(t)) for t in np.linspace(0, math.pi/2, 20)]
+    m.lathe([(.49, 0)]+dome, "red", bevel=0, smooth=60, n=96)
+    m.lathe([(max(.004, r*.97), -y*.985) for r, y in dome[::-1]]+[(.475, .02)], "sun", bevel=0, smooth=60, n=96)
 
 
 @emoji("🩹")
@@ -1110,9 +1110,9 @@ def window(c):
 
 @emoji("🛏️")
 def bed(c):
-    m = Gear(c, 0, -.02, 0, (18, 34, 0), .94)
+    m = Gear(c, 0, .02, 0, (22, -30, 0), .94)
     k = T("#B06A38")
-    m.box(-.86, .06, 0, .13, 1.16, 1.02, k, .06); m.box(.86, -.18, 0, .13, .7, 1.02, k, .06)
+    m.box(-.86, .06, 0, .13, 1.16, 1.02, k, .06); m.box(.86, -.26, 0, .13, .54, 1.02, k, .06)
     m.box(0, -.28, 0, 1.7, .2, .96, k, .03)
     m.box(0, -.08, 0, 1.62, .26, .9, "white", .07)
     m.box(.24, -.05, 0, 1.12, .3, .95, "blue", .08)
@@ -1175,7 +1175,7 @@ def toilet(c):
 
 @emoji("🪠")
 def plunger(c):
-    m = Gear(c, 0, 0, 0, (14, -10, -40), 1.02)
+    m = Gear(c, .02, .03, 0, (14, -10, -40), .97)
     m.lathe([(.075, -.42), (.07, .9), (.09, 1.0), (.07, 1.12), (.02, 1.14)], "crust", bevel=.01, smooth=60)
     m.lathe([(.4, -1.04), (.46, -1.0), (.44, -.86), (.36, -.7), (.2, -.6), (.17, -.54), (.18, -.46), (.13, -.36), (.02, -.36)], "red", bevel=.015, smooth=70)
     m.ring(0, -.62, 0, .22, .04, "red")
@@ -1194,16 +1194,18 @@ def shower(c):
             t = 2*math.pi*i/n+.3
             q = np.array(Vector(a+d*.74)+e@Vector((r*math.cos(t), 0, r*math.sin(t))))
             m.ball(*q, .035, T(DARK))
-            for j, L in enumerate((.3, .62, .94)):
-                k = .14+.05*((i+j) % 3)
-                p0 = q+d*(L-.16+.05*(i % 2))+np.array((0, -.04*j, 0)); p1 = p0+d*k
-                if p1[0] > -.97 and p1[1] > -.97:
-                    m.tube([p0, p1], .03, "water")
+    n = np.array((-d[1], d[0], 0))/np.hypot(d[0], d[1])
+    for i, u in enumerate(np.linspace(-1, 1, 6)):              # jets fanning out of the rose, broken into dashes
+        p0, e_ = a+d*.8+n*u*.32, d+n*u*.16
+        for t0, t1 in ((.04, .3), (.4, .72), (.82, 1.2))[:3] if i % 2 else ((.0, .16), (.26, .56), (.66, 1.0)):
+            q0, q1 = p0+e_*t0, p0+e_*t1
+            if min(q1[0], q1[1]) > -.95:
+                m.tube([q0, q1], .034, "water")
 
 
 @emoji("🛁")
 def bathtub(c):
-    m = Gear(c, 0, -.12, 0, (20, -18, 0), .98)
+    m = Gear(c, 0, -.08, 0, (20, -18, 0), .94)
 
     def f(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]
@@ -1276,7 +1278,7 @@ def safety_pin(c):
 
 @emoji("🧹")
 def broom(c):
-    m = Gear(c, .02, .02, 0, (0, -14, -40), 1.02)
+    m = Gear(c, .06, .05, 0, (0, -14, -40), .94)
     m.rod((0, -.3, 0), (0, 1.16, 0), .06, WOODEN); m.ball(0, 1.16, 0, .06, WOODEN)
     a = np.linspace(0, 2*math.pi, 120, endpoint=False)
     w = 1+.05*np.abs(np.sin(a*12))
@@ -1410,7 +1412,7 @@ def fire_extinguisher(c):
 
 @emoji("🛒")
 def shopping_cart(c):
-    m = Gear(c, 0, .04, 0, (14, -26, 0), .98)
+    m = Gear(c, 0, .04, 0, (14, -26, 0), .94)
     k, w = "steel", .026
     x0, x1 = -.56, .84
     corner = lambda t, s, z: np.array(((x0+.1*(1-t))*(1-s)+(x1-.14*(1-t))*s, -.18+.74*t+(.0 if s < 1 else 0), z*(.32+.12*t)))
@@ -1491,7 +1493,7 @@ def funeral_urn(c):
 @emoji("🧿")
 def nazar(c):
     m = Gear(c, 0, 0, 0, (4, -14, 0), 1)
-    m.lathe([(.82, -.14), (.9, -.08), (.91, 0), (.88, .1), (.6, .17), (.02, .19)], T("#3E62D8"), rot=(90, 0, 0), bevel=.01, smooth=70, n=120)
+    m.lathe([(.82, -.14), (.9, -.08), (.91, 0), (.88, .1), (.6, .17), (.02, .19)], T("#3458D0"), rot=(90, 0, 0), bevel=.01, smooth=70, n=120)
     for r, z, k in ((.6, .16, "white"), (.4, .19, "water"), (.2, .22, "dark")):
         m.lathe([(r, 0), (r*.98, .035), (r*.6, .05), (.01, .055)], k, (0, 0, z), (90, 0, 0), bevel=.008, smooth=70, n=96)
 
@@ -1499,38 +1501,38 @@ def nazar(c):
 @emoji("🪬")
 def hamsa(c):
     m = Gear(c, 0, 0, 0, (4, -14, 0), 1)
-    g = union(blob((-.5, .1), (0, .16), (.5, .1), (.52, -.34), (.3, -.72), (0, -.88), (-.3, -.72), (-.52, -.34)), pill(0, .4, .15, .54), pill(-.32, .3, .135, .48), pill(.32, .3, .135, .48),
-              *[stroke(spline([(k*.46, -.2), (k*.68, -.1), (k*.72, .1), (k*.84, .18)]), .22) for k in (-1, 1)]).buffer(.03).buffer(-.03)
+    g = union(rbox(-.485, -.5, .485, .1, .1), blob((-.48, 0), (0, .02), (.48, 0), (.5, -.4), (.3, -.74), (0, -.9), (-.3, -.74), (-.5, -.4)), pill(0, .4, .135, .55), pill(-.345, .3, .135, .48), pill(.345, .3, .135, .48),
+              *[stroke(spline([(k*.42, -.3), (k*.66, -.24), (k*.74, .0), (k*.84, .16)]), .22) for k in (-1, 1)]).buffer(.02).buffer(-.02)
     m.slab(g, .16, T("#3E62D8"), bevel=.06)
-    m.slab(g.buffer(-.05).difference(g.buffer(-.085)), .03, "gold", z=.085, bevel=.01)
+    m.slab(g.buffer(-.045).difference(g.buffer(-.075)), .03, "gold", z=.085, bevel=.01)
     eye = Polygon(np.r_[arc(0, -.5, .44, .42, 35, 145), arc(0, -.02, .44, .42, 215, 325)]).buffer(0).buffer(.02)
     m.slab(eye, .06, "white", z=.09, bevel=.02)
     for r, z, k in ((.17, .125, "water"), (.085, .145, "dark")):
         m.lathe([(r, 0), (r*.9, .03), (.01, .035)], k, (0, -.26, z), (90, 0, 0), bevel=.006)
-    for x, y in ((0, .62), (-.32, .46), (.32, .46)):
+    for x, y in ((0, .7), (-.345, .54), (.345, .54)):
         m.ball(x, y, .09, (.05, .05, .03), "gold")
 
 
 @emoji("🗿")
 def moai(c):
-    m = Gear(c, 0, 0, 0, (2, -40, 0), 1)
+    m = Gear(c, -.04, 0, 0, (4, -34, 0), 1)
 
     def f(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]
-        hw = np.interp(y, [-1, -.7, -.3, .3, .8, .96], [.5, .46, .5, .46, .42, .38])
-        front = np.interp(y, [-1, -.8, -.62, -.5, .28, .36, .9], [.12, .16, .46, .5, .34, .52, .4])
-        d = smax(np.abs(x)-hw, z-front, .14)
-        d = smax(d, -.44-.1*np.clip(y, -1, 1)-z, .16)
-        d = smax(smax(d, y-.94+.1*z, .1), -.94-y, .03)
+        hw = np.interp(y, [-1, -.7, -.3, .3, .8, .96], [.5, .46, .55, .47, .42, .36])
+        front = np.interp(y, [-1, -.8, -.62, -.5, .28, .36, .9], [.1, .16, .5, .5, .3, .54, .4])
+        d = smax(np.abs(x)-hw, z-front, .24)
+        d = smax(d, -.42-.1*np.clip(y, -1, 1)-z, .3)
+        d = smax(smax(d, y-.95+.12*z, .2), -.94-y, .03)
         d = smax(d, -capsule3(P, (-.3, .2, .56), (-.2, .2, .56), .16, .14), .06)     # eye sockets under the brow
         d = smax(d, -capsule3(P, (.3, .2, .56), (.2, .2, .56), .16, .14), .06)
-        nose = smin(capsule3(P, (0, .32, .42), (0, -.12, .62), .09, .13), ellipsoid(P, (0, -.16, .56), (.2, .1, .14)), .05)
+        nose = smin(capsule3(P, (0, .38, .46), (0, -.14, .66), .075, .12), ellipsoid(P, (0, -.17, .56), (.19, .09, .15)), .05)
         d = smin(d, nose, .05)
         lips = smin(ellipsoid(P, (0, -.38, .5), (.25, .055, .1)), ellipsoid(P, (0, -.5, .49), (.23, .06, .1)), .01)
         d = smin(d, lips, .03)
         for k in (-1, 1):
             d = smin(d, roundbox(P, (k*.5, .02, .0), (.07, .36, .12), .06), .03)
-        return d + .006*np.sin(x*31)*np.sin(y*27)*np.sin(z*29)
+        return d
     m.clay(f, (-.7, -1, -.65), (.7, 1.02, .85), T("#98A2BE"), .02)
 
 
