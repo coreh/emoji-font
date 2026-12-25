@@ -35,12 +35,23 @@ Names an emoji already answers borrow its picture; the others are drawn in `icon
     .venv/bin/python build_icons.py              # -> dist/icons/Nudge
     .venv/bin/python tools/check_icons.py
 
+## Symbols
+
+`dist/NudgeSymbols.tar.xz` holds pictures for the 7,002 SF Symbols names that do not stand for Apple products or features, as 64 and 128 px PNGs:
+`128/folder.badge.plus.png`. Names that show the same thing, `.fill` variants included, link to one picture; `names.json` lists which.
+Only the names and what they mean are shared with Apple's set: every drawing is original.
+
+    .venv/bin/python build_symbols.py --render -j 4     # -> build/symbols
+    .venv/bin/python build_symbols.py                   # -> dist/symbols/Nudge
+    .venv/bin/python tools/check_symbols.py
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `emoji/` | The drawings: one short function per emoji |
 | `icons/` | The desktop icons, and the table of names that borrow an emoji |
+| `sf/` | The symbols: `__init__.py` explains how a name finds its picture |
 | `emojikit/parts.py` | Face parts: eyes, brows, mouths, tongue, blush, hearts, stars |
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |
 | `emojikit/hand.py` | Hand poses for the rigged `models/hand.blend` |
