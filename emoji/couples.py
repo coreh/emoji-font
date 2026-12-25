@@ -26,6 +26,11 @@ def pairs(single, a, b, join, both=False):
     return deco
 
 
+def second_hair(tone, i):
+    """Two people without a skin tone: one golden, one brown, so that they stay two people."""
+    return "hair" if tone == "skin0" and i else None
+
+
 def colours(whos):
     first, second = CLOTHES[whos[0]], CLOTHES[whos[1]]
     return first, second if whos[0] != whos[1] else OTHER[whos[1]]
@@ -38,13 +43,13 @@ HOLD = pose((0, -.14), (0, .28), 0, s=.96,
             legL=[(.1, -.45), (.11, -.77)], legR=[(-.1, -.45), (-.11, -.77)], toeL=(.15, -.2, 1), toeR=(-.15, -.2, 1), handL="fist")
 
 def holding_hands(c, tones, whos):
-    for k, tone, who, top in zip((1, -1), tones, whos, colours(whos)):
+    for i, (k, tone, who, top) in enumerate(zip((1, -1), tones, whos, colours(whos))):
         with c.at(-k*.445, 0, .98, sx=k):
             c.depth = 0 if k > 0 else -.03
             skirt = dict(SKIRT, legs="indigo" if top != "red" else "red") if who == "woman" else {}
             if top == "red" and skirt:
                 skirt["skirt"] = ("red", *SKIRT["skirt"][1:])
-            person(c, HOLD, tone, who, dict(skirt, top=top))
+            person(c, HOLD, tone, who, dict(skirt, top=top), second_hair(tone, i))
     c.depth = 0
 
 HAND = "\u200d🤝\u200d"
@@ -67,10 +72,10 @@ def big_heart(c, x, y, s):
     Model(c, x, y, .5, (6, -14, 0), s).slab(heart(0, 0, 1), .5, "red", bevel=.24)
 
 def lovers(c, tones, whos, J, kiss=False):
-    for k, tone, who, top in zip((1, -1), tones, whos, colours(whos)):
+    for i, (k, tone, who, top) in enumerate(zip((1, -1), tones, whos, colours(whos))):
         with c.at(0, 0, sx=k):
             c.depth = 0 if k > 0 else -.06
-            person(c, J, tone, who, dict(top=top, sleeve=2, legs=None, low=9), hats=[("kiss", "tongue")] if kiss else [])
+            person(c, J, tone, who, dict(top=top, sleeve=2, legs=None, low=9), second_hair(tone, i), hats=[("kiss", "tongue")] if kiss else [])
     c.depth = 0
     big_heart(c, 0, .58, .4)
 
@@ -84,14 +89,14 @@ for _join, _single, _J, _k in ((LOVE, "💑", COUPLE, False), (MWAH, "💏", KIS
 
 # ------------------------------------------------------------------ families
 
-def relative(c, x, y, s, who, top, depth, style=None):
+def relative(c, x, y, s, who, top, depth, style=None, hair=None):
     """One bust of the group; its shirt runs down to the common base line whatever its height."""
     base = (-.93-y)/s
     J = pose((0, base-.2), (0, -.36), 0, s=1.45, wide=1.4, cut=base, head=(0, .12),
              armL=[(.42, -.9), (.42, base-.5)], armR=[(-.42, -.9), (-.42, base-.5)], handL="none", handR="none")
     c.depth = depth
     with c.at(x, y, s):
-        person(c, J, "skin0", who, dict(top=top, sleeve=2, legs=None, low=9), style=style)
+        person(c, J, "skin0", who, dict(top=top, sleeve=2, legs=None, low=9), hair, style)
     c.depth = 0
 
 def family(c, adults, kids):
@@ -100,11 +105,13 @@ def family(c, adults, kids):
     kx = (-.36, .36) if len(adults) == 2 else (-.47, .47)
     if len(kids) == 1:
         kx = (0,) if len(adults) == 2 else (.42,)
-    for x, who, top in zip(ax, adults, tops):
-        relative(c, x, .34, .86, who, top, -.4)
-    for x, kid in zip(kx, kids):
+    hairs = ("hair", "blond") if adults == ("man", "woman") else ("blond", "hair")
+    for x, who, top, hair in zip(ax, adults, tops, hairs):
+        relative(c, x, .34, .86, who, top, -.4, hair=hair)
+    small = ("hair", "blond") if len(kids) == 2 else ("blond" if len(adults) == 2 and kids[0] == "girl" else "hair",)
+    for x, kid, hair in zip(kx, kids, small):
         girl = kid == "girl"
-        relative(c, x, -.93+.98*ks, ks, "woman" if girl else "man", "pink" if girl else "sun", .2, "pigtails" if girl else "short")
+        relative(c, x, -.93+.98*ks, ks, "woman" if girl else "man", "pink" if girl else "sun", .2, "pigtails" if girl else "short", hair)
 
 _KID = {"boy": "👦", "girl": "👧"}
 for _adults in (("man", "woman"), ("man", "man"), ("woman", "woman"), ("man",), ("woman",)):

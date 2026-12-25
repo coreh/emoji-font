@@ -206,7 +206,7 @@ def bunnies(c, tones, who):
     for k, tone in zip((-1, 1), tones):
         with c.at(k*.47, -.1, .9):
             person(c, BUNNY, tone, who, dict(top="dark", sleeve=0, legs="dark", leg=0 if who == "woman" else .5, shoes="dark" if who != "woman" else "red"),
-                   hats=[("ears", "dark"), ("ears_in", "pink")])
+                   hats=[("ears", "dark"), ("ears_in", "pink")], hair="hair" if tone == "skin0" and k > 0 else None)
 
 for _who, _sign in GENDERS.items():
     _p = {"person": "🧑", "man": "👨", "woman": "👩"}[_who]
@@ -545,7 +545,8 @@ def wrestlers(c, tones, who):
     for k, tone, col in ((1, tones[0], CLOTHES[who]), (-1, tones[1], RIVAL[who])):
         with c.at(0, 0, sx=k):
             c.depth = (k-1)*.12
-            person(c, GRAPPLE, tone, who, dict(top=col, sleeve=0, legs=col, leg=.6, low=.05, shoes=col, socks=("white", 1.5, 2)), **tail(who))
+            person(c, GRAPPLE, tone, who, dict(top=col, sleeve=0, legs=col, leg=.6, low=.05, shoes=col, socks=("white", 1.5, 2)),
+                   hair="hair" if tone == "skin0" and k < 0 else None, **tail(who))
     c.depth = 0
 
 for _who, _sign in GENDERS.items():

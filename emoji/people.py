@@ -66,13 +66,16 @@ def pale(tone):
 # ---------------------------------------------------------------- person
 
 @toned("🧑")
-def person(c, tone): bust(c, tone, shirt="purple", style="bun")
+def person(c, tone):
+    with portrait(c, tone, style="medium"): pass
 
 @toned("👨")
-def man(c, tone): bust(c, tone, shirt="green")
+def man(c, tone):
+    with portrait(c, tone): pass
 
 @toned("👩")
-def woman(c, tone): bust(c, tone, shirt="blue", style="long")
+def woman(c, tone):
+    with portrait(c, tone, style="long"): pass
 
 for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E2608"))), ("🦱", dict(curl=1)),
                    ("🦳", dict(hair="fur")), ("🦲", dict(bald=1))):
@@ -83,14 +86,16 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
             style = "curlylong" if who == "w" else "curly"
         if "bald" in kw:
             style = None
-        m = bust(c, tone, kw.get("hair"), style, SHIRT[who])
-        if style is None and who == "w":                    # something besides the shirt to tell them apart
-            for k in (-1, 1):
-                m.ball(k*.47, .06, .06, .05, "gold")
+        with portrait(c, tone, kw.get("hair"), style) as m:
+            if style is None and who == "w":                # something to tell them apart
+                for k in (-1, 1):
+                    m.ball(k*.47, .06, .06, .05, "gold")
+            if style is None and who == "m":                # a goatee
+                m.ball(0, -.19, .24, (.13, .1, .1), HAIR[int(tone[-1])])
 
 
 # The bare hair components: a head wearing just that hair.
-for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E2608"), style="short")), ("🦱", dict(style="curly")),
+for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E2608"), style="short")), ("🦱", dict(hair="hair", style="curly")),
                    ("🦳", dict(hair="fur", style="short")), ("🦲", dict(style=None))):
     @emoji(_item)
     def swatch(c, kw=_kw):
@@ -100,51 +105,49 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
 
 @toned("👶")
 def baby(c, tone):
-    with bottom_fit(c, 1.24):
-        bust(c, tone, style=None, shirt="water", w=.78, head=1.32)
-        with head_space(c, 1.32):
-            m = Model(c)
-            p = spline([(-.06, .68), (-.02, .8), (.12, .84), (.17, .74), (.07, .71)], n=8)
-            m.tube([(a, b, .08) for a, b in p], list(np.linspace(.06, .022, len(p))), HAIR[int(tone[-1])])
-            m.slab(blob((-.15, .06), (0, .04), (.15, .06), (.17, -.05), (.08, -.1), (0, -.08), (-.08, -.1), (-.17, -.05)), .07, "pink", loc=(0, .06, .42), bevel=.03)
-            m.ring(0, 0, .49, .075, .024, "sun", (80, 0, 0))
-            m.ball(0, .06, .47, (.055, .055, .04), "sun")
-
-def _kid(c, tone, style, shirt):
-    with bottom_fit(c, 1.06):
-        bust(c, tone, style=style, shirt=shirt, w=.76, head=1.2)
+    with portrait(c, tone, style=None, grow=(0, 0, 0, .1)) as m:
+        p = spline([(-.06, .68), (-.02, .8), (.12, .84), (.17, .74), (.07, .71)], n=8)
+        m.tube([(a, b, .08) for a, b in p], list(np.linspace(.06, .022, len(p))), HAIR[int(tone[-1])])
 
 @toned("🧒")
-def child(c, tone): _kid(c, tone, "medium", "orange")
+def child(c, tone):
+    with portrait(c, tone, style="bob"): pass
 
 @toned("👦")
-def boy(c, tone): _kid(c, tone, "crop", "green")
+def boy(c, tone):
+    with portrait(c, tone, style="crop"): pass
 
 @toned("👧")
-def girl(c, tone): _kid(c, tone, "pigtails", "pink")
+def girl(c, tone):
+    with portrait(c, tone, style="bunches"): pass
+
+ASH = tint("#F3DF9C", "#BE9A48", "#FFF8DC", "#8A6A24")           # paler than the golden hair everyone else has
 
 @gendered("👱")
 def blond(c, tone, who):
     style = {"n": "medium", "m": "quiff", "w": "ponytail"}[who]
-    with c.at(.06 if who == "w" else 0, 0): bust(c, tone, "blond", style, SHIRT[who])
+    with portrait(c, tone, ASH, style): pass
 
 @gendered("🧔")
 def bearded(c, tone, who):
-    m = bust(c, tone, style=STYLE[who], shirt=SHIRT[who])
-    beard(m, HAIR[int(tone[-1])])
+    with portrait(c, tone, style=STYLE[who], grow=(0, 0 if who == "w" else -.07, 0, 0)) as m:
+        beard(m, HAIR[int(tone[-1])])
+
+def spectacles(tone):
+    """Frames that show on this skin."""
+    return "steel" if tone in ("skin4", "skin5") else INKY
 
 @toned("🧓")
 def older(c, tone):
-    glasses(bust(c, tone, "fur", "medium", "purple"))
+    with portrait(c, tone, "fur", "medium") as m: glasses(m, spectacles(tone))
 
 @toned("👴")
 def grandpa(c, tone):
-    m = bust(c, tone, "fur", "fringe", "green")
-    moustache_on(m, "fur", .0)
+    with portrait(c, tone, "fur", "fringe") as m: moustache_on(m, "fur", .05)
 
 @toned("👵")
 def grandma(c, tone):
-    glasses(bust(c, tone, "fur", "bun", "blue"))
+    with portrait(c, tone, "fur", "bun") as m: glasses(m, spectacles(tone))
 
 
 # ---------------------------------------------------------------- gestures
@@ -173,10 +176,10 @@ def no_good(c, tone, who):
     with c.at(0, -.06, .93):
         m = bust(c, tone, style=STYLE[who], shirt=SHIRT[who])
         for k, z in ((1, .5), (-1, .72)):
-            pts = [(-k*.56, -.66, .05), (-k*.5, -.75, z-.12), (k*.5, -.26, z)]
+            pts = [(-k*.56, -.66, .05), (-k*.5, -.75, z-.12), (k*.58, -.27, z)]
             _sculpt(c, "sleeve", lambda P: smin(cap(P, pts[0], pts[1], .17, .15), cap(P, pts[1], pts[2], .15, .13), .06),
                     np.min(pts, 0)-.2, np.max(pts, 0)+.2, SHIRT[who])
-            c.hand(tone, "flat", k*.68, -.14, z, s=.34, **aim((k*.86, .55, 0), (0, 0, -1), k < 0))
+            c.hand(tone, "flat", k*.76, -.15, z, s=.34, **aim((k*.86, .55, 0), (0, 0, -1), k > 0))      # arms cross: the left hand is on the left
 
 @gendered("🙆")
 def okay(c, tone, who):
@@ -195,15 +198,15 @@ def tipping_hand(c, tone, who):
 @gendered("🙋")
 def raising_hand(c, tone, who):
     with c.at(-.12, 0, .95):
-        bust(c, tone, shirt=SHIRT[who], style="bun" if who == "n" else STYLE[who], arms=[[(.55, -.62, 0), (.84, -.5, .1), (.84, .02, .16)]])
-        hand_at(c, 1, tone, (.84, .0, .16), turn=-6, s=.42)
+        bust(c, tone, shirt=SHIRT[who], style="bun" if who == "n" else STYLE[who], arms=[[(.55, -.62, 0), (.88, -.5, .1), (.9, .02, .16)]])
+        hand_at(c, 1, tone, (.9, .0, .16), turn=-6, s=.42)
 
 @gendered("🧏")
 def deaf(c, tone, who):
     with c.at(-.14, 0, .95):
         bust(c, tone, shirt=SHIRT[who], style="short" if who == "m" else "bun" if who == "n" else "ponytail",
              arms=[[(.55, -.62, 0), (.9, -.62, .06), (.88, -.3, .22)]])
-        c.hand(tone, "aim", .76, -.12, .34, s=.4, **aim((-.5, .86, 0), (0, 0, -1), True))
+        c.hand(tone, "aim", .79, -.12, .4, s=.4, **aim((-.5, .86, 0), (0, 0, -1), False))
         for r in (.2, .34):
             c.line(arc(.86, .1, r, r*1.2, -20, 55), "#7E88AC", .045, .6)
 
@@ -220,7 +223,7 @@ def bowing(c, tone, who):
     with c.at(0, .04, 1):
         _sculpt(c, "back", back, (-1.02, -1, -.7), (1.02, .15, .75), shirt)
         for k in (-1, 1):
-            c.hand(tone, "flat", k*.15, -.8, .62, s=.3, **aim((-k*1, .1, .1), (0, -1, -.3), k > 0))
+            c.hand(tone, "flat", k*.15, -.8, .62, s=.3, **aim((-k*1, .1, .1), (0, -1, -.3), k < 0))
         with c.at(0, -.44, .98):
             keep, c.depth = c.depth, c.depth+.3
             head_only(c, tone, style={"n": "bun", "m": "short", "w": "pigtails"}[who], bow=.24, tie=shirt)
@@ -235,15 +238,15 @@ def facepalm(c, tone, who):
     with c.at(-.04, 0, 1):
         bust(c, tone, shirt=SHIRT[who], style="medium" if who == "n" else STYLE[who],
              arms=[[(.55, -.62, 0), (.78, -.72, .3), (.42, -.28, .62)]])
-        c.hand(tone, "splay", .22, .06, .66, s=.44, **aim((-.42, .9, .0), (0, 0, -1), True))
+        c.hand(tone, "splay", .16, .08, .62, s=.44, **aim((-.42, .9, .0), (0, 0, -1), False))
 
 @gendered("🤷")
 def shrugging(c, tone, who):
     with c.at(0, 0, .92):
         bust(c, tone, shirt=SHIRT[who], style="medium" if who == "n" else STYLE[who], shrug=.05,
-             arms=[[(k*.55, -.6, 0), (k*.84, -.74, .18), (k*.76, -.42, .34)] for k in (-1, 1)])
+             arms=[[(k*.55, -.6, 0), (k*.86, -.74, .18), (k*.82, -.42, .34)] for k in (-1, 1)])
         for k in (-1, 1):
-            hand_at(c, k, tone, (k*.76, -.44, .34), turn=k*-22, s=.33)
+            hand_at(c, k, tone, (k*.82, -.44, .34), turn=k*-22, s=.33)
 
 
 # ---------------------------------------------------------------- massage, haircut, sauna
@@ -253,13 +256,13 @@ def massage(c, tone, who):
     with c.at(0, -.13, .86):
         bust(c, tone, shirt="white" if who == "n" else SHIRT[who], style="medium" if who == "n" else STYLE[who])
         for k in (-1, 1):
-            c.hand(tone, "flat", k*.44, .84, .36, s=.42, **aim((-k*.34, -1, .16), (-k*.3, 0, -1), k > 0))
+            c.hand(tone, "flat", k*.44, .84, .36, s=.42, **aim((-k*.34, -1, .16), (-k*.3, 0, -1), k < 0))      # someone else's, from behind
 
 @gendered("💇")
 def haircut(c, tone, who):
-    with c.at(-.14, 0, .97):
+    with c.at(-.22, 0, .93):
         m = bust(c, tone, style="medium" if who == "n" else STYLE[who], shirt="lavender")
-        scissors(c, .74, .3 if who != "w" else -.02, .5, (0, 0, 62), .74)
+        scissors(c, .94, .3 if who != "w" else -.02, .5, (0, 0, 62), .74)
 
 @gendered("🧖")
 def sauna(c, tone, who):
@@ -280,11 +283,11 @@ def sauna(c, tone, who):
 # ---------------------------------------------------------------- roles
 
 @contextmanager
-def _with_prop(c, dx=-.1, s=.95):
+def _with_prop(c, dx=-.13, s=.92):
     with c.at(dx, 0, s):
         yield
 
-GRIP = (.56, -.62)
+GRIP = (.7, -.6)
 
 def worker(c, tone, who, shirt, hat=False, style=None, grip=None, **kw):
     """Bust with a sleeve reaching out for hold()."""
@@ -314,7 +317,7 @@ def teacher(c, tone, who):
         glasses(m, INKY if tone != "skin5" else "gold")
         book(c, 0, -.72, .5, (-8, 0, 0), .6)
         for k in (-1, 1):
-            c.hand(tone, "fist", k*.33, -.8, .5, (0, 0, k*78), .24, mirror=k > 0)
+            c.hand(tone, "fist", k*.36, -.8, .56, s=.24, **aim((-k, .15, 0), (0, 0, -1), k < 0))
 
 @role("⚖")
 def judge(c, tone, who):
@@ -428,14 +431,16 @@ def pilot(c, tone, who):
 @role("🚀")
 def astronaut(c, tone, who):
     with bottom_fit(c, 1.0):
-        m = bust(c, tone, style=STYLE[who] if who != "w" else "medium", shirt="white", neck="white", hat=True)
+        m = bust(c, tone, style={"n": "medium", "m": "short", "w": "bob"}[who], shirt="white", neck="white", collar=False, ears=False)
         space_helmet(m)
-        m.ring(0, -.34, -.03, .33, .07, SHIRT[who], (12, 0, 0))
-        m.slab(rbox(-.22, -.14, .22, .14, .04), .1, "paper", loc=(0, -.72, .24), bevel=.04)
-        for x, k in ((-.11, "red"), (.02, "sun"), (.13, "blue")):
-            m.ball(x, -.72, .31, (.04, .04, .03), k)
-        m.wear(ell(-.5, -.62, .1), "blue", .025)
-        m.wear(stroke([(.42, -.6), (.6, -.6)], .1), "red", .025)
+        m.ring(0, -.37, -.02, .36, .06, "steel", (12, 0, 0))
+        for k in (-1, 1):
+            m.wear(stroke(spline([(k*.44, -.3), (k*.5, -.6), (k*.47, -1.2)]), .022), "steel", .012)        # sleeve seams
+            m.wear(stroke([(k*.52, -.52), (k*.95, -.6)], .07), SHIRT[who], .02)
+            p = [(k*.17, -.64), (k*.3, -.74), (k*.33, -.93)]                                     # hoses
+            m.cord(p, .04, "steel", .6)
+            m.stud(k*.17, -.62, .075, "red" if k < 0 else "blue", .03)
+        m.wear(rbox(-.05, -.82, .05, -.72, .02), "sun", .03)
 
 @role("🚒")
 def firefighter(c, tone, who):
@@ -492,57 +497,30 @@ def builder(c, tone, who):
 
 @toned("🫅")
 def monarch(c, tone):
-    with bottom_fit(c, 1.05):
-        m = bust(c, tone, style="medium", shirt="purple", hat=True)
+    with portrait(c, tone, style="medium", hat=True, grow=(-.02, 0, .02, .2)) as m:
         crown(m, "plain")
-        ermine(m, "purple")
 
 @toned("🤴")
 def prince(c, tone):
-    with bottom_fit(c, 1.02):
-        m = bust(c, tone, style="short", shirt="blue", collar="gold", hat=True)
+    with portrait(c, tone, style="short", hat=True, grow=(-.04, 0, .04, .22)) as m:
         crown(m, "king")
-        sash(m)
-        epaulettes(m)
-        for y in (-.5, -.66, -.82):
-            m.stud(0, y, .042, "gold", .03)
 
 @toned("👸")
 def princess(c, tone):
-    with bottom_fit(c, 1.1):
-        m = bust(c, tone, style="long", shirt="pink", hat=True, collar=False)
+    with portrait(c, tone, style="long", hat=True, grow=(0, 0, 0, .24)) as m:
         crown(m, "queen")
-        m.wear(union(ell(0, -.3, .33, .22), rbox(-.33, -.2, .33, 0, .01)), tone, .012)
-        for t in np.linspace(-1.1, 1.1, 9):
-            x, y = .33*np.sin(t), -.29 - .235*np.cos(t)
-            m.stud(x, y, .042, "white")
-        m.stud(0, -.6, .07, "gold")
-
-def ermine(m, robe):
-    """Royal mantle: white fur collar with dark flecks."""
-    m.wear(BIB.difference(stroke([(0, -.6), (0, -1.2)], .1)), robe, .03, back=True)
-    g = BIB.difference(poly((-.62, -.3), (.62, -.3), (.85, -1.4), (-.85, -1.4)))
-    fur = union(ell(0, -.38, .56, .3).difference(ell(0, -.2, .1)), stroke([(0, -.6), (0, -1.2)], .2))
-    m.wear(fur, "white", .07, edge=.03)
-    for x, y in ((-.38, -.44), (-.18, -.56), (.18, -.56), (.38, -.44), (0, -.7), (0, -.86)):
-        m.ball(x, y, m.chest(x, y)+.07, (.025, .045, .02), INKY)
-    m.stud(0, -.5, .06, "gold", .09)
 
 @gendered("👳")
 def turbaned(c, tone, who):
-    m = bust(c, tone, style=None, shirt={"n": "purple", "m": "green", "w": "orange"}[who], hat=True)
-    turban(m, {"n": "white", "m": "sun", "w": "pink"}[who] if who != "n" else "white", None if who == "m" else "red")
-    if who == "m":
-        beard(m, HAIR[int(tone[-1])])
+    with portrait(c, tone, style=None, hat=True, grow=(-.12, -.05 if who == "m" else 0, .12, .33)) as m:
+        turban(m, {"n": "white", "m": "blue", "w": tint("#F08A2C")}[who])
+        if who == "m":
+            beard(m, HAIR[int(tone[-1])])
 
 @toned("👲")
 def cap_person(c, tone):
-    with bottom_fit(c, 1.05):
-        m = bust(c, tone, style="short", shirt="red", hat=True)
-        skullcap(m)
-        m.wear(stroke([(0, -.36), (.18, -.5), (.24, -1.2)], .035), "gold", .03)
-        for y, x in ((-.56, .2), (-.7, .22), (-.84, .23)):
-            m.stud(x, y, .04, "gold", .03)
+    with portrait(c, tone, style="short", hat=True, grow=(-.06, 0, .06, .26)) as m:
+        skullcap(m, INKY, NAVY, "red")
 
 @toned("🧕")
 def headscarfed(c, tone):
@@ -595,8 +573,8 @@ def _expecting(c, tone, style, shirt):
             m = Model(c)
             m.tube([(0, -.1, -.04), (0, -.36, -.04)], .155, tone)
             m.ring(0, -.24, -.04, .18, .05, shirt, (12, 0, 0))
-        c.hand(tone, "flat", .08, -.75, .54, s=.29, **aim((1, .2, -.1), (-.1, .3, -1), False))
-        c.hand(tone, "flat", .54, -.26, .3, s=.27, **aim((.12, -1, .35), (-.4, -.1, -1), True))
+        c.hand(tone, "flat", .08, -.75, .54, s=.29, **aim((1, .2, -.1), (-.1, .3, -1), True))
+        c.hand(tone, "flat", .54, -.26, .3, s=.27, **aim((.12, -1, .35), (-.4, -.1, -1), False))
 
 @toned("🤰")
 def pregnant_woman(c, tone): _expecting(c, tone, "long", "blue")
@@ -612,6 +590,8 @@ def _nursing(c, tone, style, shirt, milk):
     wrap = tint("#8FE0CC", "#4FA898", "#DDFBF2")
     with c.at(0, 0, .97):
         arms = [[(-.55, -.62, 0), (-.78, -.82, .25), (-.35, -.86, .56)], [(.55, -.62, 0), (.8, -.74, .3), (.5, -.78, .55)]]
+        if milk:                                             # one arm cradles, the other brings the bottle
+            arms = [[(-.55, -.62, 0), (-.8, -.7, .3), (-.42, -.46, .74)], [(.55, -.62, 0), (.84, -.8, .3), (.36, -.86, .58)]]
         m = bust(c, tone, style=style, shirt=shirt, arms=arms)
         b = Model(c, .02, -.6, .58, (0, 0, 14))
         b.ball(-.12, 0, 0, (.46, .2, .2), wrap)
@@ -619,10 +599,11 @@ def _nursing(c, tone, style, shirt, milk):
         b.ball(.38, .05, 0, (.21, .22, .2), "green")
         for x in (-.32, -.1):
             b.tube([(x+.1*t, .2*np.cos(t*1.5), .2*np.sin(t*1.5)+.005) for t in np.linspace(-.3, 1.5, 12)], .016, tint("#5FBFAC"))
-        c.hand(tone, "flat", -.18, -.84, .74, s=.27, **aim((1, .1, 0), (0, .2, -1), False))
+        side = 1 if milk else -1
+        c.hand(tone, "flat", side*.18, -.84, .76, s=.27, **aim((-side, .1, 0), (0, .2, -1), side < 0))
         if milk:
             bottle(c, .13, -.44, .84, (0, 0, -118), .42)
-            c.hand(tone, "fist", -.02, -.36, .86, (0, 0, -28), .24)
+            c.hand(tone, "fist", -.2, -.4, .92, s=.24, **aim((.95, .3, 0), (0, 0, -1), True))
 
 @toned("🤱")
 def breast_feeding(c, tone): _nursing(c, tone, "long", "pink", False)
@@ -633,54 +614,38 @@ for _ch, _who in zip("👩👨🧑", "wmn"):
 
 # ---------------------------------------------------------------- fantasy busts
 
-def feather_wings(c, x=.0, y=-.42, s=1.0, z=-.42):
+def feather_wings(c, x=.0, y=-.42, s=1.0, z=-.42, spread=0.0):
     m = Model(c, x, y, z, (0, 0, 0), s)
     for k in (-1, 1):
-        for i, (ang, ln, w) in enumerate(((52, .98, .17), (30, .96, .17), (8, .84, .16), (-14, .66, .15))):
+        for i, (ang, ln, w) in enumerate(((22, .98, .17), (2, .96, .17), (-20, .84, .16), (-42, .66, .15))):
             a = np.radians(ang)
             t = np.linspace(.15, 1, 14)
             u = t*ln
-            p = np.c_[k*(.1 + u*np.cos(a) - .1*t*t*np.sin(a)), u*np.sin(a) + .12*np.sin(t*np.pi)]
+            p = np.c_[k*(.1 + spread + u*np.cos(a) - .1*t*t*np.sin(a)), u*np.sin(a) + .12*np.sin(t*np.pi)]
             m.tube([(q, v, .06*i) for q, v in p], list(w*np.interp(t, [0, .5, .85, 1], [.7, 1, .9, .6])), "white")
 
 @toned("👼")
 def angel(c, tone):
-    with bottom_fit(c, 1.32):
-        feather_wings(c, s=1.1, y=-.36)
-        bust(c, tone, style=None, shirt="white", w=.74, head=1.26)
-        with head_space(c, 1.26):
-            m = Model(c)
-            p = spline([(-.04, .7), (.0, .8), (.12, .83), (.15, .74), (.06, .72)], n=8)
-            m.tube([(a, b, .04) for a, b in p], list(np.linspace(.05, .02, len(p))), HAIR[int(tone[-1])])
-        halo(c, 0, 1.18, -.05, .9)
-
-def santa_suit(m):
-    m.wear(stroke([(0, -.3), (0, -1.2)], .2), "white", .07, edge=.03)
-    m.ring(0, -.34, -.02, .24, .1, "white", (14, 0, 0))
-    m.wear(stroke([(-1.2, -.83), (1.2, -.83)], .12), INKY, .03, back=True)
-    m.wear(stroke([(-.3, -.83), (.3, -.83)], .12), INKY, .09)
-    m.slab(rbox(-.13, -.1, .13, .1, .03).difference(rbox(-.07, -.045, .07, .045, .015)), .07, "gold", loc=(0, -.83, m.chest(0, -.8)+.11), bevel=.03)
+    with portrait(c, tone, style=None, grow=(-.3, -.12, .3, .36)) as m:
+        feather_wings(c, s=.62, y=-.02, x=.0, spread=.3)
+        p = spline([(-.04, .7), (.0, .8), (.12, .83), (.15, .74), (.06, .72)], n=8)
+        m.tube([(a, b, .04) for a, b in p], list(np.linspace(.05, .02, len(p))), HAIR[int(tone[-1])])
+        halo(c, 0, .95, -.05, .72)
 
 @toned("🎅")
 def santa(c, tone):
-    with bottom_fit(c, 1.0):
-        m = bust(c, tone, "white", "short", "red", hat=True)
-        santa_suit(m)
+    with portrait(c, tone, "white", "short", hat=True, grow=(-.06, -.28, .3, .16)) as m:
         santa_hat(m)
-        beard(m, "white", long=True)
+        beard(m, "white", long="full")
 
 @toned("🤶")
 def mrs_claus(c, tone):
-    with bottom_fit(c, 1.0):
-        m = bust(c, tone, "white", "bob", "red", hat=True)
-        santa_suit(m)
+    with portrait(c, tone, "white", "bob", hat=True, grow=(-.08, 0, .32, .16)) as m:
         santa_hat(m)
         glasses(m, "gold", .14)
 
 def mx_claus(c, tone, who):
-    with bottom_fit(c, 1.0):
-        m = bust(c, tone, style="medium", shirt="red", hat=True)
-        santa_suit(m)
+    with portrait(c, tone, style="medium", hat=True, grow=(-.06, 0, .28, .16)) as m:
         santa_hat(m)
 _all("🧑", ZWJ+"🎄", mx_claus, "n")
 
@@ -820,34 +785,27 @@ def genie(c, tone, who):
 
 ZOMBIE = tint("#8DB98F", "#4E7A5E", "#CFE8C6", "#2F4E3C")
 
-def ghoul_eyes(c, y=.27, size=(.105, .085), white="#F6F0C8"):
-    """Two blank, uneven eyes."""
-    for k, r in zip((-1, 1), size):
-        g = ell(k*.17, y, r, r*1.05)
-        c.flat(g, white)
-        c.rim(g, "#2F4E3C", .022)
-        c.flat(ell(k*.17 + .02, y-.02, r*.34), "#3A2A20")
-
 @gendered("🧟", [""])
 def zombie(c, tone, who):
     with c.at(0, 0, .95):
         shirt = {"n": KHAKI, "m": tint("#9A7B62"), "w": tint("#8A86A8")}[who]
         arms = [[(k*.55, -.62, 0), (k*.78, -.7, .25), (k*.72, -.45, .55)] for k in (-1, 1)]
-        m = bust(c, ZOMBIE, tint("#4B4A44", "#23231F", "#84837A"), {"n": "medium", "m": "short", "w": "long"}[who], shirt, arms=arms, collar=False)
+        m = bust(c, ZOMBIE, tint("#4B4A44", "#23231F", "#84837A"), {"n": "medium", "m": "spiky", "w": "long"}[who], shirt, arms=arms, collar=False)
         m.wear(poly((-.2, -.1), (.2, -.1), (.16, -.5), (.05, -.42), (-.02, -.6), (-.1, -.46), (-.18, -.52)), ZOMBIE, .012)
         m.wear(poly((.14, -.7), (.34, -.66), (.3, -.8), (.2, -.78), (.16, -.86)), ZOMBIE, .012)
-        ghoul_eyes(c)
-        g = blob((-.17, .0), (0, .03), (.17, .01), (.14, -.1), (0, -.085), (-.13, -.12))
+        for g in (blob((-.36, .3), (-.24, .36), (-.15, .27), (-.2, .15), (-.33, .16)), blob((.2, .12), (.3, .16), (.34, .06), (.25, .02))):   # sores
+            c.flat(g, "#6A9A74")
+        g = blob((-.2, .04), (0, .07), (.2, .05), (.17, -.1), (0, -.085), (-.16, -.12))
         c.flat(g, "#4A1F22")
         for x in (-.09, .0, .09):
             c.flat(rbox(x-.028, -.035, x+.028, .03, .008).intersection(g), "#F3EFD2")
         c.rim(g, "#2F4E3C", .02)
-        c.line([(.16, .48), (.31, .4)], "#4E7A5E", .03)
+        c.line([(.05, .42), (.27, .28)], "#4E7A5E", .03)
         for t in (.25, .5, .75):
-            x, y = .16+.15*t, .48-.08*t
+            x, y = .05+.22*t, .42-.14*t
             c.line([(x-.022, y-.04), (x+.022, y+.04)], "#4E7A5E", .02)
         for k in (-1, 1):
-            c.hand(ZOMBIE, "splay", k*.68, -.2, .62, s=.36, **aim((-k*.08, 1, .1), (0, -.2, 1), k > 0))
+            c.hand(ZOMBIE, "splay", k*.68, -.2, .62, s=.36, **aim((-k*.08, 1, .1), (0, -.2, 1), k < 0))
 
 @emoji("🧌")
 def troll(c):
@@ -862,15 +820,15 @@ def troll(c):
             d = ellipsoid(P, (0, .2, .02), (.47, .48, .42))
             d = smin(d, ellipsoid(P, (0, -.03, .16), (.4, .24, .33)), .1)                       # heavy jaw
             for k in (-1, 1):
-                d = smin(d, ellipsoid(P, (k*.17, .38, .36), (.19, .06, .09)), .05)              # brow
+                d = smin(d, ellipsoid(P, (k*.17, .33, .4), (.2, .075, .09)), .05)              # brow, low over eyes left to the imagination
                 d = smin(d, ellipsoid(P, (k*.56, .2, -.02), (.22, .11, .06)), .06)              # ears
             return smin(d, ellipsoid(P, (0, .14, .5), (.12, .16, .14)), .05)                    # nose
         _sculpt(c, "face", face, (-.86, -.4, -.5), (.86, .75, .72), skin)
         for k in (-1, 1):
-            m.ball(k*.18, .255, .41, (.075, .07, .05), "white")
-            m.ball(k*.165, .25, .455, (.032, .036, .02), INKY)
             m.lathe([(.05, 0), (.045, .06), (.008, .17)], "white", (k*.16, -.1, .46), (0, 0, -k*6), bevel=.01, smooth=90)
         m.tube([(a, b, .485 - .3*a*a) for a, b in spline([(-.24, -.07), (-.1, -.1), (.1, -.1), (.24, -.07)], n=6)], .018, tint("#4A5F48"))
+        for x, y, r in ((-.3, .1, .04), (.27, .16, .032), (.33, .04, .042), (.05, .2, .03)):      # warts
+            m.ball(x, y, .62 if abs(x) < .1 else .36, (r, r, r), tint("#7C9C76", "#4E6E52", "#B4CCA8", "#38523E"))
         hair = tint("#7C7F92", "#4A4C60", "#BABDD0")
 
         def mane(P):
@@ -921,11 +879,10 @@ def bigfoot(c):
     m = Model(c)
     m.ball(0, .2, .0, (.4, .4, .4), skin)
     for k in (-1, 1):
-        m.ball(k*.13, .27, .36, (.07, .085, .05), "white")
-        m.ball(k*.12, .26, .4, (.036, .045, .025), INKY)
         m.ball(k*.035, .13, .425, (.05, .04, .04), tint("#8A5632"))
     m.tube([(a, b, .41 - .3*a*a) for a, b in spline([(-.13, .02), (0, -.02), (.13, .02)], n=6)], .018, tint("#7A4428"))
-    c.hand(skin, "raised", .84, .22, .2, (0, 0, -8), .4, mirror=True)
+    m.ball(0, .2, .4, (.1, .075, .05), skin)
+    c.hand(skin, "raised", .84, .22, .2, (0, 0, -8), .4)
 
 
 # ---------------------------------------------------------------- symbols
@@ -934,11 +891,11 @@ def bigfoot(c):
 def hug(c):
     with c.at(.37, .06, .68):
         c.depth = -.45
-        bust(c, "skin0", shirt="blue", hair="hairdark")
+        bust(c, "skin0", shirt="blue", hair="hair")
     c.depth = 0
     with c.at(-.37, -.02, .68):
-        bust(c, "skin0", shirt="green", hair="blond", arms=[[(.5, -.62, 0), (.8, -.74, .2), (1.2, -.6, .2)]])
-        hand_at(c, 1, "skin0", (1.18, -.6, .2), "flat", turn=-66, s=.36, turned=True)
+        bust(c, "skin0", shirt="green", hair="blond", arms=[[(.5, -.62, 0), (.82, -.72, .2), (1.16, -.6, .24)]])
+        c.hand("skin0", "flat", 1.34, -.56, .26, s=.34, **aim((1, .22, 0), (0, 0, -1), True))      # turned to each other: the near arm is the right one
 
 SHADE = tint("#7E93C4", "#4B5F96", "#C0CEEC", "#36477A")
 

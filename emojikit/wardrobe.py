@@ -129,17 +129,30 @@ def fire_helmet(m, mat="red"):
 
 
 def space_helmet(m):
-    """Bubble open at the front: a ring around the face, a gold visor pushed up, ear caps."""
-    def field(P):
-        d = ellipsoid(P, (0, .27, -.06), (.69, .69, .62))
-        hole = ellipsoid(P, (0, .2, .5), (.5, .5, .9))
-        return smax(d, -hole, .05)
-    _add(m, field, (-.78, -.5, -.75), (.78, 1.04, .64), "white")
-    g = ell(0, .27, .56, .56).intersection(rbox(-1, .5, 1, 1, .02))
-    m.mask(g, tint("#F2A93A", "#A8650E", "#FFE9A8"), .02, grow=(.12, .1, .13), center=(0, .25, 0))
-    m.ring(0, .2, .27, .485, .055, SILVER, (90, 0, 0))
+    """Roomy white shell with a padded opening, a gold visor pushed up and a microphone."""
+    C, R_, O, W = (0, .24, -.06), (.72, .72, .62), (0, .17), (.53, .5)
+    lip = lambda P: (np.hypot((P[..., 0]-O[0])/W[0], (P[..., 1]-O[1])/W[1]) - 1)*W[0]
+
+    def shell(P):
+        return smax(ellipsoid(P, C, R_), -np.maximum(lip(P), -.12 - P[..., 2]), .03)
+    _add(m, shell, (-.78, -.55, -.74), (.78, 1.02, .62), "white")
+    m.slab(ell(*O, W[0]+.02, W[1]+.02), .04, INKY, z=-.1)
+
+    def on(x, y, up=0.0):
+        k = 1 - ((x-C[0])/R_[0])**2 - ((y-C[1])/R_[1])**2
+        return x, y, C[2] + R_[2]*max(k, 0)**.5 + up
+    ts = np.linspace(0, 2*np.pi, 60, endpoint=False)
+    m.tube([on(O[0]+W[0]*np.cos(t), O[1]+W[1]*np.sin(t), -.01) for t in ts], .055, INKY, True)
+
+    def visor(P):
+        d = np.abs(ellipsoid(P, C, [r+.02 for r in R_])) - .025
+        high = (np.hypot(P[..., 0]/.6, (P[..., 1]-.36)/.56) - 1)*.56
+        return smax(smax(d, high, .03), np.maximum(.075 - lip(P), -P[..., 2]), .03)
+    _add(m, visor, (-.75, .2, -.05), (.75, 1.04, .66), "gold", .014)
     for k in (-1, 1):
-        m.lathe([(.16, -.06), (.16, .05), (.11, .08), (.01, .08)], SILVER, (k*.68, .24, -.04), (0, 0, -90*k), bevel=.02)
+        m.lathe([(.01, 0), (.13, 0), (.13, .06), (.09, .09), (.01, .09)], "steel", (k*.68, .22, -.04), (0, 0, -k*90), bevel=.02)
+    m.tube([(a, b, z) for a, b, z in spline([(-.47, .04, .26), (-.38, -.08, .4), (-.2, -.1, .47)], n=8)], .02, INKY)
+    m.ball(-.17, -.1, .48, (.05, .04, .04), INKY)
 
 
 def bearskin(m, mat=INKY):
@@ -194,8 +207,8 @@ def tiara(m, mat="gold", gem="red"):
     m.ball(0, .385, .5, (.055, .07, .04), gem)
 
 
-def turban(m, mat="white", jewel=None):
-    """Wound from diagonal wraps that cross over the forehead."""
+def turban(m, mat="white"):
+    """A plain dastar: neat layers of cloth that meet in a V over the forehead."""
     def field(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]
         d = ellipsoid(P, (0, .56, -.05), (.57, .42, .54))
@@ -205,11 +218,9 @@ def turban(m, mat="white", jewel=None):
         k = (u*5.4) % 1
         return d - .035*np.where(k < .85, k/.85, (1-k)/.15)
     _add(m, field, (-.7, .15, -.7), (.7, 1.06, .62), mat, .015)
-    if jewel:
-        m.ball(0, .52, .5, (.07, .09, .05), jewel)
 
 
-def skullcap(m, mat="red", brim=INKY, knob="gold"):
+def skullcap(m, mat=INKY, brim=NAVY, knob="red"):
     """Gua pi mao: melon-seamed cap with a turned-up brim and a knob."""
     def field(P):
         x, z = P[..., 0], P[..., 2]
@@ -218,8 +229,7 @@ def skullcap(m, mat="red", brim=INKY, knob="gold"):
         return smax(d + .02*np.exp(-((((a/(2*np.pi)*6+.5) % 1)-.5)/.05)**2), .4 - P[..., 1], .02)
     _add(m, field, (-.62, .3, -.65), (.62, 1.0, .55), mat, .015)
     m.lathe([(.5, .38), (.545, .4), (.555, .56), (.53, .58)], brim, (0, 0, -.05), (6, 0, 0), bevel=.02)
-    m.ball(0, .97, -.05, .085, knob)
-    m.lathe([(.09, 0), (.09, .04), (.06, .06), (.01, .06)], knob, (0, .44, .5), (84, 0, 0), bevel=.015)
+    m.ball(0, .95, -.05, (.075, .06, .075), knob)
 
 
 def santa_hat(m, mat="red", fur="white"):
@@ -309,11 +319,13 @@ def _add(m, field, lo, hi, mat, step=.018):
 # ---------------------------------------------------------------- on the face
 
 def beard(m, mat, long=False, moustache=True):
-    """Full beard along the jaw. long: down over the chest."""
+    """Full beard along the jaw. long: down over the chest; long="full": a broad one, for a head without a chest."""
     def field(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]
         d = ellipsoid(P, (0, .2, .01), (.475, .5, .47))
-        if long:
+        if long == "full":
+            d = smin(d, ellipsoid(P, (0, -.17, .12), (.43, .36, .34)), .1)
+        elif long:
             d = smin(d, ellipsoid(P, (0, -.35, .27), (.29, .42, .2)), .14)
         top = -.02 + .3*np.clip((np.abs(x)-.2)/.25, 0, 1)**1.6 - .05*np.exp(-(x/.12)**2)
         d = smax(d, y - top, .06)

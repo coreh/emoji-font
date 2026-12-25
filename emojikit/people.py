@@ -21,7 +21,7 @@ from .props import Model
 from .sculpt import capsule3, ellipsoid, smax, smin
 from .shapes import *
 
-HAIR = ("hair", "blond", "blond", "hair", "hairdark", "hairdark")     # default per skin tone
+HAIR = ("blond", "blond", "blond", "hair", "hairdark", "hairdark")     # default per skin tone
 HEAD, HEAD_R = (0, .24, 0), (.43, .47, .42)
 BASE = -.93
 
@@ -78,7 +78,7 @@ def _curtain(P, rx, rz, bottom, soft=.16, top=.3):
 
 
 STYLES = ("short", "crop", "medium", "long", "straight", "bun", "ponytail", "pigtails", "curly", "curlylong", "spiky", "fringe",
-          "quiff", "bob", "low")
+          "quiff", "bob", "low", "bunches")
 
 
 @lru_cache(None)
@@ -108,27 +108,27 @@ def _hair(style, hat, bow=0.0):
             return smin(core, _balls(_curl_points(style == "curlylong"), .098)(P), .025)
         thick = .05 if hat else .06 if style == "crop" else .1 if style == "fringe" else .085
         d = ellipsoid(P, (0, HEAD[1]+.01, -.02), [r+thick for r in HEAD_R])
-        if not hat and style not in ("crop", "fringe", "pigtails", "ponytail", "straight", "spiky"):
+        if not hat and style not in ("crop", "fringe", "pigtails", "bunches", "ponytail", "straight", "spiky"):
             d = smin(d, ellipsoid(P, (-.12, .66, .1), (.3, .13, .26)), .12)            # swept volume on top
         # The hairline: high over the forehead, dropping past the temples to the nape.
         line = np.interp(z, [-.3, -.1, .06, .2, .34], [-.08, .02, .26, .45, .5]) - .16*x*np.clip(z/.2, 0, 1) + .35*x*x
         line = line - bow
         opening = line - y
-        if style in ("long", "curlylong", "straight", "bob", "medium", "low", "pigtails"):
+        if style in ("long", "curlylong", "straight", "bob", "medium", "low", "pigtails", "bunches"):
             if style == "medium":
                 fall, side = _curtain(P, .5, .42, -.08, .12), np.interp(y, [-.4, 0, .5], [.34, .36, .42])
             elif style == "bob":
                 fall, side = _curtain(P, .56, .42, -.2, .16), np.interp(y, [-.4, 0, .5], [.3, .36, .42])
             elif style == "low":                                                       # gathered at the nape
                 fall, side = _chain(P, [(-.1, .1, -.3), (.36, -.12, -.12), (.5, -.34, .1), (.46, -.62, .26)], (.2, .17, .15, .04)), 9
-            elif style == "pigtails":
+            elif style in ("pigtails", "bunches"):
                 fall, side = _curtain(P, .44, .42, -.02, .1), 9
             elif style == "straight":
                 fall, side = _curtain(P, .54, .42, -.76, .1), np.interp(y, [-.4, 0, .5], [.27, .34, .42])
             else:
                 fall, side = _curtain(P, .56, .42, -.44), np.interp(y, [-.4, 0, .5], [.27, .36, .42])
             d = smin(d, fall, .1)
-            if style in ("straight", "pigtails"):                                      # centre parting
+            if style in ("straight", "pigtails", "bunches"):                                      # centre parting
                 line = np.interp(z, [-.3, -.1, .06, .2, .34], [-.08, .02, .26, .42, .54]) - .5*np.abs(x)*np.clip(z/.2, 0, 1) + .35*x*x
                 line = line - bow
                 opening = line - y
@@ -136,7 +136,7 @@ def _hair(style, hat, bow=0.0):
                     d = d + .035*np.exp(-(x/.03)**2)*(y > .2)
             if style == "low":
                 opening = np.where(y > -.05, opening, np.minimum(opening, -np.abs(x)+.4))
-            elif style != "pigtails":
+            elif style not in ("pigtails", "bunches"):
                 opening = smin(opening, z - .02, .05)                                  # only the face is cut free
                 opening = smin(opening, side - np.abs(x), .05)
         if style == "fringe":                                                          # what is left around a bald crown
@@ -153,6 +153,9 @@ def _hair(style, hat, bow=0.0):
         if style == "pigtails":
             for k in (-1, 1):
                 d = smin(d, _chain(P, [(k*.46, .05, -.04), (k*.62, -.06, 0), (k*.69, -.24, .02), (k*.8, -.38, .04)], (.05, .13, .14, .03)), .02)
+        if style == "bunches":                                                         # the same, hanging close to the cheeks
+            for k in (-1, 1):
+                d = smin(d, _chain(P, [(k*.43, -.02, 0), (k*.51, -.12, .06), (k*.52, -.28, .1), (k*.56, -.44, .1)], (.05, .125, .12, .02)), .02)
         if style == "spiky":
             for px, py, pz in ((-.62, .42, 0), (-.68, .72, 0), (-.45, .95, .05), (-.12, 1.02, .1), (.22, 1.02, .05), (.52, .9, .02), (.7, .66, 0),
                                (.62, .4, 0), (-.28, .85, .3), (.3, .84, .3), (.02, .8, .4)):
@@ -271,10 +274,49 @@ def head_only(c, tone="skin0", hair=None, style="short", hat=False, ears=None, b
     if style == "pigtails":
         for k in (-1, 1):
             m.ball(k*.5, .02, -.02, (.085, .1, .1), tie, (0, 0, k*35))
+    if style == "bunches":
+        for k in (-1, 1):
+            m.ball(k*.47, -.02, .03, (.1, .055, .1), tie, (0, 0, k*20))
     if ears if ears is not None else style not in ("long", "straight", "bob", "curlylong"):
         for k in (-1, 1):
             m.ball(k*.445, .2, .03, (.07, .1, .06), tone)
     return m
+
+
+# What a head without shoulders takes up, in head space: left, bottom, right, top.
+_EXTENT = {"long": (-.58, -.46, .58, .82), "straight": (-.58, -.78, .58, .82), "ponytail": (-.86, -.25, .54, .85), "bun": (-.53, -.25, .53, 1.04),
+           "pigtails": (-.86, -.42, .86, .8), "bunches": (-.66, -.5, .66, .8), "curly": (-.64, -.25, .64, .96), "curlylong": (-.68, -.54, .68, .96), "medium": (-.58, -.25, .58, .82),
+           "quiff": (-.53, -.25, .53, .97), None: (-.51, -.25, .51, .73)}
+
+
+def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, grow=(0, 0, 0, 0), face=True):
+    """Context: a head alone that fills the frame, for the emoji that are only a face. Yields it as a Bust without a torso.
+    grow: room to add for headwear and beards, as (left, bottom, right, top)."""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def go():
+        x0, y0, x1, y1 = (a+b for a, b in zip(_EXTENT.get(style, (-.54, -.25, .54, .8)), grow))
+        s = min(1.86/(x1-x0), 1.86/(y1-y0), 1.72)
+        with c.at(-(x0+x1)/2*s, -(y0+y1)/2*s, s):
+            head_only(c, tone, hair, style, hat, ears)
+            if face:
+                friendly(c, tone)
+            yield Bust(c, tone, None, None)
+    return go()
+
+
+def friendly(c, tone="skin0", mouth=True, y=.0):
+    """The plain MSN smile on a person's head: pill eyes, small brows."""
+    from .palette import BROW, MOUTH
+    from .parts import eyes, smile
+    line = {"skin4": "#38160A", "skin5": "#160806"}.get(tone)
+    with c.at(HEAD[0], HEAD[1]-.05+y, .46):
+        eyes(c, (0, -.4), y=.12, w=1.0, h=.95)
+        for k in (-1, 1):
+            c.line(spline([(k*.2, .5), (k*.36, .55), (k*.52, .48)]), line or BROW, .075, .6)
+        if mouth:
+            smile(c, .28, .15, -.42, color=line or MOUTH)
 
 
 def hand_at(c, side, tone, wrist, pose="open", turn=0, s=.36, turned=False):
@@ -284,10 +326,21 @@ def hand_at(c, side, tone, wrist, pose="open", turn=0, s=.36, turned=False):
            s, mirror=(side < 0) != turned)
 
 
-def hold(m, side, x, y, z=.42, s=.27, tilt=0):
+def _grip(side, tilt):
+    """A fist seen from the back of the hand, thumb on top: directions of fingers and palm, before and after tilting."""
+    a, t = np.radians(28), np.radians(tilt)
+    f, p = np.array((-side*np.cos(a), 0, np.sin(a))), np.array((-side*np.sin(a), 0, -np.cos(a)))
+    T = np.array(((np.cos(t), -np.sin(t), 0), (np.sin(t), np.cos(t), 0), (0, 0, 1)))
+    return T@f, T@p
+
+
+def hold(m, side, x, y, z=.6, s=.27, tilt=0):
     """Fist around something upright at (x, y); returns where its axis passes. Give bust() the matching sleeve: reach()."""
-    m.c.hand(m.tone, "fist", x, y, z, (0, 0, side*90+tilt), s, mirror=side > 0)
-    return x, y, z + .25*s
+    from .hand import aim
+    f, p = _grip(side, tilt)
+    m.c.hand(m.tone, "fist", x, y, z, s=s, **aim(f, p, side < 0))
+    q = np.array((x, y, z)) + p*.25*s
+    return tuple(q)
 
 
 def at(p, dx, dy, dz=0):
@@ -295,11 +348,10 @@ def at(p, dx, dy, dz=0):
     return p[0]+dx, p[1]+dy, p[2]+dz
 
 
-def reach(side, x, y, z=.42, s=.27, tilt=0):
+def reach(side, x, y, z=.6, s=.27, tilt=0):
     """Sleeve centre line from the shoulder to a fist placed by hold() with the same numbers."""
-    a = np.radians(tilt)
-    d = .62*s*side
-    return [(side*.55, -.62, 0), (side*.74, -.78, .2), (x + d*np.cos(a), y + d*np.sin(a), z)]
+    q = np.array((x, y, z)) - _grip(side, tilt)[0]*.62*s
+    return [(side*.55, -.62, 0), (side*.76, -.78, .24), tuple(q)]
 
 
 def bottom_fit(c, top, base=BASE):

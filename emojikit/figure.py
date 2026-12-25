@@ -24,7 +24,7 @@ from .palette import tint
 from .props import Model
 from .sculpt import capsule3, ellipsoid, roundbox, smax, smin
 
-HAIR = ("hair", "blond", "blond", "hair", "hairdark", "hairdark")     # default per skin tone
+HAIR = ("blond", "blond", "blond", "hair", "hairdark", "hairdark")     # default per skin tone
 DENIM = tint("#4C5A9C")
 SHOE = tint("#343858")
 CLOTHES = {"person": "purple", "man": "green", "woman": "blue"}
