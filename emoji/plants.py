@@ -63,7 +63,7 @@ def cherry_blossom(c):
     for i in range(5):
         a = R(90+72*i)
         d = np.array([math.cos(a), math.sin(a), 0])
-        ob = lobed(m, d*.03+(0, 0, .02*(i % 2)), d*.97+(0, 0, .08+.02*(i % 2)), .39, rich("#FF94BE", .4), notch=.17, fold=.1, cup=.1)
+        ob = lobed(m, d*.03+(0, 0, .02*(i % 2)), d*.97+(0, 0, .08+.02*(i % 2)), .34, rich("#FF94BE", .4), notch=.08, fold=.1, cup=.1)
         s = np.array([-d[1], d[0]])
         m.print(ob, [(stroke([d[:2]*.1+s*k*.02, d[:2]*(.42+.1*(k == 0))+s*k*.13], .05, .8), "#EE5A94") for k in (-1, 0, 1)])
     stamens(m, 10, .4, .2, "#D9346E", rich("#D9346E"), turn=36*.5+18)

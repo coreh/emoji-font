@@ -573,7 +573,7 @@ def beans(c):
         sweep(m, curve((-.5, 0, 0), (.5, 0, 0), (0, -.2 if rot > 0 else .2, 0)),
               lambda u: .25 + .02*np.cos(4*np.pi*u), rich("#8F2A26"), n=40)
         s = -1 if rot < 0 else 1
-        m.ball(0, s*.02 - s*.0, .17, (.1, .035, .06), tint("#F3DCC6"))
+        m.ball(0, s*.02, .17, (.1, .035, .06), tint("#F3DCC6"))
 
 
 @emoji("🌰")
@@ -1113,7 +1113,6 @@ def falafel(c):
     mat = rich("#8A5426")
 
     def lump(x, y, z, r, k):
-        m.lathe
         clay(m, lambda P: np.linalg.norm(P, axis=-1) - r - .018*np.sin(16*P[..., 0]+k)*np.sin(16*P[..., 1]+k)*np.sin(16*P[..., 2]), (-r-.05,)*3, (r+.05,)*3, mat, .022, loc=(x, y, z))
     r = .235
     for i in range(7):
@@ -1217,7 +1216,6 @@ def fondue(c):
         sweep(m, [p, p + d*.4], .024, "steel")
         sweep(m, [p + d*.38, p + d*.86], [.045, .06], rich("#D9803A"))
     m.box(-.3, .15, .18, .28, .2, .26, tint("#FBE3B0"), .05, (10, 30, 8))
-    drip = spline([(-.5, .24, .62), (-.5, .16, .69), (-.52, -.1, .7)])
 
 
 @emoji("🥣")
@@ -1414,7 +1412,6 @@ def curry(c):
     dish(m, .96, y=-.3, lip=.18, well=.74)
     m.lathe([(.004, -.3), (.74, -.27), (.82, -.2), (.78, -.185), (.004, -.17)], rich("#8E4A16"), bevel=0)
     rice_mound(m, (-.3, -.2, -.12), (.46, .42, .42), 90, l=.16)
-    chunks(m, -.16, .3, [], 1)
     g = rng(6)
     for x, z, s, col in ((.34, -.3, .22, "#F5730F"), (.6, .02, .2, "#F5730F"), (.32, .16, .24, "#F2C868"), (.12, .5, .22, "#F5730F"), (.5, .38, .2, "#F2C868"), (.56, -.24, .15, "#E2331F"), (-.2, .52, .2, "#F2C868")):
         m.box(x, -.12, z, s, s*.7, s*.9, rich(col), .045, (g.uniform(-15, 15), g.uniform(0, 90), g.uniform(-15, 15)))
@@ -1472,7 +1469,7 @@ def ramen(c):
     n = Model(c, .5, -.02, .45, (-52, -10, 0), 1)
     naruto(n, .2, .1)
     for x, z in ((-.12, .5), (.1, .44), (.3, .56), (.0, .62)):
-        m.ring(x, .15, z, .05, .022, rich("#5DB53A"), (g_ := (10, 0, 12)))
+        m.ring(x, .15, z, .05, .022, rich("#5DB53A"), (10, 0, 12))
     m.slab(rbox(-.2, -.1, .2, .5, .02), .05, NORI, loc=(-.44, .24, -.5), rot=(-10, 20, 6), bevel=.015)
 
 
@@ -1494,7 +1491,6 @@ def narutomaki(c):
 
 def fork(m, a, b, w=.2, mat=SILVER, tines=4):
     """Fork with its tines' tips at a, handle end at b."""
-    from emojikit.sculpt import slab as field
     L = float(np.linalg.norm(np.array(b, float)-np.array(a, float)))
     k = Model(m.c)
     k.root.parent = m.root
@@ -1505,12 +1501,12 @@ def fork(m, a, b, w=.2, mat=SILVER, tines=4):
     from mathutils import Matrix
     k.root.rotation_quaternion = Matrix(np.c_[x, d, np.cross(x, d)].tolist()).to_quaternion()
     k.root.scale = (1, 1, 1)
-    h = w*1.5
-    tw = w*2/(tines*1.75-.75)
+    h = w*2.2
+    tw = w*2/(tines*1.9-.9)
     g = [capsule((-w+tw/2+i*(2*w-tw)/(tines-1), tw/2), (-w+tw/2+i*(2*w-tw)/(tines-1), h), tw/2) for i in range(tines)]
-    head = blob((-w, h*.9), (w, h*.9), (w, h*1.25), (w*.5, h*1.75), (w*.2, h*2.05), (-w*.2, h*2.05), (-w*.5, h*1.75), (-w, h*1.25))
+    head = blob((-w, h-w*.1), (w, h-w*.1), (w, h+w*.45), (w*.5, h+w*1.1), (w*.2, h+w*1.6), (-w*.2, h+w*1.6), (-w*.5, h+w*1.1), (-w, h+w*.45))
     k.slab(union(*g, head), w*.3, mat, bevel=w*.13)
-    sweep(k, [(0, h*1.8, 0), (0, L*.6, 0), (0, L, 0)], [w*.22, w*.26, w*.42], mat, flat=.5)
+    sweep(k, [(0, h+w*1.2, 0), (0, L*.6, 0), (0, L, 0)], [w*.22, w*.26, w*.42], mat, flat=.5)
     return k
 
 
@@ -1621,7 +1617,6 @@ def shrimp(c):
 def mooncake(c):
     m = Model(c, 0, -.02, 0, (36, 0, 0), 1.0)
     crust = rich("#CC7420")
-    from emojikit.sculpt import slab as field
     n = 12
     g = union(*[ell(.76*math.cos(2*math.pi*i/n), .76*math.sin(2*math.pi*i/n), .2) for i in range(n)], ell(0, 0, .8))
     m.slab(g, .72, crust, rot=(-90, 0, 0), loc=(0, -.26, 0), bevel=.08)
