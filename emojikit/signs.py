@@ -9,15 +9,34 @@ from .palette import tint
 from .props import Model
 from .shapes import *
 
-# Sign colours, in the set's palette.
-SIGN = {"blue": "#5B8FE0", "red": "#EC4632", "orange": "#F98F2C", "green": "#4FAE5E", "purple": "#9A68DA",
-        "grey": "#8C98B8", "yellow": "#FFCF24", "dark": "#2A2A34", "pink": "#F47E94", "white": "#E9EDF8"}
+# Sign colours, in the set's palette but deeper: faces towards the camera render lighter, and white marks need contrast.
+SIGN = {"blue": "#3F7BDC", "royal": "#1F4AC4", "slate": "#6379B0", "red": "#CE1C12", "orange": "#F06C00", "green": "#268A3C",
+        "purple": "#7A3CC2", "grey": "#8C98B8", "yellow": "#FFCF24", "dark": "#2A2A34", "pink": "#F47E94", "white": "#E9EDF8",
+        "indigo": "#444AA8", "brown": "#7E4522"}
 
 
-def plate(c, color="blue", shape=None, depth=.22, tilt=(-7, 9, 0), s=1.0):
+def _mix(a, b, k):
+    return "#" + "".join(f"{round(int(a[i:i+2], 16)*(1-k) + int(b[i:i+2], 16)*k):02X}" for i in (1, 3, 5))
+
+
+def paint(color):
+    """Saturated shaded material for a sign colour or hex; "white" is the soft palette white."""
+    if color == "white":
+        return "white"
+    body = SIGN.get(color, color)
+    return tint(body, light=_mix(body, "#FFFFFF", .3))
+
+
+def white_on(color):
+    """White whose shade and outline take the colour of the plate it sits on."""
+    body = SIGN.get(color, color)
+    return tint("#FFFFFF", _mix("#FFFFFF", body, .5), "#FFFFFF", _mix(body, "#000000", .45))
+
+
+def plate(c, color="blue", shape=None, depth=.22, tilt=(-7, 9, 0), s=1.07):
     """Glossless rounded button, slightly turned. Returns (model, object, z of its face)."""
     m = Model(c, 0, 0, 0, tilt, s)
-    ob = m.slab(shape or rbox(-.84, -.84, .84, .84, .24), depth, tint(SIGN.get(color, color)), bevel=min(.075, depth*.4))
+    ob = m.slab(shape or rbox(-.86, -.86, .86, .86, .26), depth, paint(color), bevel=min(.075, depth*.4))
     return m, ob, depth/2
 
 
@@ -25,22 +44,100 @@ def sign(c, mark, color="blue", ink="white", shape=None, raised=.07, **kw):
     """A plate carrying a raised symbol (shapely geometry, or a list of (geometry, colour))."""
     m, ob, z = plate(c, color, shape, **kw)
     for g, k in (mark if isinstance(mark, list) else [(mark, ink)]):
-        m.slab(g, raised, tint("#FFFFFF" if k == "white" else SIGN.get(k, k)), z=z+raised*.3, bevel=raised*.45)
+        m.slab(g, raised, white_on(color) if k == "white" else paint(k), z=z+raised*.3, bevel=raised*.45)
     return m
 
 
-def disc(r=.86):
+def glyph(c, mark, color="indigo", depth=.26, tilt=(-8, 12, 0), bevel=.07):
+    """A free-standing solid symbol without a plate: geometry, or a list of (geometry, colour)."""
+    m = Model(c, 0, 0, 0, tilt)
+    for g, k in (mark if isinstance(mark, list) else [(mark, color)]):
+        m.slab(g, depth, paint(k), bevel=bevel)
+    return m
+
+
+def disc(r=.87):
     return ell(0, 0, r)
 
 
 def prohibited(c, mark, ink="#2A2A34", bar=True):
-    """White disc with a red ring and slash over a dark pictogram."""
-    m, ob, z = plate(c, "white", disc(.86), depth=.16)
-    m.slab(mark, .05, tint(ink), z=z+.015, bevel=.02)
+    """White disc with a red ring and slash over a dark pictogram (or None)."""
+    m, ob, z = plate(c, "white", disc(.86), depth=.16, s=1.03)
+    if mark is not None:
+        m.slab(mark, .05, tint(ink), z=z+.015, bevel=.02)
     ring = ell(0, 0, .9).difference(ell(0, 0, .7))
     slash = affinity.rotate(rbox(-.78, -.09, .78, .09, .01), -45)
-    m.slab(union(ring, slash) if bar else ring, .12, "red", z=z+.05, bevel=.045)
+    m.slab(union(ring, slash) if bar else ring, .12, paint("red"), z=z+.05, bevel=.045)
     return m
+
+
+# ---------------------------------------------------------------- marks: outlines for plates, about +-.62 in size
+
+def rotated(g, a, o=(0, 0)):
+    return affinity.rotate(g, a, origin=o)
+
+
+def mirrored(g, x=-1, y=1):
+    return affinity.scale(g, x, y, origin=(0, 0))
+
+
+def moved(g, x=0, y=0, s=1.0):
+    return affinity.translate(affinity.scale(g, s, s, origin=(0, 0)), x, y)
+
+
+def soften(g, r=.03):
+    """Round every corner of an outline, inner ones too."""
+    return g.buffer(-r).buffer(2*r).buffer(-r)
+
+
+def arrow(pts, w=.32, head=.88, long=.5, both=False, r=.035):
+    """Arrow along a path. The head's base sits on the last point and its tip lies `long` further on."""
+    pts = np.asarray(pts, float)
+
+    def tip(p, q):
+        d = (q-p)/np.hypot(*(q-p))
+        n = np.array([-d[1], d[0]])*head/2
+        return Polygon([q+n, q+d*long, q-n])
+    g = union(LineString(pts).buffer(w/2, cap_style="flat"), tip(pts[-2], pts[-1]))
+    if both:
+        g = union(g, tip(pts[1], pts[0]))
+    return soften(g, r)
+
+
+def lines(w, *paths):
+    """Round-capped strokes of one width."""
+    return union(*[stroke(p, w) for p in paths])
+
+
+def ringed(x, y, r, w):
+    """Circle line of radius r and width w."""
+    return ell(x, y, r+w/2).difference(ell(x, y, r-w/2))
+
+
+def man(x=0, y=0, s=1.0, legs=True):
+    g = [ell(0, .5, .165), rbox(-.22, -.2, .22, .3, .08), stroke([(-.24, .2), (-.38, -.16)], .14), stroke([(.24, .2), (.38, -.16)], .14)]
+    if legs:
+        g += [stroke([(k*.125, -.1), (k*.125, -.6)], .185) for k in (-1, 1)]
+    return moved(union(*g), x, y, s)
+
+
+def woman(x=0, y=0, s=1.0):
+    g = [ell(0, .5, .165), poly((-.14, .3), (.14, .3), (.4, -.28), (-.4, -.28), r=.04), stroke([(-.17, .2), (-.42, -.1)], .13),
+         stroke([(.17, .2), (.42, -.1)], .13), *[stroke([(k*.12, -.2), (k*.12, -.6)], .16) for k in (-1, 1)]]
+    return moved(union(*g), x, y, s)
+
+
+def handset(x=0, y=0, s=1.0, rot=0):
+    """Smartphone outline with a hollow screen."""
+    g = rbox(-.27, -.5, .27, .5, .09).difference(rbox(-.17, -.33, .17, .36, .02)).difference(ell(0, -.415, .04))
+    return moved(rotated(g, rot), x, y, s)
+
+
+def sixpoint(R, w):
+    """Star of David: two interlaced triangle lines."""
+    t = Polygon([(R*math.cos(a), R*math.sin(a)) for a in (math.pi/2, math.pi*7/6, math.pi*11/6)])
+    g = t.boundary.buffer(w/2, join_style="mitre")
+    return union(g, mirrored(g, 1, -1))
 
 
 def svg(path, w=900):
@@ -50,15 +147,15 @@ def svg(path, w=900):
     return np.asarray(Image.open(io.BytesIO(cairosvg.svg2png(url=str(path), output_width=w))).convert("RGBA"))
 
 
-def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4, thick=.03):
-    """Waving rectangle of fabric printed with an RGBA image, attached at its left edge."""
+def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4, thick=.03, taper=0):
+    """Waving rectangle of fabric printed with an RGBA image, attached at its left edge. taper=1 makes it a pennant."""
     from .canvas import linear
     nx, ny = 72, 24
     u, v = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny))
     t = 2*math.pi*(u*turns) + phase
     grow = .35 + .65*np.minimum(1, u*2.2)
     Z = wave*np.sin(t)*grow
-    Y = (v-.5)*h + .035*np.sin(t+.9)*grow
+    Y = (v-.5)*h*(1-taper*u) + .035*np.sin(t+.9)*grow
     X = (u-.5)*w
     front = np.c_[X.ravel(), Y.ravel(), Z.ravel()+thick/2]
     back = front - (0, 0, thick)
@@ -95,8 +192,35 @@ def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4
     return ob
 
 
-def flag(c, image, pole=False):
-    """Country-style flag: a waving cloth filling the glyph."""
-    m = Model(c, 0, 0, 0, (0, -6, 0), 1)
-    cloth(m, image)
+def picture(marks, w=1.8, h=1.24):
+    """RGBA image of flat shapes, bottom first, over a w x h rectangle centred on the origin (for cloth)."""
+    from .canvas import Texture
+    t = Texture((-w/2, -h/2, w/2, h/2))
+    for g, color in marks:
+        t.fill(g, color)
+    return (np.dstack([t.rgb, t.a])[::-1]*255).round().astype(np.uint8)
+
+
+def flag(c, image, pole=False, rot=(0, -6, 0), **kw):
+    """Country-style flag: a waving cloth filling the glyph, or flying from a pole."""
+    m = Model(c, 0, 0, 0, rot, 1)
+    if not pole:
+        cloth(m, image, **kw)
+        return m
+    m.tube([(-.82, -.93, 0), (-.82, .8, 0)], .055, "steel")
+    m.ball(-.82, .85, 0, .095, "gold")
+    cloth(m, image, **{"w": 1.66, "h": 1.14, "x": .04, "y": .2, "wave": .2, **kw})
     return m
+
+
+def gem(m, pts, mat, depth=.34, table=.5, z=0, bevel=.012):
+    """Cut stone seen from the front: a flat table and slanting facets out to the outline pts."""
+    p = np.asarray(pts, float)
+    o, n = p.mean(0), len(p)
+    rings = [(.9, -depth/2), (1, -depth/8), (1, 0), (table, depth/2)]
+    v = [(*(o + (q-o)*k), h) for k, h in rings for q in p]
+    f = [(i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j) for i in range(len(rings)-1) for j in range(n)]
+    f += [tuple(range(n))[::-1], tuple(range(n*(len(rings)-1), n*len(rings)))]
+    me = bpy.data.meshes.new("gem")
+    me.from_pydata(v, [], f)
+    return m._link(me, mat, (0, 0, z), bevel=bevel)
