@@ -886,12 +886,11 @@ symbol("wifi.exclamationmark")(lambda c: glyph(c, [(moved(union(*[stroke(arc(0, 
 
 
 def hotspot(c):
-    a = ringed(0, 0, 1, 1)
-    loop = lambda x: rbox(x-.52, -.32, x+.52, .32, .32).difference(rbox(x-.35, -.15, x+.35, .15, .15))
-    m = Model(c, 0, 0, 0, (-8, 12, -24), 1)
-    m.slab(loop(-.38), .22, paint("green"), bevel=.07)
-    m.slab(loop(.38).difference(rbox(-.2, .0, .3, .5, .001)), .22, paint("green"), z=.12, bevel=.07)
-    m.slab(loop(.38).intersection(rbox(-.2, .0, .32, .5, .001)), .22, paint("green"), z=-.12, bevel=.05)
+    """Two rings of a chain."""
+    m = Gear(c, 0, 0, 0, (0, -8, 24), 1)
+    for x, k in ((-.4, 1), (.4, -1)):
+        p = np.array(rbox(x-.5, -.26, x+.5, .26, .26).simplify(.001).segmentize(.05).exterior.coords)[:-1]
+        m.tube([(a, b, k*.5*b) for a, b in p], .1, paint("green"), True)
 
 
 symbol("personalhotspot")(hotspot)

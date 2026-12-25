@@ -298,3 +298,15 @@ document-new doc.badge.plus document.badge.plus
 🖐 hand.raised.fingers.spread
 🕋 mecca
 🎖️ medal.star
+⛴️ ferry
+🧯 fire.extinguisher
+🐕‍🦺 service.dog
+🪄 wand.and.stars
+🪌 eraser
+⌛ hourglass.bottomhalf
+❄️ snow
+🎤 music.microphone
+🔉 speaker.1
+🔊 speaker.2 speaker.3
+✈️ airplane.up.right airplane.up.forward
+x-office-spreadsheet table
