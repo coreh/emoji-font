@@ -839,14 +839,3 @@ def open_gauge(c, m):
 def humidity(c):
     draw(c, "☂️", -.1, .1, .88)
     Model(c, .56, -.56, .8, TILT, .56).slab(MARKS["percent"](), .3, paint("blue"), bevel=.08)
-
-
-@when(r"(.+)\.sensor\.tag\.radiowaves\.left\.and\.right", lambda m: resolve(m[1]))
-def tagged(c, m):
-    """A thing with a tracker in it: on a disc that sends out waves."""
-    k = Model(c, 0, 0, 0, TILT, 1)
-    k.slab(disc(.6), .2, "white", bevel=.06)
-    k.slab(ringed(0, 0, .58, .08), .26, paint("blue"), bevel=.05)
-    for a in (0, 180):
-        waves(k, 0, 0, (.78, .97), a-34, a+34, r=.045)
-    seat(c, resolve(m[1]), 0, 0, .42, .2)

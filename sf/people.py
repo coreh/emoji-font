@@ -187,6 +187,16 @@ def id_card(c):
 
 # ---------------------------------------------------------------- busts in the open
 
+@symbol("person.badge.shield.checkmark")
+def guarded(c):
+    base(c, "👤")
+    g = SHAPES["shield"][0]
+    m = Model(c, .52, -.5, .8, (-5, 8, 0), .48)
+    m.slab(g.buffer(.06), .3, "white", bevel=.08)
+    m.slab(g.buffer(-.06), .3, paint("green"), z=.08, bevel=.08)
+    m.slab(moved(CHECK, 0, .04, .86), .16, white_on("green"), z=.27, bevel=.05)
+
+
 def marked(c, mark, color):
     base(c, "👤")
     badge(c, mark, color)
