@@ -553,19 +553,22 @@ TEALISH = tint("#3FA8A0", "#1C6C74", "#98E4D4")
 
 @emoji("🛕")
 def hindu_temple(c):
-    m = Model(c, 0, -.04, 0, view(9, -20), .96)
+    """A Nagara temple: curved spire (shikhara) with ribs, crowned by the ribbed amalaka, kalasha and flag; porch in front."""
+    m = Model(c, 0, -.04, 0, view(8, -22), .96)
     O = tint("#F2985A", "#B4552E", "#FFD0A0")
-    for i in range(2): m.box(0, -.88+i*.1, 0, 1.8-i*.2, .11, 1.3-i*.16, O, .015)
-    m.box(0, -.48, 0, 1.3, .56, .9, O, .02); m.box(0, -.18, 0, 1.44, .09, 1.02, "gold", .02)
-    n = 7
-    for i in range(n):
-        t = i/n; w = 1.12*(1-t**1.5*.78); y = -.12+.125*i
-        m.box(0, y+.05, 0, w, .115, w*.86, O, .03)
-        for q in (-1, 0, 1): m.box(q*w*.32, y+.05, w*.43, w*.13, .09, .07, "gold" if q == 0 else O, .012)
-    m.lathe([(.18, .74), (.2, .79), (.12, .84), (.01, .92)], "gold", bevel=.01, smooth=60); pennant(m, 0, .86, 0, .55, "red")
-    for q in (-1, 1): m.lathe([(.16, -.14), (.18, -.02), (.12, .14), (.01, .24)], O, (q*.56, 0, .3), bevel=.01, smooth=60); m.ball(q*.56, .24, .3, .035, "gold")
-    door(m, 0, -.74, .45, .34, .5, tint("#7A3420"), "gold", arch=True)
-    for q in (-1, 1): column(m, q*.34, -.74, -.2, .48, .055, "gold"); m.box(q*.55, -.46, .45, .14, .2, .04, tint("#7A3420"), .01)
+    for i in range(2): m.box(0, -.9+i*.09, 0, 1.7-i*.18, .1, 1.4-i*.16, O, .015)
+    m.box(0, -.56, -.06, 1.16, .5, 1.0, O, .02); m.box(0, -.3, -.06, 1.26, .07, 1.1, "gold", .015)
+    n = 15
+    for i in range(n):                                             # the spire curves in towards the top
+        t = i/(n-1); w = 1.08*(1-.68*t**2.3); y = -.23+.065*i
+        m.box(0, y, -.06, w*.86, .055, w*.86, O, .014)
+        m.box(0, y, -.06, w*.44, .068, w*1.0, O, .014); m.box(0, y, -.06, w*1.0, .068, w*.44, O, .014)
+    m.lathe([(.13, .7), (.2, .72), (.23, .76), (.2, .8), (.1, .82), (.01, .83)], O, (0, 0, -.06), bevel=.008, smooth=60)
+    m.lathe([(.05, .8), (.1, .85), (.07, .9), (.03, .92), (.012, .98)], "gold", (0, 0, -.06), bevel=.005, smooth=60); pennant(m, 0, .84, -.06, .4, "red")
+    m.box(0, -.55, .54, .66, .5, .3, O, .02); m.box(0, -.28, .54, .76, .07, .38, "gold", .015)
+    m.slab(poly((-.36, 0), (.36, 0), (.2, .16), (0, .27), (-.2, .16), r=.02), .3, O, loc=(0, -.25, .54))
+    door(m, 0, -.8, .69, .28, .42, tint("#7A3420"), "gold", arch=True)
+    for q in (-1, 1): column(m, q*.27, -.8, -.32, .7, .045, "gold"); m.box(q*.46, -.56, .45, .12, .2, .04, tint("#7A3420"), .01)
 
 @emoji("🕍")
 def synagogue(c):
@@ -593,7 +596,7 @@ def torii(c):
 @emoji("🕋")
 def kaaba(c):
     m = Model(c, 0, 0, 0, view(20, -38), .93)
-    K = tint("#2C2C3C", "#12121C", "#64688C")
+    K = tint("#1C1C22", "#08080C", "#4A4A56")
     m.box(0, .04, 0, 1.28, 1.36, 1.28, K, .035); m.box(0, -.68, 0, 1.4, .12, 1.4, STONE, .03)
     m.box(0, .38, 0, 1.3, .2, 1.3, "gold", .015)
     for q in np.arange(-.48, .5, .19): m.box(q, .38, .655, .1, .09, .02, K, .008, (0, 0, 45)); m.box(.655, .38, q, .02, .09, .1, K, .008, (45, 0, 0))

@@ -10,12 +10,12 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from . import sculpt
-from .palette import glass, tint
+from .palette import glass, shiny, tint
 from .shapes import *
 
 LEAF, DEEP, STEM = "#5DB53A", "#2F8F45", "#6FA83A"         # leaf greens
 WOOD, BARK, SOIL = "#D9A566", "#8E5A34", "#5A3826"
-CHINA, CLEAR = "#EEF1FA", "#DCE8F6"
+CHINA, CLEAR = "#DDE4F3", "#DCE8F6"
 
 
 def rich(body, light=.22):
@@ -366,14 +366,14 @@ def liquid(m, inner, y0, y1, mat, gap=.012, dome=0.0, **kw):
 
 def bowl(m, r=.86, h=.75, mat=CHINA, y=-.4, wall=.05, foot=.36, belly=.72, **kw):
     """Round bowl with a foot; its rim sits at y+h. Returns the inner profile for `liquid`."""
-    mat = tint(mat) if mat.startswith("#") else mat
+    mat = shiny(mat) if mat.startswith("#") else mat
     m.lathe([(foot*r, y-.07), (foot*r*1.06, y+.12)], mat, bevel=.015)
     return vessel(m, [(.02, y), (foot*r*1.1, y+.02), (belly*r, y+h*.3), (r*.94, y+h*.68), (r, y+h)], wall, mat, **kw)
 
 
 def dish(m, r=.9, mat=CHINA, y=-.3, lip=.12, well=.62, loc=(0, 0, 0), rot=(0, 0, 0)):
     """Dinner plate."""
-    mat = tint(mat) if mat.startswith("#") else mat
+    mat = shiny(mat) if mat.startswith("#") else mat
     m.lathe([(well*r*.9, y-.05), (well*r, y-.04), (r*.99, y+lip-.03), (r, y+lip), (r*.98, y+lip+.012),
              (well*r*1.04, y+.02), (well*r*.94, y), (.004, y)], mat, loc, rot, bevel=.008, smooth=40)
 

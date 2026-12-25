@@ -94,3 +94,28 @@ def glass(color="#E2EDFA", alpha=.05):
     base = tint(color)
     GLASSES[name], RAMPS[name], LINES[name] = alpha, RAMPS[base], LINES[base]
     return name
+
+
+SHINY = {}
+
+
+def shiny(name, strength=.8):
+    """Glazed version of a material (a palette name or a hex colour): soft highlights where the lights reflect."""
+    if name.startswith("#"):
+        name = tint(name)
+    new = f"{name}~{round(strength*100)}"
+    SHINY[new], RAMPS[new], LINES[new] = strength, RAMPS[name], LINES[name]
+    if name in GLASSES:
+        GLASSES[new] = GLASSES[name]
+    return new
+
+
+MISTS = {}
+
+
+def mist(color="#F4F7FF", alpha=.7):
+    """Vapour: densest where it is thick, thinning out to nothing at its edges."""
+    name = f"mist{color[1:]}_{round(alpha*100)}"
+    base = tint(color)
+    MISTS[name], GLASSES[name], RAMPS[name], LINES[name] = alpha, alpha, RAMPS[base], LINES[base]
+    return name

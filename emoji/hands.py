@@ -31,7 +31,7 @@ def thumbs_down(c, tone):
 
 @toned("✊")
 def raised_fist(c, tone):
-    c.hand(tone, "fist", 0, .16, 0, (0, -8, 0), 1.2)
+    c.hand(tone, "fist", 0, .16, 0, (0, 8, 0), 1.2, True)
 
 @toned("✌")
 def victory(c, tone):

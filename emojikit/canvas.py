@@ -18,7 +18,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from .mesh import inflate, triangulate
-from .palette import GLASSES, LINES, RAMPS, TOP_TINT, tint
+from .palette import GLASSES, LINES, MISTS, RAMPS, SHINY, TOP_TINT, tint
 from .shapes import ell, stroke
 
 N, EXT = 300, 1.2                      # height map of everything placed so far
@@ -106,6 +106,46 @@ def outline(scene, width=.0075):
         scene.collection.objects.link(o)
 
 
+def _reflections(t, strength, clear):
+    """Mask (0..1 socket) of the key light, and faintly the bounce light, mirrored in the surface with soft edges.
+    Drawn rather than traced: free of noise, and it stays visible on clear glass."""
+    add, link = t.nodes.new, t.links.new
+    geo, flip, ref = add("ShaderNodeNewGeometry"), add("ShaderNodeVectorMath"), add("ShaderNodeVectorMath")
+    flip.operation, ref.operation = "SCALE", "REFLECT"
+    flip.inputs["Scale"].default_value = -1
+    link(geo.outputs["Incoming"], flip.inputs[0])
+    link(flip.outputs[0], ref.inputs[0])
+    link(geo.outputs["Normal"], ref.inputs[1])
+    total = None
+    for d, lo, hi, k in ((LIGHT, .86, .985, 1), (Vector((.72, -.42, .3)).normalized(), .8, 1, .3)):
+        dot, mr = add("ShaderNodeVectorMath"), add("ShaderNodeMapRange")
+        dot.operation, mr.interpolation_type = "DOT_PRODUCT", "SMOOTHSTEP"
+        dot.inputs[1].default_value = d
+        for key, v in (("From Min", lo), ("From Max", hi), ("To Max", k*strength)):
+            mr.inputs[key].default_value = v
+        link(ref.outputs[0], dot.inputs[0])
+        link(dot.outputs["Value"], mr.inputs["Value"])
+        if total is None:
+            total = mr.outputs[0]
+        else:
+            m = add("ShaderNodeMath")
+            m.operation = "MAXIMUM"
+            link(total, m.inputs[0])
+            link(mr.outputs[0], m.inputs[1])
+            total = m.outputs[0]
+    if not clear:
+        return total
+    front = add("ShaderNodeMath")                  # the far wall of a glass reflects nothing
+    front.operation = "MULTIPLY_ADD"
+    front.inputs[1].default_value, front.inputs[2].default_value = -1, 1
+    link(geo.outputs["Backfacing"], front.inputs[0])
+    m = add("ShaderNodeMath")
+    m.operation = "MULTIPLY"
+    link(total, m.inputs[0])
+    link(front.outputs[0], m.inputs[1])
+    return m.outputs[0]
+
+
 def material(name):
     """Material by palette name; a plain "#RRGGBB" is flat paint without shading ramp or outline."""
     if name in bpy.data.materials:
@@ -184,9 +224,41 @@ def material(name):
         face, mr = add("ShaderNodeLayerWeight"), add("ShaderNodeMapRange")
         mr.interpolation_type = "SMOOTHSTEP"
         mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .5, .96
-        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.92, GLASSES[name]+.7)
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.95, GLASSES[name]+.85)
         link(face.outputs["Facing"], mr.inputs["Value"])
         link(mr.outputs[0], b.inputs["Alpha"])
+        if name in MISTS:
+            for key, v in (("From Min", .1), ("From Max", .95), ("To Min", MISTS[name]), ("To Max", 0)):
+                mr.inputs[key].default_value = v
+            front = add("ShaderNodeMath")
+            front.operation = "MULTIPLY_ADD"
+            front.inputs[2].default_value = 0
+            veil, side = add("ShaderNodeMath"), add("ShaderNodeNewGeometry")
+            veil.operation = "SUBTRACT"
+            veil.inputs[0].default_value = 1
+            link(side.outputs["Backfacing"], veil.inputs[1])
+            link(mr.outputs[0], front.inputs[0])
+            link(veil.outputs[0], front.inputs[1])
+            link(front.outputs[0], b.inputs["Alpha"])
+            b.inputs["Coat Weight"].default_value = 0
+    if (name in SHINY or name in GLASSES) and name not in MISTS:
+        spot = _reflections(t, SHINY.get(name, .95), name in GLASSES)
+        mix, glow = add("ShaderNodeMix"), add("ShaderNodeMapRange")
+        mix.data_type = "RGBA"
+        mix.inputs[7].default_value = (1, 1, 1, 1)
+        link(spot, mix.inputs[0])
+        link(color, mix.inputs[6])
+        link(mix.outputs[2], b.inputs["Base Color"])
+        link(mix.outputs[2], b.inputs["Emission Color"])
+        glow.inputs["To Min"].default_value, glow.inputs["To Max"].default_value = GLOW.get(name, .24), .75
+        link(spot, glow.inputs["Value"])
+        link(glow.outputs[0], b.inputs["Emission Strength"])
+        if name in GLASSES:
+            solid = add("ShaderNodeMath")
+            solid.operation = "MAXIMUM"
+            link(b.inputs["Alpha"].links[0].from_socket, solid.inputs[0])
+            link(spot, solid.inputs[1])
+            link(solid.outputs[0], b.inputs["Alpha"])
     return m
 
 

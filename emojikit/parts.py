@@ -56,10 +56,33 @@ def eyes(c, look=(0, -1), sides="both", w=1.0, h=1.0, pupil=(1.0, 1.0), lid=0.0,
 
 
 @part
-def happy_eyes(c, sides="both", up=True):
+def happy_eyes(c, sides="both", up=True, y=EY):
+    """Smiling eyes: the top half of the MSN pill as a bold arch. up=False: a shut lid's curve."""
     for s in _side(sides):
-        a = arc(s*EX, EY-.08, .15, .19, 12, 168) if up else arc(s*EX, EY+.08, .16, .14, 195, 345)
+        if up:
+            top = arc(s*EX, y, .145, .15, 0, 180)
+            a = np.r_[[(s*EX+.15, y-.1)], top, [(s*EX-.15, y-.1)]]
+        else:
+            a = arc(s*EX, y+.08, .16, .14, 195, 345)
         c.line(a, INK, .072)
+
+
+@part
+def closed_pills(c, sides="both", y=EY, slant=0.0, sag=.05, at=-.35, w=1.0, h=1.0, lid="#C87A0C", dy=(0, 0)):
+    """The MSN eye shut: the pill is still there as a lid in shadow, with the lashes resting low on it.
+
+    at places the lash line (-1 bottom .. 1 top), slant > 0 droops its outer ends, sag bends it down (< 0: up).
+    """
+    for s in _side(sides):
+        rx, ry, x, cy = .16*w, .235*h, s*EX, y + dy[s > 0]
+        lash = cy + at*ry
+        line = np.array(spline([(x-s*(rx+.02), lash+slant), (x, lash-sag), (x+s*(rx+.02), lash-slant)]))
+        line = line[np.argsort(line[:, 0])]
+        cover = Polygon([(-2, line[0][1]), *map(tuple, line), (2, line[-1][1]), (2, 2), (-2, 2)]).buffer(0)
+        shut = pill(x, cy, rx, ry).intersection(cover)
+        c.fade(shut, lid, .5, .16, 1.2)
+        c.rim(shut, lid, .022)
+        c.line(line, INK, .066, .35)
 
 
 @part
@@ -200,39 +223,47 @@ def shut_eyes(c, slant=.0, y=EY, half=.17, sides="both", w=.068, sag=.05, x=EX, 
 
 
 @part
-def cross_eyes(c, r=.125, y=EY+.04, w=.066):
-    """X X"""
+def cross_eyes(c, r=.092, y=EY+.03, w=.058):
+    """X X in otherwise empty pills"""
     for s in (-1, 1):
+        eye = pill(s*EX, y, .185, .265)
+        c.flat(eye, WHITE)
+        c.fade(eye, "#5A68A8", .4, .04, 2.2)
+        c.rim(eye, EYE, .03)
         for k in (-1, 1):
             c.line([(s*EX-r, y-k*r), (s*EX+r, y+k*r)], INK, w)
 
 
 @part
-def spiral_eyes(c, r=.24, y=EY+.06, turns=1.8, w=.056):
+def spiral_eyes(c, y=EY+.05, turns=2.1, w=.046, rx=.2, ry=.3):
+    """Pills wound up into spirals."""
     for s in (-1, 1):
-        t = np.linspace(.12, 1, 90)
+        x, t = s*.35, np.linspace(.06, .86, 120)
         a = s*t*turns*2*math.pi + (math.pi if s < 0 else 0)
-        c.flat(ell(s*.36, y, r+.035), WHITE)
-        c.line(np.c_[s*.36 + r*t*np.cos(a), y + r*t*np.sin(a)], INK, w)
-        c.rim(ell(s*.36, y, r+.035), EYE, .03)
+        eye = pill(x, y, rx, ry)
+        c.flat(eye, WHITE)
+        c.fade(eye, "#5A68A8", .4, .04, 2.2)
+        k = rx + (ry-rx)*np.clip(t*1.3, 0, 1)
+        c.line(np.c_[x + rx*t*np.cos(a), y + k*t*np.sin(a)], INK, w)
+        c.rim(eye, EYE, .03)
 
 
 @part
 def puppy_eyes(c, y=.06, r=.235, wet=False):
     """Huge glossy pupils with two highlights; wet adds a rim of tears about to spill."""
     for s in (-1, 1):
-        x = s*.37
-        ball = ell(x, y, r, r*1.06)
+        x = s*.345
+        ball = pill(x, y+.04, r*.9, r*1.3)
         c.flat(ball, WHITE)
-        iris = ell(x, y, r*.88, r*.94)
+        iris = pill(x, y, r*.77, r*1.06)
         c.flat(iris, INK)
         c.fade(iris, "#9A5426", 0, .75, 2)
         if wet:
             pool = ball.intersection(rbox(x-1, y-1, x+1, y-r*.38, .001))
             c.flat(pool, "#8AD0F8")
             c.fade(pool, WHITE, .75, 0, 1)
-        c.flat(ell(x-.075, y+.085, r*.36), WHITE)
-        c.flat(ell(x+.09, y-.06, r*.17), WHITE)
+        c.flat(ell(x-.06, y+.09, r*.32, r*.36), WHITE)
+        c.flat(ell(x+.07, y-.07, r*.16), WHITE)
         c.rim(ball, EYE, .03)
 
 

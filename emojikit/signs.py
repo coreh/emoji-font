@@ -147,7 +147,29 @@ def svg(path, w=900):
     return np.asarray(Image.open(io.BytesIO(cairosvg.svg2png(url=str(path), output_width=w))).convert("RGBA"))
 
 
-def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4, thick=.03, taper=0, outline=None):
+def _folds(t, color):
+    """Shade a printed cloth by its slope: cool shadow where a fold turns away, a sheen where it faces the light."""
+    from .canvas import LIGHT
+    add, link = t.nodes.new, t.links.new
+    geo, dot = add("ShaderNodeNewGeometry"), add("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = LIGHT
+    link(geo.outputs["Normal"], dot.inputs[0])
+    for lo, hi, start, amount, tone, blend in ((.7, .32, 0, .78, (.36, .38, .6, 1), "MULTIPLY"), (.8, .95, 0, .2, (1, 1, 1, 1), "MIX")):
+        mr, mix = add("ShaderNodeMapRange"), add("ShaderNodeMix")
+        mr.interpolation_type = "SMOOTHSTEP"
+        for key, v in (("From Min", lo), ("From Max", hi), ("To Min", start), ("To Max", amount)):
+            mr.inputs[key].default_value = v
+        mix.data_type, mix.blend_type = "RGBA", blend
+        mix.inputs[7].default_value = tone
+        link(dot.outputs["Value"], mr.inputs["Value"])
+        link(mr.outputs[0], mix.inputs[0])
+        link(color, mix.inputs[6])
+        color = mix.outputs[2]
+    return color
+
+
+def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.17, turns=1.15, phase=.4, thick=.03, taper=0, outline=None):
     """Waving rectangle of fabric printed with an RGBA image, attached at its left edge. taper=1 makes it a pennant.
     outline, a list of (height, width) from bottom to top in 0..1, cuts the free edge to another shape."""
     from .canvas import linear
@@ -192,8 +214,9 @@ def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4
     tex, uvn, b = t.nodes.new("ShaderNodeTexImage"), t.nodes.new("ShaderNodeUVMap"), t.nodes["Principled BSDF"]
     tex.image, tex.extension = im, "EXTEND"
     t.links.new(uvn.outputs[0], tex.inputs[0])
-    t.links.new(tex.outputs[0], b.inputs["Base Color"])
-    t.links.new(tex.outputs[0], b.inputs["Emission Color"])
+    out = _folds(t, tex.outputs[0])
+    t.links.new(out, b.inputs["Base Color"])
+    t.links.new(out, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = .06
     b.inputs["Coat Weight"].default_value = 0
     return ob

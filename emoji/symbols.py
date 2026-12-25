@@ -253,10 +253,15 @@ def menorah():
 
 
 def khanda():
-    side = swoosh([(.1, -.54), (.46, -.38), (.6, .02), (.42, .54)], [.1, .16, .16, .03])
-    blade = poly((0, .72), (.13, .46), (.065, -.36), (-.065, -.36), (-.13, .46))
-    return union(ringed(0, .04, .31, .1).difference(blade.buffer(.045)), blade, stroke([(-.15, -.34), (.15, -.34)], .09),
-                 stroke([(0, -.4), (0, -.62)], .1), side, mirrored(side), stroke([(.1, -.5), (-.2, -.62)], .09), stroke([(-.1, -.5), (.2, -.62)], .09))
+    """Double-edged khanda inside the round chakkar, between two kirpans whose handles cross below."""
+    blade = poly((0, .77), (.15, .52), (.095, .42), (.095, 0), (.12, -.24), (.05, -.35), (-.05, -.35), (-.12, -.24), (-.095, 0), (-.095, .42), (-.15, .52), r=.012)
+    hilt = union(stroke([(0, -.3), (0, -.58)], .08), ell(0, -.61, .08))
+    kirpan = swoosh([(.1, -.42), (.36, -.27), (.55, .0), (.55, .28), (.34, .5)], [.13, .17, .18, .14, .02])
+    grip = union(stroke([(.13, -.4), (-.2, -.6)], .085), ell(-.24, -.61, .075), stroke([(.2, -.42), (.24, -.27)], .06))
+    gap = lambda g, *over: g.difference(union(*over).buffer(.032))
+    ring = gap(ringed(0, .13, .335, .065), blade)
+    swords = union(kirpan, grip)
+    return union(blade, ring, gap(union(swords, mirrored(swords)), hilt, blade), hilt)
 
 
 def atom():

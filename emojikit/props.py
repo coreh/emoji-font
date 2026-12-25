@@ -9,7 +9,7 @@ import numpy as np
 from mathutils import Euler, Vector
 
 from . import sculpt
-from .palette import GLASSES, LINES, glass, tint
+from .palette import GLASSES, LINES, glass, shiny, tint
 from .shapes import *
 
 R = math.radians
@@ -190,11 +190,11 @@ def spike(c, x, y, z, rot, s, mat):
 # ---------------------------------------------------------------- objects
 
 def cup(c):
-    m = Model(c, -.04, -.1, 0, (24, -14, 0), .98)
-    m.lathe([(.36, -.62), (.8, -.55), (.86, -.5), (.84, -.48), (.4, -.56)], "steel")
-    m.lathe([(.3, -.58), (.34, -.52), (.5, -.36), (.62, -.08), (.66, .22), (.62, .23), (.58, -.02), (.4, -.3)], "steel")
+    m, china = Model(c, -.04, -.1, 0, (24, -14, 0), .98), shiny("#D3DDF0")
+    m.lathe([(.36, -.62), (.8, -.55), (.86, -.5), (.84, -.48), (.4, -.56)], china)
+    m.lathe([(.3, -.58), (.34, -.52), (.5, -.36), (.62, -.08), (.66, .22), (.62, .23), (.58, -.02), (.4, -.3)], china)
     m.lathe([(.605, .1), (.605, .125)], "coffee", bevel=.004)
-    m.tube([(x, y, 0) for x, y in spline([(.6, .1), (.82, .13), (.92, -.04), (.8, -.24), (.52, -.32)])], .06, "steel")
+    m.tube([(x, y, 0) for x, y in spline([(.6, .1), (.82, .13), (.92, -.04), (.8, -.24), (.52, -.32)])], .06, china)
     for x, k in ((-.16, 1), (.14, .85)):
         p = spline([(x, .3), (x-.1, .5*k), (x+.09, .74*k), (x-.03, .98*k)])
         r = .05*np.sin(np.linspace(.12, math.pi-.1, len(p)))+.004
@@ -204,7 +204,7 @@ def cup(c):
 def bulb(c):
     m = Model(c, 0, 0, 0, (6, 0, -10))
     g = spline([(.19, -.42), (.24, -.3), (.42, .04), (.56, .36), (.42, .74), (.2, .87), (.01, .9)])
-    m.lathe(np.maximum(g, [.004, -9]), "bulb", smooth=180, bevel=0)
+    m.lathe(np.maximum(g, [.004, -9]), shiny("bulb"), smooth=180, bevel=0)
     m.lathe([(.2, -.72), (.2, -.4)], "steel")
     for y in (-.46, -.55, -.64):
         m.ring(0, y, 0, .2, .035, "steel", (0, 0, 6))

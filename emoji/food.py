@@ -6,7 +6,7 @@ import numpy as np
 
 from emojikit.kitchen import *
 from emojikit.kitchen import _unit
-from emojikit.palette import glass, tint
+from emojikit.palette import glass, shiny, tint
 from emojikit.props import Model
 from emojikit.sculpt import capsule3, ellipsoid, roundbox, smax, smin
 from emojikit.shapes import *
@@ -21,7 +21,7 @@ R = math.radians
 @placed(0, -0.03, 0.97)
 def grapes(c):
     m = Model(c)
-    mat = rich("#93308F")
+    mat = shiny(rich("#93308F"), .5)
     rows = [(-.5, .33, 0), (-.08, .5, -.1), (.3, .52, -.15), (-.72, .02, -.12), (-.3, .12, .16), (.12, .17, .2), (.5, .2, -.05),
             (-.5, -.2, .1), (-.08, -.22, .3), (.34, -.16, .2), (.7, -.14, -.15), (-.24, -.48, .02), (.16, -.52, .22), (.55, -.48, .1),
             (.36, -.76, 0), (.72, -.74, -.05), (.0, .1, -.2), (.4, -.4, -.2)]
@@ -70,7 +70,7 @@ def watermelon(c):
 def orange_(c):
     m = Model(c, -.02, -.1, 0, (14, 0, -4))
     p = [(.004, .68), (.08, .72), (.34, .74), (.68, .46), (.82, 0), (.7, -.48), (.36, -.76), (.004, -.82)]
-    turned(m, p, rich("#F67A08"), lobes=9, depth=.05, where=lambda y: np.clip((y-.45)/.3, 0, 1))
+    turned(m, p, shiny(rich("#F67A08"), .35), lobes=9, depth=.05, where=lambda y: np.clip((y-.45)/.3, 0, 1))
     g, dots = rng(3), []
     for _ in range(26):
         q, _n = on(p, g.uniform(-70, 70), g.uniform(-.6, .55))
@@ -84,7 +84,7 @@ def orange_(c):
 def lemon(c):
     m = Model(c, .1, -.06, 0, (0, 0, 40))
     p = [(.004, .93), (.09, .88), (.16, .78), (.46, .6), (.66, .22), (.68, -.14), (.5, -.52), (.24, -.72), (.12, -.84), (.004, -.88)]
-    turned(m, p, tint("#FFD62A"))
+    turned(m, p, shiny("#FFD62A", .5))
     m = Model(c, -.44, .56)
     leaf(m, curve((0, 0, 0), (.72, .3, .1), (.0, .14, .3)), .19, DEEP, vein="#23743A", sides=3)
     leaf(m, curve((.0, .02, .05), (-.36, -.9, .1), (-.14, -.02, .2)), .2, DEEP, vein="#23743A", sides=3)
@@ -126,18 +126,18 @@ def lime(c):
 
 @emoji("🍌")
 def banana(c):
-    m = Model(c, .02, 0, s=.96)
-    flesh, skin = tint("#FFF0C0"), tint("#FFCE22")
-    top = (-.34, .22, .05)
-    sweep(m, spline([(.9, -.52, 0), (.52, -.55, 0), (.06, -.32, 0), top], n=10), lambda u: np.interp(u, [0, .06, .14, .5, 1], [.06, .08, .19, .3, .28]),
-          skin, section=lambda u, a: 1+.05*np.cos(5*a), ends=(1, 0))
-    m.ball(.92, -.52, 0, (.07, .06, .07), tint("#7A5226"), (0, 0, 0))
-    sweep(m, spline([(-.2, .02, .03), (-.34, .24, .05), (-.44, .56, .05), (-.44, .8, .05)]), lambda u: np.interp(u, [0, .6, 1], [.24, .22, .12]), flesh)
-    for pts, w in (([(-.36, .14, .22), (-.42, .3, .5), (-.6, .06, .52), (-.66, -.42, .4), (-.62, -.86, .32)], .22),
-                   ([(-.14, .3, .0), (.14, .58, .05), (.46, .56, .1), (.72, .24, .2), (.8, -.04, .2)], .2),
-                   ([(-.55, .16, -.05), (-.74, .32, -.1), (-.88, .06, -.15), (-.9, -.3, -.15)], .16)):
-        leaf(m, spline(pts, n=8), w, flesh if pts[0][0] == -.14 else skin, "strap", fold=0, cup=.25, up=(0, 0, 1) if pts[0][0] != -.14 else (-.3, -.8, .5),
-             thick=.07, back=None)
+    """Half peeled: a plain curved body, the bare fruit standing out of it, one strip of peel hanging on each side."""
+    m = Model(c, .0, -.02, s=.98)
+    flesh, skin, inside = tint("#FFF1C4", "#D9A95A"), shiny(tint("#FFCE22"), .45), tint("#FFE58E", "#D0922A")
+    sweep(m, spline([(.93, -.6, 0), (.74, -.66, 0), (.3, -.56, 0), (-.06, -.22, 0), (-.2, .16, 0)], n=12),
+          lambda u: np.interp(u, [0, .05, .14, .32, .65, 1], [.055, .065, .15, .25, .29, .27]), skin, section=lambda u, a: 1+.05*np.cos(5*a), ends=(1, 0))
+    m.ball(.95, -.6, 0, (.06, .07, .07), tint("#7A5226"))
+    sweep(m, spline([(-.14, .0, .02), (-.23, .28, .03), (-.29, .62, .03), (-.28, .88, .03)], n=10), lambda u: np.interp(u, [0, .5, .85, 1], [.23, .225, .17, .1]), flesh)
+    for pts, w in (([(-.34, .02, .12), (-.5, .26, .16), (-.74, .2, .2), (-.9, -.12, .2), (-.92, -.5, .16)], .2),
+                   ([(-.02, .1, .1), (.12, .36, .14), (.38, .38, .18), (.58, .12, .18), (.64, -.22, .14)], .19)):
+        a, b = (inside, skin) if pts[0][0] < -.1 else (skin, inside)       # one strip shows its lining, the other its skin
+        leaf(m, spline(pts, n=8), w, a, "strap", fold=0, cup=.2, up=(0, .35, 1), thick=.07, back=b)
+    leaf(m, spline([(-.18, -.08, .24), (-.2, .16, .36), (-.23, .26, .5), (-.28, .02, .58), (-.32, -.28, .5)], n=8), .17, skin, "strap", fold=0, cup=.2, up=(0, 0, 1), thick=.06, back=inside)
 
 
 @emoji("🍍")
@@ -183,7 +183,7 @@ APPLE = [(.004, .42), (.1, .47), (.24, .6), (.5, .6), (.76, .36), (.82, .02), (.
 
 def apple(c, mat, light=None):
     m = Model(c, 0, -.1, 0, (12, 0, 0), 1.04)
-    ob = turned(m, APPLE, rich(mat), lobes=5, depth=.1, sharp=1, phase=0, where=lambda y: np.clip((-y-.2)/.5, 0, 1))
+    ob = turned(m, APPLE, shiny(rich(mat)), lobes=5, depth=.1, sharp=1, phase=0, where=lambda y: np.clip((-y-.2)/.5, 0, 1))
     if light:
         wash(m, ob, light, 0, .62, .6, .34, .55)
     stem(m, [(0, .42, 0), (-.02, .7, 0), (-.12, .94, 0)], .05, "#7A4A28", flare=.4)
@@ -197,7 +197,7 @@ emoji("🍏")(lambda c: apple(c, "#78B81E"))
 @emoji("🍐")
 def pear(c):
     m = Model(c, .1, -.06, 0, (0, 0, 22), .94)
-    turned(m, [(.004, .78), (.12, .77), (.27, .66), (.34, .42), (.44, .14), (.68, -.18), (.74, -.46), (.6, -.76), (.3, -.9), (.004, -.86)], rich("#B4BE2A"))
+    turned(m, [(.004, .78), (.12, .77), (.27, .66), (.34, .42), (.44, .14), (.68, -.18), (.74, -.46), (.6, -.76), (.3, -.9), (.004, -.86)], shiny(rich("#B4BE2A"), .5))
     stem(m, [(0, .72, 0), (.0, .92, 0), (.05, 1.06, 0)], .055, "#8A5A30", flare=.4)
 
 
@@ -228,7 +228,7 @@ def cherries(c):
     m = Model(c)
     p = [(.004, .34), (.12, .37), (.34, .34), (.47, .06), (.42, -.24), (.2, -.43), (.004, -.44)]
     for x, y, z, t in ((.46, -.38, -.15, 8), (-.38, -.46, .15, -6)):
-        turned(m, p, rich("#CC1734"), loc=(x, y, z), rot=(22, 0, t))
+        turned(m, p, shiny(rich("#CC1734")), loc=(x, y, z), rot=(22, 0, t))
     stem(m, [(-.36, -.16, .24), (-.44, .3, .15), (-.58, .72, .05)], .035, "#5E9A34", flare=.5)
     stem(m, [(.42, -.06, 0), (.16, .4, 0), (-.44, .78, 0)], .035, "#5E9A34", flare=.5)
     leaf(m, curve((-.7, .74, .05), (.6, .62, .25), (.0, .16, .15)), .26, DEEP, vein="#23743A", sides=4)
@@ -265,7 +265,7 @@ def blueberries(c):
         m = Model(c, x, y, z, (62, 0, 0), 1)
         m = Model(c, x, y, z, (58 + a*.5, b, 0), 1)
         p = [(.004, .32), (.14, .33), (.19, .38), (.24, .4), (.33, .36), (.47, .12), (.47, -.12), (.32, -.38), (.004, -.48)]
-        turned(m, p, rich("#3D62C6"))
+        turned(m, p, shiny(rich("#3D62C6"), .4))
         for i in range(5):
             t = 2*math.pi*i/5
             d = np.array([math.sin(t), 0, math.cos(t)])
@@ -289,7 +289,7 @@ def kiwi(c):
 @emoji("🍅")
 def tomato(c):
     m = Model(c, 0, -.08, 0, (24, 0, 0), 1.05)
-    turned(m, [(.004, .44), (.12, .47), (.4, .56), (.74, .36), (.86, -.04), (.74, -.42), (.42, -.64), (.004, -.68)], rich("#E23314"),
+    turned(m, [(.004, .44), (.12, .47), (.4, .56), (.74, .36), (.86, -.04), (.74, -.42), (.42, -.64), (.004, -.68)], shiny(rich("#E23314")),
            lobes=7, depth=.07, sharp=.8, where=lambda y: np.clip((y+.1)/.5, 0, 1), phase=12)
     calyx(m, (0, .5, 0), k=6, l=.5, w=.1, droop=.05, rise=.1, turn=20, mat="#3E9A3A")
     stem(m, [(0, .48, 0), (0, .66, 0), (.04, .78, 0)], .055, "#3E9A3A")
@@ -354,7 +354,7 @@ def sculpt_outline(f, z, lim=1.1, n=160):
 def eggplant(c):
     m = Model(c)
     p = spline([(-.74, .8, 0), (-.5, .3, 0), (-.1, -.2, 0), (.5, -.46, 0), (.84, -.52, 0)], n=12)
-    sweep(m, p, [.2, .26, .33, .39, .43, .42], rich("#6A2E8C"), n=56)
+    sweep(m, p, [.2, .26, .33, .39, .43, .42], shiny(rich("#6A2E8C")), n=56)
     ax = np.array([-.42, .82, 0.])
     calyx(m, (-.72, .74, 0), ax, k=6, l=.46, w=.14, droop=.95, rise=.16, turn=10, mat="#6DB33C")
     stem(m, [(-.7, .7, 0), (-.8, .86, 0), (-.84, .95, 0)], .085, "#6DB33C")
@@ -432,7 +432,7 @@ def corn(c):
 def chilli(c):
     m = Model(c)
     p = spline([(.54, .72, 0), (.5, .1, 0), (.18, -.4, 0), (-.3, -.7, 0), (-.9, -.66, 0)], n=12)
-    sweep(m, p, [.24, .31, .29, .23, .15, .035], rich("#DC1C1C"), n=48)
+    sweep(m, p, [.24, .31, .29, .23, .15, .035], shiny(rich("#DC1C1C")), n=48)
     calyx(m, (.54, .7, 0), (.05, 1, 0), k=6, l=.36, w=.15, droop=.8, rise=.13, mat="#5DB53A")
     stem(m, [(.52, .62, 0), (.5, .8, 0), (.4, .94, 0), (.28, .95, 0)], .07, "#5DB53A", flare=.3)
 
@@ -440,7 +440,7 @@ def chilli(c):
 @emoji("🫑")
 def bell_pepper(c):
     m = Model(c, 0, -.07, 0, (20, 0, 0), .95)
-    turned(m, [(.004, .48), (.14, .5), (.4, .7), (.72, .64), (.86, .3), (.8, -.24), (.64, -.72), (.36, -.86), (.12, -.78), (.004, -.76)], rich("#2F9434"),
+    turned(m, [(.004, .48), (.14, .5), (.4, .7), (.72, .64), (.86, .3), (.8, -.24), (.64, -.72), (.36, -.86), (.12, -.78), (.004, -.76)], shiny(rich("#2F9434"), .7),
            lobes=6, depth=.24, sharp=.55, phase=30)
     stem(m, [(0, .5, 0), (0, .72, 0), (.08, .92, .0), (.2, .98, 0)], .085, "#7CC04A", flare=.6)
 
@@ -2029,7 +2029,7 @@ def milk(c):
 @placed(0.02, 0, 0.96)
 def teapot(c):
     m = Model(c, -.04, -.06, 0, (16, 0, 0), 1.0)
-    pot = rich("#5B93E6", .35)
+    pot = shiny(rich("#5B93E6", .35))
     m.lathe([(.36, -.72), (.4, -.6)], pot, bevel=.02)
     turned(m, [(.004, -.66), (.36, -.64), (.6, -.36), (.66, -.04), (.56, .28), (.36, .44), (.004, .46)], pot)
     turned(m, [(.38, .4), (.4, .45), (.3, .56), (.1, .64), (.004, .65)], pot)
@@ -2050,7 +2050,7 @@ def teapot(c):
 def green_tea(c):
     m = Model(c, 0, -.08, 0, (26, 0, 0), 1.0)
     m.lathe([(.3, -.76), (.7, -.7), (.78, -.62), (.74, -.6), (.3, -.68)], rich("#A5623A"), bevel=.015)
-    inner = vessel(m, [(.02, -.66), (.34, -.64), (.58, -.44), (.74, -.02), (.78, .32)], .06, tint("#DCE6F6", light="#FFFFFF"))
+    inner = vessel(m, [(.02, -.66), (.34, -.64), (.58, -.44), (.74, -.02), (.78, .32)], .06, shiny(tint("#D3DFF4", light="#F2F7FF")))
     liquid(m, inner, -.1, .2, rich("#86BE34"))
     steam(m, (-.2, .1, .34), .4, .56, .045)
 
@@ -2058,7 +2058,7 @@ def green_tea(c):
 @emoji("🍶")
 def sake(c):
     m = Model(c, .2, 0, 0, (14, 0, 0), 1.0)
-    china, blue = tint(CHINA), rich("#4A6FD8")
+    china, blue = shiny(tint("#DDE3F2")), shiny(rich("#4A6FD8"))
     vessel(m, [(.004, -.92), (.44, -.92), (.52, -.8), (.52, -.4), (.36, .12), (.2, .46), (.22, .66), (.36, .84)], .05, china)
     prof = [(.44, -.92), (.52, -.8), (.52, -.4), (.36, .12)]
     q = np.array([(r, y) for r, y in spline(prof, n=20) if -.76 < y < -.56])
