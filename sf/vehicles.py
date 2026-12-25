@@ -392,11 +392,11 @@ def cornering(c):
 def distance(c, n):
     road(c, x0=.36, x1=.88, y0=.5, y1=-.88)
     rear(c, 0, .5, .46)
-    ys = np.linspace(-.76, .04, n) if n > 2 else {1: [-.24], 2: [-.52, -.06]}[n]
+    ys = np.linspace(-.78, -.02, n) if n > 2 else {1: [-.24], 2: [-.52, -.06]}[n]
     bars = []
     for y in ys:
         half = .36+.52*(.5-y)/1.38-.16
-        bars.append(rbox(-half, y-.06, half, y+.06, .03))
+        bars.append(rbox(-half, y-.055, half, y+.055, .03))
     flatly(c, [(union(*bars), "royal")], -.25, .16)
 
 
