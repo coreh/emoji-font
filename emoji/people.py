@@ -94,9 +94,9 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
 
 
 def earrings(m):
-    """Small red studs in the lobes of a head whose ears show."""
+    """Small pearl studs in the lobes of a head whose ears show."""
     for k in (-1, 1):
-        m.ball(k*.468, .135, .085, .034, tint("#E8344A"))
+        m.ball(k*.468, .135, .085, .034, "white")
 
 
 # The bare hair components: a head wearing just that hair.
