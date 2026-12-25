@@ -13,8 +13,8 @@ from pathlib import Path
 
 from emoji import REGISTRY, key
 from icons import DRAWN as ICONS
-from icons.kit import *
 
+from .kit import *
 from .marks import MARKS, lettered
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +28,25 @@ def symbol(*names):
             if n in DRAWN:
                 raise ValueError(f"{n} is drawn twice")
             DRAWN[n] = fn
+        return fn
+    return deco
+
+
+FAMILIES = []
+
+
+def family(pattern):
+    """Draws every name the pattern matches: fn(c, match). The function may be refused with a condition (see `when`)."""
+    def deco(fn):
+        FAMILIES.append((re.compile(pattern), fn, None))
+        return fn
+    return deco
+
+
+def when(pattern, ok):
+    """A family for the matches that ok(match) accepts."""
+    def deco(fn):
+        FAMILIES.append((re.compile(pattern), fn, ok))
         return fn
     return deco
 
@@ -93,8 +112,8 @@ SHAPES = {"circle": (disc(.9), 1, 0), "square": (rbox(-.86, -.86, .86, .86, .26)
 SHAPES["button.roundedbottom.horizontal"] = SHAPES["rectangle.roundedbottom"]
 SHAPES["button.roundedtop.horizontal"] = SHAPES["rectangle.roundedtop"]
 SHAPES["button.horizontal"] = SHAPES["rectangle"]
+SKY = "#BCD6FA"                                 # plates for pictures: white and coloured things both stand out on it
 BADGE_COLOR = {"plus": "green", "checkmark": "green", "minus": "red", "xmark": "red", "exclamationmark": "red", "record": "red", "play": "green", "questionmark": "purple"}
-OWN_RED = {"xmark", "minus"}
 
 
 def stand(c, name, s=1.0):
@@ -111,8 +130,8 @@ def on_plate(c, name, shape):
         g, k = sg
         sign(c, moved(g, 0, dy, s*.94), k, shape=outline)
     else:
-        sign(c, [], "white", shape=outline)
-        draw(c, resolve(name), 0, dy, s*.74, .34)
+        sign(c, [], SKY, shape=outline)
+        seat(c, resolve(name), 0, dy, s*.74, .24)
 
 
 def dotted(c, name):
@@ -162,8 +181,15 @@ def around(c, name, back):
     m.slab(moved(g, 0, -.06, .6), .2, paint("dark"), bevel=.05)
 
 
-def day(c, n):
-    calendar(c, "", n)
+def day(c, n=None):
+    """Tear-off calendar showing a day, or a month of dots."""
+    m = Gear(c, 0, -.02, 0, (6, -16, 0), 1)
+    m.box(0, 0, -.1, 1.6, 1.62, .16, "paper", .03)
+    ob = m.slab(rbox(-.8, -.81, .8, .81, .05), .06, "white", bevel=.02)
+    grid = union(*[rbox(x-.08, y-.08, x+.08, y+.08, .02) for x in (-.51, -.17, .17, .51) for y in (.12, -.2, -.52)])
+    m.print(ob, [(rbox(-.8, .4, .8, .81, .001), "#EC4632"), (text(n, 0, -.2, .82, 1.3) if n else grid, "#3A3F58")], (-.8, -.81, .8, .81))
+    for x in (-.44, .44):
+        m.tube([(x, .9+.09*math.sin(t), .13*math.cos(t)) for t in np.linspace(0, math.tau, 30, endpoint=False)], .04, "steel", True)
 
 
 def ring(c, name, dashed=False):
@@ -199,6 +225,9 @@ def resolve(name):
         return ICONS[what] if what in ICONS else REGISTRY[key(what)]
     if flat(name):
         return partial(stand, name=name)
+    for pattern, fn, ok in FAMILIES:
+        if (m := pattern.fullmatch(name)) and (ok is None or ok(m)):
+            return partial(fn, m=m)
     if m := re.fullmatch(r"(.+)\.badge\.(.+)", name):
         mark = "checkmark" if m[2] == "check" else m[2]
         if resolve(m[1]) and (mark == "clock" or flat(mark) or resolve(mark)):
@@ -242,7 +271,7 @@ def picture(name):
 def _load():
     import importlib
     for f in sorted(HERE.glob("*.py")):
-        if f.stem not in ("__init__", "marks"):
+        if f.stem not in ("__init__", "marks", "kit"):
             importlib.import_module(f"{__name__}.{f.stem}")
 
 

@@ -11,8 +11,9 @@ keep = "--keep" in sys.argv
 out, *names = [a for a in sys.argv[1:] if a != "--keep"]
 import sf                                                # noqa: E402
 names = [sf.plain(n) for n in names]
+undrawn = [n for n in names if not sf.resolve(n)]
 have = lambda n: ROOT/f"build/symbols-draft/{n}.png"
-if todo := [n for n in names if not (keep and have(n).exists())]:
+if todo := [n for n in names if n not in undrawn and not (keep and have(n).exists())]:
     subprocess.run([sys.executable, ROOT/"build_symbols.py", "--draft", "-j", "3", *todo])
 with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable, ROOT/"tools/sf_sheet.py", f"{d}/r.png", *names], check=True)
