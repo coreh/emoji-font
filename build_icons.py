@@ -16,12 +16,12 @@ sys.path.insert(0, str(ROOT))
 NAME, SIZES = "Nudge", (16, 22, 24, 32, 48, 64, 96, 128, 256)
 
 
-def work(names, out):
+def work(names, out, drawings=None):
     import traceback
     import render
     from emoji import REGISTRY
     from icons import DRAWN
-    REGISTRY.update(DRAWN)
+    REGISTRY.update(DRAWN if drawings is None else drawings)
     bad = 0
     for n in names:
         try:
@@ -33,16 +33,16 @@ def work(names, out):
     return bad
 
 
-def render_all(names, draft, jobs):
+def render_all(names, draft, jobs, folder="icons", script=__file__):
     from concurrent.futures import ThreadPoolExecutor
-    out = ROOT/"build"/("icons-draft" if draft else "icons")
+    out = ROOT/"build"/(folder+"-draft" if draft else folder)
     out.mkdir(parents=True, exist_ok=True)
     if not draft:
         names = [n for n in names if not (out/f"{n}.png").exists()]
     env = {**os.environ, **({"EMOJI_SIZE": "160", "EMOJI_SAMPLES": "10"} if draft else {})}
     k = 8
     with ThreadPoolExecutor(jobs) as pool:
-        codes = list(pool.map(lambda i: subprocess.run([sys.executable, __file__, "--worker", str(out), *names[i:i+k]], env=env,
+        codes = list(pool.map(lambda i: subprocess.run([sys.executable, script, "--worker", str(out), *names[i:i+k]], env=env,
                                                        stdout=subprocess.DEVNULL).returncode, range(0, len(names), k)))
     return max(codes, default=0)
 

@@ -1,0 +1,2 @@
+# An emoji or a desktop icon (icons/), then the names it answers. Check each against its reference with tools/sf_sheet.py.
+🚗 car
