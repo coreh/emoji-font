@@ -4,6 +4,7 @@ from .ui import *
 
 # ---------------------------------------------------------------- pages
 
+BLANK, PALE = rbox(-.68, -.9, .68, .9, .001), "#CFE1FB"             # an empty sheet is light blue, to stand out from the background
 L_, R_ = -.48, .48                            # margins of a printed page
 
 
@@ -11,7 +12,8 @@ def lines_(*ys, last=.1, x0=L_, x1=R_):
     return print_lines(x0, x1, ys, last, .1)
 
 
-symbol("document")(lambda c: leaf(c, [(rbox(-.68, -.9, .68, .9, .001), "#FFFFFF")], amount=.8))
+symbol("document")(lambda c: leaf(c, [(BLANK, PALE)], amount=.8))
+symbol("document.circle")(lambda c: (sign(c, [], "blue", shape=disc(.9)), leaf(c, [(BLANK, "#FFFFFF")], 0, 0, .64, .5, amount=.8)))
 PICTURE = [(rbox(L_, -.62, R_, .06, .05), "#8CCBF8"), (ell(-.24, -.1, .1), "#FFD83A"), (poly((L_, -.6), (L_, -.42), (-.24, -.22), (-.04, -.42), (.18, -.14), (R_, -.38), (R_, -.6)), "#3FA24E")]
 for _names, _marks in {
     "text.rectangle.page": lambda: [(lines_(.54, .3, last=.0), INKS["slate"]), (rbox(L_, -.66, R_, .06, .06), INKS["blue"])],
@@ -60,14 +62,14 @@ FRONT = r"(arrow\.(?:up|down|left|right|forward|backward)|arrow\.trianglehead\.2
 @family(FRONT + r"\.document")
 def moving_page(c, m):
     g, k = on_front(m[1])
-    leaf(c, [(moved(g, 0, -.14, .72), INKS[k])], amount=.7)
+    leaf(c, [(BLANK, PALE), (moved(g, 0, -.14, .72), INKS[k])], amount=.7)
 
 
 @family(rf"(?:{FRONT}\.page|document)\.on\.clipboard")
 def on_board(c, m):
     mini(c, board, .22, .14, .82, -.4)
     g, k = on_front(m[1]) if m[1] else (None, "")
-    leaf(c, [(moved(g, 0, -.1, .74), INKS[k])] if g else [(rbox(-.68, -.9, .68, .9, .001), "#FFFFFF")], -.3, -.22, .68, .5, amount=.7)
+    leaf(c, [(BLANK, PALE)]+([(moved(g, 0, -.1, .74), INKS[k])] if g else []), -.3, -.22, .68, .5, amount=.7)
 
 
 @family(FRONT + r"\.folder")
@@ -102,11 +104,11 @@ symbol("xmark.bin")(lambda c: bin_(c, on_front("xmark")))
 
 @symbol("arrow.up.trash")
 def out_of_trash(c):
-    mini(c, resolve("trash"))
+    resolve("trash")(c)
     lay(Model(c, 0, -.12, 1.0, (0, -4, 0), .74), [(moved(ARROWS["up"], 0, .0), "blue")])
 
 
-symbol("document.on.trash")(lambda c: (mini(c, resolve("trash"), .2, .12, .84, -.4), leaf(c, [(rbox(-.68, -.9, .68, .9, .001), "#FFFFFF")], -.3, -.26, .62, .9, amount=.7)))
+symbol("document.on.trash")(lambda c: (mini(c, resolve("trash"), .2, .12, .84, -.4), leaf(c, [(BLANK, PALE)], -.3, -.26, .62, .9, amount=.7)))
 
 
 # ---------------------------------------------------------------- envelopes
@@ -181,7 +183,7 @@ def guarded(c, m):
 @when(r"(.+)\.badge\.person\.crop", lambda m: resolve(m[1]))
 def for_someone(c, m):
     base(c, resolve(m[1]))
-    badge(c, moved(PERSON, 0, -.02, .98), "indigo")
+    badge(c, moved(PERSON, 0, -.02, .98), "indigo", z=1.5)
 
 
 @when(r"(.+)\.badge", lambda m: m[1] in ("app", "calendar", "envelope", "ellipsis.circle") and (m[1] == "app" or resolve(m[1])))
@@ -264,7 +266,7 @@ def sticky(c):
 
 @symbol("book.pages")
 def loose_pages(c):
-    leaf(c, [(rbox(-.68, -.9, .68, .9, .001), "#FFFFFF")], .2, .06, .9, -.4, curl=None)
+    leaf(c, [(BLANK, PALE)], .2, .06, .9, -.4, curl=None)
     leaf(c, [(lines_(.6, .34, .08, -.18, -.44), INKS["slate"])], -.16, -.04, .92, .2, curl="tr", amount=.45)
 
 
@@ -445,3 +447,10 @@ def flip_camera(c):
 
 symbol("placeholdertext")(lambda c: lay(Model(c, 0, 0, 0, (-8, 12, 0)), [(bar(-.8, y, x, .24), "grey") for y, x in ((.5, .8), (0, .5))] + [(bar(-.8, -.5, -.1, .24), "grey"), (rbox(.08, -.84, .22, -.16, .05), "blue")]))
 symbol("square.stack.3d.up.badge.automatic")(lambda c: resolve("square.stack.3d.up.badge.a")(c))
+
+
+@symbol("doc.zipper")
+def zipped(c):
+    teeth = union(*[rbox(x-.1, y-.04, x+.1, y+.04, .02) for i, y in enumerate(np.arange(.84, -.12, -.13)) for x in ((-.07,) if i % 2 else (.07,))])
+    m = page(c, [(BLANK, PALE), (rbox(-.2, -.12, .2, .9, .001), INKS["blue"]), (teeth, "#FFFFFF")], amount=.5)
+    m.slab(union(rbox(-.13, -.24, .13, .02, .06), rbox(-.08, -.62, .08, -.2, .06)).difference(ell(0, -.5, .04)), .08, "gold", z=.08, bevel=.03)

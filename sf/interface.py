@@ -7,7 +7,7 @@ TWINKLE = spark(.74, .3)
 # ---------------------------------------------------------------- old and new names
 
 RENAMED = [(r"cursorarrow", "pointer.arrow"), (r"^cursor\.rays", "pointer.arrow.rays"), (r"^doc\.text\.magnifyingglass", "text.page.badge.magnifyingglass"), (r"^doc\.append", "append.page"),
-           (r"^doc\.richtext", "richtext.page"), (r"^doc\.questionmark", "questionmark.text.page"), (r"^doc\.text\.image", "richtext.page"), (r"^doc\.zipper", "zipper.page"), (r"^doc\.plaintext", "text.page"),
+           (r"^doc\.richtext", "richtext.page"), (r"^doc\.questionmark", "questionmark.text.page"), (r"^doc\.text\.image", "richtext.page"), (r"^doc\.plaintext", "text.page"),
            (r"^doc\.text\.below\.ecg", "ecg.text.page"), (r"^chart\.bar\.doc\.horizontal", "chart.bar.horizontal.page"), (r"^(.+)\.doc\.on\.clipboard", r"\1.page.on.clipboard"), (r"\bdoc\b", "document"),
            (r"square\.(\d)\.stack\.3d(.*?)\.(top|middle|bottom)$", r"square.\1.layers.3d\2.\3.filled"), (r"square\.(\d)\.stack\.3d", r"square.\1.layers.3d"),
            (r"^checkerboard\.(\w+)|^(\w+)\.checker(?:ed|board)", lambda m: f"{m[1] or m[2]}.pattern.checkered"), (r"^circle\.bottomrighthalf\.checkered", "circle.bottomrighthalf.pattern.checkered"),
@@ -157,6 +157,7 @@ duo("character.text.justify", lambda: [(text("A", -.42, .32, .78), "royal"), *[(
 duo("a.magnify character.magnify", lambda: [(text("a", 0, -.12, .74), "royal"), (ringed(0, -.06, .66, .13), "slate"), (stroke([(.5, -.54), (.82, -.86)], .22), "red")])
 duo("textformat.characters.arrow.left.and.right", lambda: [(text("Abc", 0, .24, .74, 1.5), "royal"), (moved(BOTH, 0, -.5, 1.08), "green")])
 duo("textformat.characters.dottedunderline", lambda: [(text("Abc", 0, .2, .74, 1.5), "royal")] + [(ell(x, -.46, .08), "red") for x in np.linspace(-.68, .68, 6)])
+duo("fleuron", lambda: [(heart(.12, -.16, .5, -160), "green"), (stroke(spline([(.04, .34), (-.1, .56), (-.4, .52), (-.5, .24), (-.3, .14), (-.2, .3)]), .12), "green"), (stroke(spline([(.04, .3), (.26, .62), (.58, .5)]), .12), "green")])
 duo("shadow", lambda: [(moved(text("H", 0, 0, 1.3), .2, -.12), "grey", -.2), (text("H", 0, 0, 1.3), "indigo")])
 
 
@@ -207,7 +208,7 @@ duo("triangleshape", lambda: [(FORMS["triangle"], "blue")])
 AXIS = [(90, "green"), (210, "blue"), (-30, "red")]
 duo("move.3d", lambda: [(rotated(arrow([(.0, 0), (.52, 0)], .17, .5, .38), a), k) for a, k in AXIS])
 CUBE = Polygon([(.24*math.cos(R(a)), .24*math.sin(R(a))) for a in range(30, 390, 60)])
-duo("scale.3d", lambda: [(rotated(rbox(0, -.085, .6, .085, .02), a), k) for a, k in AXIS] + [(moved(CUBE, .68*math.cos(R(a)), .68*math.sin(R(a))), k) for a, k in AXIS] + [(ell(0, 0, .14), "slate")])
+duo("scale.3d", lambda: [(rotated(rbox(0, -.085, .6, .085, .02), a), k) for a, k in AXIS] + [(moved(CUBE, .68*math.cos(R(a)), .68*math.sin(R(a))), k) for a, k in AXIS] + [(ell(0, 0, .16), "slate", .06)])
 
 
 @symbol("rotate.3d")
@@ -271,8 +272,8 @@ def air(r):
     return union(*out)
 
 
-duo("aqi.low", lambda: [(air(.066), "green")])
-duo("aqi.medium", lambda: [(air(.105), "gold")])
+duo("aqi.low", lambda: [(air(.058), "green")])
+duo("aqi.medium", lambda: [(air(.085), "gold")])
 
 
 def open_gauge(c, layers):
@@ -281,8 +282,8 @@ def open_gauge(c, layers):
     lay(g, layers)
 
 
-symbol("aqi.high")(lambda c: (lay(Model(c, -.05, .05, 0, (-8, 12, 0)), [(air(.13), "red")]), mini(c, "exclamationmark.triangle", .52, -.52, .42, .5)))
-symbol("aqi.medium.gauge.open")(lambda c: open_gauge(c, [(moved(air(.12), 0, 0, .66), "gold")]))
+symbol("aqi.high")(lambda c: (lay(Model(c, -.05, .05, 0, (-8, 12, 0)), [(air(.108), "red")]), mini(c, "exclamationmark.triangle", .52, -.52, .42, .5)))
+symbol("aqi.medium.gauge.open")(lambda c: open_gauge(c, [(moved(air(.095), 0, 0, .66), "gold")]))
 symbol("heart.gauge.open")(lambda c: open_gauge(c, [(heart(0, -.02, .46), "red")]))
 duo("timelapse", lambda: [(rotated(rbox(.52, -.045, .84, .045, .04), a), "blue" if a > 270 or a <= 90 else "grey") for a in range(0, 360, 15)])
 STRIPES = lambda: union(*[rbox(0, y-.05, 1, y+.05, .001) for y in np.linspace(-.7, .7, 8)])
@@ -312,7 +313,7 @@ panel("swirl.circle.righthalf.filled.inverse", ROUND, lambda: [(soft(rotated(SWI
 SLANTS = union(*[stroke([(x-1.4, -1.4), (x+1.4, 1.4)], .13) for x in np.arange(-2, 2.1, .36)])
 panel("circle.filled.pattern.diagonalline.rectangle", RECT, lambda: [(ell(0, 0, .44).intersection(SLANTS), "blue"), (ringed(0, 0, .44, .08), "blue")])
 panel("circle.rectangle.filled.pattern.diagonalline", RECT, lambda: [(RECT.buffer(-.13).difference(ell(0, 0, .44)).intersection(SLANTS), "blue"), (ringed(0, 0, .44, .08), "blue")])
-panel("line.3.crossed.swirl.circle", ROUND, lambda: [(rotated(swoosh([(.06, .02), (.36, .2), (.74, .14)], (.2, .16, .05)), a), "blue") for a in range(0, 360, 60)], color="slate")
+panel("line.3.crossed.swirl.circle", ROUND, lambda: [(rotated(swoosh([(.06, .02), (.36, .2), (.74, .14)], (.2, .16, .05)), a), "blue") for a in range(0, 360, 60)]+[(ell(0, 0, .15), "blue", .05)], color="slate")
 panel("star.leadinghalf.filled", star(0, -.07, 1.02, .52, soft=.06), lambda: [(star(0, -.07, .84, .42, soft=.03).intersection(rbox(-2, -2, 0, 2, .001)), "gold")], color="gold")
 
 
