@@ -1,11 +1,11 @@
 """Outside and on the move: weather and sky, buildings, transport, maps, signposts, tools, solids, locks and time."""
 from emojikit.places import (BRICK, GREY, LEAF, MOON, SLATE, SNOW, TOWN, WALL, block, globe, glass_doors,          # noqa: F401
                              snowflake, windows)
-from emojikit.signs import cloth, picture as cloth_picture
 from emojikit.vehicles import FRONT, rail_car, shell
 
 from . import family, resolve, symbol, when
 from .gadgets import *
+from emojikit.gear import picture                         # not the one of signs
 from .marks import put
 from .shapes import dashes, pane
 
@@ -280,8 +280,9 @@ def towers_round(c):
 
 @symbol("tent.2")
 def camp(c):
-    draw(c, "⛺", -.3, .14, .72, -.8)
-    draw(c, "⛺", .22, -.12, .84, .5)
+    from emojikit.places import tent
+    tent(Model(c, -.4, .24, -1.2, view(10, 14), .62), 0, -.7, 0, 1.0, "green", "sun")
+    tent(Model(c, .24, -.14, .4, view(10, 14), .8), 0, -.7, 0, 1.0)
 
 
 # ---------------------------------------------------------------- planes, trains, buses
@@ -291,20 +292,16 @@ RUNWAY = T("#5A6286")
 
 @symbol("airplane.cloud")
 def plane_cloud(c):
-    cloud(c, .4, .5, -.8, .56)
-    draw(c, "🛩️", -.1, -.16, .86, .3)
+    cloud(c, -.36, .5, -.8, .62)
+    draw(c, "✈️", .14, -.14, .82, .3)
 
 
 @symbol("airplane.landed")
 def on_ground(c):
-    from emojikit.vehicles import airliner
-    m = Model(c, .0, .16, 0, (0, 0, 0), .96)
-    airliner(Model(c, 0, .16, 0, view(8, -62), .98), wing="blue", tail="blue")
-    g = Model(c, 0, -.62, .1)
-    for x in (-.36, .16, .28):
-        g.rod((x, .3, .3), (x, .1, .3), .03, "steel")
-        g.rod((x, .1, .22), (x, .1, .4), .1, CHARCOAL)
-    g.box(0, -.06, .1, 1.86, .13, .5, RUNWAY, .04)
+    from emoji.transport import _flight, _runway
+    with c.at(0, -.14):
+        _flight(c, 0, True)
+    _runway(c, True)
 
 
 def level_plane(c, x=0, y=0, s=1.0, z=0):
@@ -541,7 +538,7 @@ def power_meter(c):
 def desk_clock(c):
     from emojikit.places import dial
     m = Model(c, 0, 0, 0, (4, 14, 0), 1)
-    m.slab(union(rbox(-.94, -.94, .94, -.74, .06), poly((-.86, -.9), (.86, -.9), (.6, -.3), (-.6, -.3), r=.05)), .5, TIMBER, bevel=.05)
+    m.slab(union(rbox(-.94, -.94, .94, -.74, .06), poly((-.86, -.9), (.86, -.9), (.6, -.3), (-.6, -.3), r=.05)), .36, TIMBERDARK, z=-.12, bevel=.05)
     m.slab(disc(.86), .44, TIMBER, z=.0, bevel=.08, loc=(0, .06, 0))
     g = Model(c, 0, .06, .1, (4, 14, 0), 1)
     dial(g, 10, 9, .68, .14, w=.09, ink="indigo")
@@ -555,7 +552,7 @@ def clock_at(c, s=.64):
 def clock_sync(c):
     g = union(*[rotated(arrow(arc(0, 0, .82, .82, 22, 158), .17, .48, .34), a) for a in (0, 180)])
     glyph(c, g, "green", depth=.2)
-    clock_at(c, .56)
+    clock_at(c, .6)
 
 
 @symbol("clock.arrow.trianglehead.clockwise.rotate.90.path.dotted")
@@ -563,7 +560,7 @@ def clock_later(c):
     m = glyph(c, arrow(arc(0, 0, .82, .82, 262, 12), .17, .48, .34), "blue", depth=.2)
     for a in (-34, -58, -82):
         m.slab(ell(.82*math.cos(R(a)), .82*math.sin(R(a)), .08), .2, paint("blue"), bevel=.05)
-    clock_at(c, .56)
+    clock_at(c, .6)
 
 
 def sand_top(c):
@@ -623,15 +620,18 @@ def locked_windows(c):
 
 # ---------------------------------------------------------------- tools and stationery
 
-@symbol("eyedropper", "eyedropper.halffull")
-def dropper(c): pipette(c, .42)
+@symbol("eyedropper")
+def dropper(c):
+    pipette(c, .06, .08, .08, .92)
+    raindrop(c, -.76, -.78, .1, .17, 0, "blue")
 
 
+symbol("eyedropper.halffull")(lambda c: pipette(c, .62))
 symbol("eyedropper.full")(lambda c: pipette(c, 1.0))
 
 
-def pipette(c, level):
-    m = Gear(c, 0, 0, 0, (0, -14, -45), 1)
+def pipette(c, level, x=0, y=0, s=1.0):
+    m = Gear(c, x, y, 0, (0, -14, -45), s)
     m.lathe([(.18, .42), (.3, .58), (.32, .86), (.2, 1.12), (.02, 1.18)], "red", bevel=.01, smooth=70)
     m.lathe([(.26, .3), (.3, .33), (.3, .43), (.26, .46), (.02, .46)], BLACK, bevel=.02)
     tube = [(.05, -1.2), (.07, -1.12), (.075, -.92), (.17, -.7), (.18, .32)]
@@ -769,7 +769,7 @@ def binoculars(c):
     m = Gear(c, 0, .02, 0, (24, 0, 0), 1)
     k = T("#4A5276")
     for s in (-1, 1):
-        a, b = (s*.27, .72, -.2), (s*.5, -.5, .3)
+        a, b = (s*.26, .62, -.5), (s*.48, -.26, .5)
         m.turned(a, b, [(.17, -.1), (.2, 0), (.2, .24), (.32, .5), (.38, 1.0), (.4, 1.1), (.4, 1.3), (.33, 1.32), (.3, 1.24), (.02, 1.22)], k, smooth=50, bevel=.02)
         d = np.array(b)-np.array(a)
         d = d/np.linalg.norm(d)
@@ -827,15 +827,15 @@ def mount(c):
 def small_flag(c, k, kind):
     """Flag on a pole leaning to the side k; its cloth streams outwards."""
     m = Gear(c, 0, 0, .3 if k > 0 else 0, (0, 0, 0), 1)
-    d, n = np.array((k*.62, .78)), np.array((.78, -k*.62))
+    d, n = np.array((k*.44, .9)), np.array((.9, -k*.44))
     a = np.array((-k*.36, -.92))
-    top = a+d*1.98
+    top = a+d*1.88
     m.rod((*a, 0), (*top, 0), .045, "steel")
     m.ball(*top, 0, .07, "gold")
-    out = np.array((k*.9, -.42))*1.0
+    out = np.array((k*.62, -.16))
     P, im = [], None
     for v in np.linspace(0, 1, 9):
-        q = top-d*(.82*(1-v)+.06)
+        q = top-d*(.86*(1-v)+.06)
         P.append([(*(q+out*.86*u*np.array((1, 1))*1.0+np.array((0, .05*math.sin(u*6)))), .06*math.sin(u*6.3)) for u in np.linspace(0, 1, 24)])
     P = np.array(P)
     if k < 0:
@@ -1013,4 +1013,4 @@ def lasso_magic(c):
 @symbol("flashlight.slash")
 def no_torch(c):
     from . import struck
-    struck(c, "flashlight.on")
+    struck(c, "flashlight.off")
