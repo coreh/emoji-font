@@ -142,9 +142,9 @@ def heart_hands(c, tone):
 
 @toned("🙏")
 def folded(c, tone):
-    both(c, tone, "pray", .2, -.02, .84, (.11, 1, 0), RIGHT)
+    both(c, tone, "pray", .2, .02, .84, (.11, 1, 0), RIGHT)
     for k in (-1, 1):
-        sleeve(c, k*.42, -.54, 0, k*41, "blue", .28, .36)
+        sleeve(c, k*.42, -.5, 0, k*41, "blue", .28, .36)
 
 
 
@@ -200,7 +200,7 @@ def polish(c, tone):
     rig = c.hand(tone, "tend", -.16, -.32, 0, s=.94, **aim((-.06, 1, 0), BACK, True))
     nails(c, rig, colour, 1.2)
     m = Model(c, .32, .5, .3, (0, 0, -42))
-    m.lathe([(.01, -.06), (.05, .02), (.045, .12), (.02, .14), (.02, .26), (.085, .27), (.1, .3), (.115, .66), (.01, .67)], colour, bevel=.012)
+    m.lathe([(.01, -.06), (.05, .02), (.045, .12), (.02, .14), (.02, .26), (.085, .27), (.1, .3), (.115, .61), (.01, .62)], colour, bevel=.012)
 
 @toned("🤳")
 def selfie(c, tone):

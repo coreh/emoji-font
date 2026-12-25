@@ -71,7 +71,7 @@ def _forearm(P, palm, arm):
     return smin(palm, smin(smax(wrist, (P-end)@d, .03), smax(fore, (P-end)@d, .03), .08), .16)
 
 
-def _body(P, J, arm, fused, web=(), flow=None):
+def _body(P, J, arm, fused, web=(), flow=None, flesh=None):
     """Palm, wrist and thumb, plus the straight fingers that flow into the palm.
 
     web: curled fingers whose knuckles flow into the hand too, on its back or (flow="all") all around."""
@@ -98,13 +98,24 @@ def _body(P, J, arm, fused, web=(), flow=None):
             t = np.linspace(-1, 1, len(q))
             r2 = np.min([((P[..., 0]-x)**2 + (P[..., 1]-y)**2)/(.034*(1.05-abs(u)**3))**2 for (x, y), u in zip(q, t)], 0)
             d = d + .02*np.exp(-r2)*(P[..., 2] > 0)
-    return smax(d, -(P[..., 1] + .68), .03) if arm == REST_ARM else d
+    if flesh:
+        d = smin(d, FLESH[flesh][0](P), .1)
+    return smax(d, -(P[..., 1] + .68), .03) if arm == REST_ARM and not flesh else d
 
 
+def _flexed(P):
+    """Forearm, elbow and biceps for a hand that shows its thumb side (palm towards the shoulder)."""
+    Q = P*(.95, 1, 1)
+    fore = smin(capsule3(Q, (0, -.35, 0), (0, -1.15, -.1), .27, .38), capsule3(Q, (0, -1.15, -.1), (0, -2.0, -.26), .38, .37), .25)
+    upper = smin(capsule3(Q, (0, -2.0, -.22), (0, -1.72, 1.4), .36, .5), ellipsoid(Q, (0, -1.42, 1.1), (.54, .6, .8)), .3)
+    return smin(fore, upper, .15)
+
+
+FLESH = {"flex": (_flexed, (-.65, -2.45, -.7), (.65, .3, 2.05), .02)}      # more body to grow from the wrist: field, box, step
 REST_ARM = ((0., -.45, 0.), (0., -.68, 0.), (0., 0., 1.))
 
 
-def _skin(J, arm=REST_ARM, flow=None, step=.014):
+def _skin(J, arm=REST_ARM, flow=None, flesh=None, step=.014):
     """Meshes for a posed skeleton: one body, and a separate solid for each curled finger."""
     def bent(n):
         p = [np.array(q) for q in J[n][0]]
@@ -116,7 +127,9 @@ def _skin(J, arm=REST_ARM, flow=None, step=.014):
     reach = np.array([p for n in (*straight, *web, "thumb") for p in J[n][0]] + [(-.5, -.7, -.2), (.5, .3, .2)])
     if arm != REST_ARM:
         reach = np.r_[reach, np.array(arm[1])[None] + [[-.1]*3, [.1]*3]]
-    out = [mesh(lambda P: _body(P, J, arm, straight, web, flow), reach.min(0)-.24, reach.max(0)+.24, step)]
+    if flesh:
+        reach, step = np.r_[reach, FLESH[flesh][1:3]], FLESH[flesh][3]
+    out = [mesh(lambda P: _body(P, J, arm, straight, web, flow, flesh), reach.min(0)-.24, reach.max(0)+.24, step)]
     for n in curled:
         q = np.array(J[n][0])
         out.append(mesh(lambda P: _digit(P, *J[n]), q.min(0)-.17, q.max(0)+.17, step))
@@ -126,9 +139,9 @@ def _skin(J, arm=REST_ARM, flow=None, step=.014):
 @lru_cache(maxsize=16)
 def _sculpted(key):
     """Skin tones share one sculpture. key: the posed skeleton as JSON."""
-    J, arm, flow = json.loads(key)
+    J, arm, flow, flesh = json.loads(key)
     radii = joints()
-    return _skin({n: ([np.array(q) for q in p], radii[n][1]) for n, p in J.items()}, tuple(map(tuple, arm)), flow)
+    return _skin({n: ([np.array(q) for q in p], radii[n][1]) for n, p in J.items()}, tuple(map(tuple, arm)), flow, flesh)
 
 
 def _weights(v, edges):
@@ -215,6 +228,7 @@ def build():
 # Thumb: a direction for each of its three bones, in hand space (x right, y to the fingertips, z out of the palm).
 # Fingers may also be given as three directions (and a factor to lengthen them); `to` finds them from where the fingertip should be.
 # arm: optional vector from the wrist along the forearm; its length is how much of it shows.
+# flesh: name of a FLESH entry, for hands that belong to a visible limb.
 # near: strength of perspective, for hands that come at the viewer.
 # flow="back": knuckles melt into the back of the hand, for closed hands seen from behind; "all": every finger root does.
 def to(n, target, pole, long=1, tip=.7):
@@ -287,6 +301,7 @@ POSES = {
     "jab": dict(_curl(), thumb=((-.35, .3, .9), (.2, .7, .6), (.8, .55, .1)), arm=(0, -.42, 0)),
     "tend":    dict(index=(3, 5, 4, 2), middle=(2, 5, 4, 1), ring=(3, 6, 4, -1), pinky=(5, 8, 5, -3),
                     thumb=((-.75, .62, .2), (-.6, .8, .1), (-.4, .92, .05))),
+    "flex":    dict(_curl(), thumb=((-.35, .3, .9), (.2, .7, .6), (.8, .55, .1)), arm=(0, -.5, 0), flesh="flex"),
     # Holding things
     "write": dict(_curl(50, 90, 60), index=to("index", (-.36, .87, .42), (0, .5, -1), 1.3), middle=to("middle", (-.12, .74, .62), (0, .5, -1), 1.25),
                     thumb=to("thumb", (-.62, .64, .55), (-.3, -.8, .4), 1.35), arm=(0, -.35, 0), flow="all"),
@@ -315,7 +330,7 @@ def place(col, mat, pose, loc=(0, 0, 0), rot=(0, 0, 0), s=1.0, mirror=False):
     col.objects.link(rig)
     pose = POSES[pose] if isinstance(pose, str) else pose
     for n, a in pose.items():
-        if n in ("flow", "near"):
+        if n in ("flow", "near", "flesh"):
             continue
         if n == "arm":
             b = rig.pose.bones["arm"]
@@ -342,7 +357,7 @@ def place(col, mat, pose, loc=(0, 0, 0), rot=(0, 0, 0), s=1.0, mirror=False):
     rig.rotation_euler = Euler([R(a) for a in rot])
     rig.location = loc
     rig.scale = (-s if mirror else s, s, s)
-    rig["skin"], rig["flow"] = mat.name, pose.get("flow", "")
+    rig["skin"], rig["flow"], rig["flesh"] = mat.name, pose.get("flow", ""), pose.get("flesh", "")
     rig["near"] = float(pose.get("near", 0))
     skin(rig, col)
     return rig
@@ -383,7 +398,7 @@ def skin(rig, col):
     b = rig.pose.bones["arm"]
     arm = [row(b.head), row(b.tail), row(b.z_axis.normalized())]
     near = rig.get("near", 0)
-    for g in _sculpted(json.dumps([J, arm, rig.get("flow") or None])):
+    for g in _sculpted(json.dumps([J, arm, rig.get("flow") or None, rig.get("flesh") or None])):
         ob = add(col, "skin", g, bpy.data.materials[rig["skin"]], rig.matrix_world)
         if near:                              # a little perspective for hands that come at the viewer
             for v in ob.data.vertices:
