@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 from emojikit.creatures import *
-from emojikit.masks import cat_head
+from emojikit import masks
 from emojikit.palette import INK, tint
 from emojikit.parts import *
 from emojikit.shapes import *
@@ -599,9 +599,10 @@ def dog_face(c):
 
 @emoji("🐱")
 def cat_face(c):
-    cat_head(c, muzzle=True)
-    face_eyes(c, .3, .13, .86)
-    mouth(c, 0, -.33, .12, .1)
+    masks.cat_head(c, turn=.13)
+    with c.at(-.13, 0):
+        masks.cat_eyes(c, y=.1, h=1.1)
+        mouth(c, 0, -.37, .12, .09)
 
 
 @emoji("🦊")

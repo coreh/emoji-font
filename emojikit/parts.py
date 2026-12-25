@@ -56,14 +56,14 @@ def eyes(c, look=(0, -1), sides="both", w=1.0, h=1.0, pupil=(1.0, 1.0), lid=0.0,
 
 
 @part
-def happy_eyes(c, sides="both", up=True, y=EY):
+def happy_eyes(c, sides="both", up=True, y=EY, color=INK):
     """Smiling eyes: a gentle arch as wide as the MSN pill. up=False: a shut lid's curve."""
     for s in _side(sides):
         if up:
             a = np.r_[[(s*EX+.165, y-.06)], arc(s*EX, y-.02, .155, .12, 8, 172), [(s*EX-.165, y-.06)]]
         else:
             a = arc(s*EX, y+.08, .16, .14, 195, 345)
-        c.line(a, INK, .072)
+        c.line(a, color, .072)
 
 
 @part

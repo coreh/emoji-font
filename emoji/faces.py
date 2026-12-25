@@ -867,19 +867,19 @@ def robot(c):
 
 @emoji("😺")
 def cat_grin(c):
-    masks.cat_head(c); eyes(c, (0, -.6), y=.14, h=.92); cat_smile(c)
+    masks.cat_head(c); masks.cat_eyes(c, (0, -.6), y=.1); cat_smile(c)
 
 def cat_smile(c):
     open_smile(c, .42, -.34, .03, .34, teeth=.24)
 
 @emoji("😸")
 def cat_beaming(c):
-    masks.cat_head(c); happy_eyes(c, y=.14); open_smile(c, .44, -.32, .05, .34)
+    masks.cat_head(c); happy_eyes(c, y=.1, color=masks.CAT_INK); open_smile(c, .44, -.32, .05, .34)
 
 @emoji("😹")
 def cat_joy(c):
     masks.cat_head(c)
-    happy_eyes(c, y=.14)
+    happy_eyes(c, y=.1, color=masks.CAT_INK)
     cat_smile(c)
     for s in (-1, 1):
         props.tear(c, s*.66, -.24, .52, .28, s*34)
@@ -887,35 +887,38 @@ def cat_joy(c):
 @emoji("😻")
 def cat_hearts(c):
     masks.cat_head(c); cat_smile(c)
-    heart_shape(c, -.36, .2, .29, 10); heart_shape(c, .36, .2, .29, -10)
+    heart_shape(c, -.35, .13, .26, 10); heart_shape(c, .35, .13, .26, -10)
 
 @emoji("😼")
 def cat_wry(c):
-    masks.cat_head(c); eyes(c, (1, -.6), y=.1, h=.9, lid=.22, slant=16)
+    masks.cat_head(c); masks.cat_eyes(c, (1, -.6), y=.1, h=.9, lid=.22, slant=16)
     for s in (-1, 1):
-        c.line(spline([(s*.54, .4), (s*.36, .36), (s*.14, .2)]), BROW, .07, .5)
+        c.line(spline([(s*.54, .4), (s*.36, .36), (s*.14, .2)]), masks.CAT_INK, .07, .5)
     smile(c, .3, .1, -.46, .05, lean=.11)
 
 @emoji("😽")
 def cat_kiss(c):
-    masks.cat_head(c); blush(c, .5, -.1, .22); closed_eyes(c, y=.12); kiss_mouth(c, 0, -.45)
+    masks.cat_head(c); blush(c, .52, -.04, .15); closed_eyes(c, y=.08, color=masks.CAT_INK); kiss_mouth(c, 0, -.45)
 
 @emoji("🙀")
 def cat_scream(c):
     with c.at(0, .06, .96):
-        masks.cat_head(c); eyes(c, (0, 0), y=.12, w=1.1, h=1.05, pupil=(.5, .5)); o_mouth(c, .14, .19, -.5)
+        masks.cat_head(c); masks.cat_eyes(c, (0, 0), y=.1, w=1.15, h=1.15); o_mouth(c, .14, .19, -.5)
     for s in (-1, 1):
         masks.cat_paw(c, (s*.53, -.42, .56), s*14, 1.08)
 
 @emoji("😿")
 def cat_cry(c):
-    masks.cat_head(c); eyes(c, (0, 1), y=.08, h=.92); brows(c, .4, tilt=.08); frown(c, .24, .13, -.58); props.tear(c, -.42, -.34, .74, .26)
+    masks.cat_head(c); masks.cat_eyes(c, (0, 1), y=.05, h=.9)
+    for s in (-1, 1):
+        c.line(spline([(s*.17, .42), (s*.36, .38), (s*.54, .27)]), masks.CAT_INK, .07, .6)
+    frown(c, .24, .13, -.58); props.tear(c, -.42, -.34, .74, .26)
 
 @emoji("😾")
 def cat_pout(c):
-    masks.cat_head(c); eyes(c, (0, -.6), y=.08, h=.92, lid=.2, slant=20)
+    masks.cat_head(c); masks.cat_eyes(c, (0, -.6), y=.08, h=.92, lid=.2, slant=20)
     for s in (-1, 1):
-        c.line(spline([(s*.56, .4), (s*.38, .36), (s*.13, .18)]), BROW, .078, .5)
+        c.line(spline([(s*.56, .4), (s*.38, .36), (s*.13, .18)]), masks.CAT_INK, .078, .5)
     frown(c, .28, .14, -.58)
 
 

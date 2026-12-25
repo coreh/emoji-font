@@ -10,6 +10,7 @@ from .canvas import GX, GY
 from .creatures import Creature, Frame, Shape, drawn, fits, oval, point_ears, whiskers, without
 from .palette import tint
 from .parts import *
+from .parts import _side, part
 from .people import _sculpt
 from .sculpt import capsule3, ellipsoid, smax, smin
 from .shapes import *
@@ -31,24 +32,42 @@ def adopt(c, ob, outline):
 
 # ---------------------------------------------------------------- cat
 
-CAT_BLACK = tint("#34343E")
+CAT_BLACK = tint("#1D1D23", "#0B0B0F", "#474752")
+CAT_INK = "#121217"
 
 
-def cat_head(c, muzzle=False, nose=-.16):
-    """MSN's cat: a black cap over a white face. The eyes, and brows up to y = .46, land on the white; open mouths go below
-    y = -.3. muzzle adds the cheeks and chin of a plain, closed-mouthed cat."""
+def cat_head(c, nose=-.14, turn=0.0):
+    """MSN's cat: solid black ears and a flat black cap, a white face edged in black that narrows to the chin, a black nose
+    and short thick whiskers. The eyes, and brows up to y = .46, land on the white; open mouths go below y = -.3.
+    turn > 0 looks to the left of the picture, as the original does: draw the features that much further left."""
     b, sh = Creature(c, (0, 0, 0)), Shape("x")
-    pink = tint("#F49AA8")
-    inner = point_ears(sh, (.76, .93), (.16, .54), (.74, .1), inset=.11, depth=.24, r=.06)
-    sh.ell((0, -.02, 0), (.76, .66, .5)).ell((.36, -.28, .08), (.43, .4, .4), k=.15, both=True)
-    if muzzle:
-        sh.ell((.14, nose-.12, .5), (.19, .15, .16), k=.07, both=True).ell((0, nose-.31, .4), (.16, .11, .15), k=.06)
-    side = union(ell(.31, .16, .27, .33), blob((-.05, .1), (.3, .06), (.55, .04), (.66, -.2), (1.0, -.34), (1.0, -1.1), (-.05, -1.1)))
-    white = union(side, affinity.scale(side, -1, 1, origin=(0, 0))).buffer(.05).buffer(-.05)
-    b.add(sh, CAT_BLACK, [(drawn(white), "white"), (without(inner, oval((0, -.02, 0), (.73, .63, 9))), pink)])
-    b.ball((0, nose, fits(sh, 0, nose)+.03), (.11, .08, .07), pink)
+    point_ears(sh, (.72, .97), (.24, .5), (.82, .1), depth=.24, r=.05)
+    sh.ell((0, .06, 0), (.84, .57, .5)).ell((0, -.26, .0), (.66, .53, .46), k=.2, both=True)
+    sh.hi = np.asarray(sh.hi) + .1                                          # the blend bulges past either shape
+    face = blob((0, .47), (.4, .48), (.65, .41), (.74, .12), (.68, -.2), (.56, -.5), (.32, -.68), (0, -.71),
+                (-.32, -.68), (-.56, -.5), (-.68, -.2), (-.74, .12), (-.65, .41), (-.4, .48))
+    if turn:
+        face = affinity.translate(affinity.scale(face, 1-.7*turn, 1), -.55*turn, 0)
+    b.add(sh, CAT_BLACK, [(drawn(face), "white")])
     b.done(fit=False, y=-.03)
-    whiskers(c, .46, nose-.12, length=.46)
+    x = -turn
+    c.flat(poly((x-.15, nose+.05), (x+.15, nose+.05), (x, nose-.11), r=.018), CAT_INK)
+    for s in (-1, 1):
+        for y, dy in ((-.1, .03), (-.27, -.05)):
+            c.line([(x+s*.5, nose+y+.04), (s*.92, nose+y+.04+dy)], CAT_INK, .065, .15)
+
+
+@part
+def cat_eyes(c, look=(0, 0), sides="both", y=.1, w=1.0, h=1.0, lid=0.0, slant=0):
+    """The cat's eyes: solid black pills with a soft highlight, no white of their own."""
+    for s in _side(sides):
+        x = s*EX + .05*look[0]
+        g = pill(x, y, .115*w, .21*h)
+        if lid:
+            top = y + .21*h*(1-2*lid)
+            g = g.intersection(affinity.rotate(rbox(x-1, y-1, x+1, top, .001), s*slant, origin=(x, top)))
+        c.flat(g, CAT_INK)
+        c.glint(g, x-.035+.03*look[0], y+.07*h+.05*look[1], .06*w, .075*h, "#FFFFFF", .95)
 
 
 def cat_paw(c, at, turn=0, s=1.0, floor=-.95):
