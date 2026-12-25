@@ -98,8 +98,6 @@ def both(a):
 
 put("arrow.left.and.right arrow.left.arrow.right.horizontal arrowshape.left.arrowshape.right", lambda: both(0))
 put("arrow.up.and.down arrow.up.arrow.down.vertical", lambda: both(90))
-put("arrow.up.right.and.arrow.down.left arrow.up.left.and.arrow.down.right.reverse", lambda: both(45))
-put("arrow.up.left.and.arrow.down.right", lambda: both(135))
 put("arrow.up.and.down.and.arrow.left.and.right arrow.4", lambda: soften(union(*[rotated(arrow([(0, 0), (.36, 0)], .2, .5, .34), a) for a in range(0, 360, 90)]), .02))
 SLIM = arrow([(-.62, 0), (.16, 0)], .22, .56, .42)
 put("arrow.left.arrow.right", lambda: union(moved(rotated(SLIM, 180), 0, .32), moved(SLIM, 0, -.32)))
@@ -228,7 +226,7 @@ put("textformat.subscript", lambda: union(text("A", -.2, .14, .9), text("1", .5,
 def fan(n): return union(ell(0, -.44, .16), *[stroke(arc(0, -.44, r, r, 45, 135), .19) for r in (.44, .78, 1.1)[:n]])
 put("wifi", lambda: moved(fan(3), 0, .0, .92))
 put("dot.radiowaves.left.and.right radiowaves.left.and.right", lambda: union(ell(0, 0, .16), *[stroke(arc(0, 0, r, r, a-42, a+42), .15) for r in (.4, .68) for a in (0, 180)]))
-put("wave.3.right wave.3.forward dot.radiowaves.right dot.radiowaves.forward", lambda: union(ell(-.62, 0, .13), *[stroke(arc(-.62, 0, r, r, -42, 42), .17) for r in (.42, .78, 1.14)]))
+put("dot.radiowaves.right dot.radiowaves.forward", lambda: union(ell(-.62, 0, .13), *[stroke(arc(-.62, 0, r, r, -42, 42), .17) for r in (.42, .78, 1.14)]))
 put("cellularbars chart.bar", lambda: union(*[rbox(-.62+i*.34, -.54, -.38+i*.34, -.2+i*.25, .05) for i in range(4)]))
 put("waveform", lambda: union(*[rbox(x-.06, -h, x+.06, h, .05) for x, h in zip(np.linspace(-.66, .66, 7), (.14, .36, .62, .3, .52, .26, .12))]))
 put("waveform.path.ecg waveform.path", lambda: stroke([(-.74, 0), (-.36, 0), (-.2, .24), (-.02, -.56), (.2, .58), (.36, 0), (.74, 0)], .17))
@@ -243,3 +241,174 @@ put("staroflife.shield", lambda: MARKS["staroflife"]())
 put("sidebar.left sidebar.leading", lambda: rbox(-.7, -.52, .7, .52, .12).difference(rbox(-.16, -.38, .56, .38, .04)))
 put("sidebar.right sidebar.trailing", lambda: mirrored(MARKS["sidebar.left"]()))
 put("peacesign", lambda: union(ringed(0, 0, .6, .17), rbox(-.08, -.6, .08, .6, .01), *[stroke([(0, 0), (k*.42, -.42)], .16) for k in (-1, 1)]))
+
+
+# ---------------------------------------------------------------- two arrows
+
+def pair(a, inward=False):
+    """Arrows on one line, pointing away from each other along the direction a, or towards each other."""
+    g = arrow([(.1, 0), (.46, 0)], .2, .56, .38)
+    g = moved(rotated(g, 180), .96) if inward else g
+    return union(rotated(g, a), rotated(g, a+180))
+
+
+def beside(a, side):
+    """Two opposite arrows side by side, the one pointing to a on its right (-1) or left (1)."""
+    g = moved(SLIM, .02, side*.26)
+    return union(rotated(g, a), rotated(g, a+180))
+
+
+for _v, _w in (("up", "down"), ("down", "up")):
+    for _l, _r in (("left", "right"), ("backward", "forward")):
+        _a = DIRECTIONS[f"{_v}.{_l}"]
+        put(f"arrow.{_v}.{_l}.and.arrow.{_w}.{_r}", lambda a=_a: pair(a))
+        put(f"arrow.{_w}.{_r}.and.arrow.{_v}.{_l}", lambda a=_a: pair(a, True))
+        put(f"arrow.{_v}.{_l}.arrow.{_w}.{_r}", lambda a=_a, k=1 if _v == "up" else -1: beside(a, k))
+
+put("arrow.up.left.and.down.right.and.arrow.up.right.and.down.left", lambda: union(pair(45), pair(135), rbox(-.12, -.12, .12, .12, .02)))
+put("arrow.circlepath", lambda: mirrored(CURL))
+SPIN = lambda: union(*[rotated(arrow(arc(0, 0, .54, .54, 170, 52), .18, .5, .34), a) for a in (0, 180)])
+put("arrow.trianglehead.2.clockwise", lambda: rotated(SPIN(), 90))
+put("arrow.trianglehead.2.counterclockwise.rotate.90", lambda: mirrored(SPIN()))
+put("arrow.trianglehead.clockwise.rotate.90", lambda: rotated(CURL, -112, (0, -.04)))
+put("arrow.trianglehead.counterclockwise.rotate.90", lambda: mirrored(rotated(CURL, -112, (0, -.04))))
+put("arrow.2.squarepath", lambda: union(*[rotated(arrow([(.1, -.5), (-.44, -.5), (-.44, .2)], .19, .56, .36), a) for a in (0, 180)]))
+TURN = arrow([(-.46, -.62), (-.46, .02), (-.3, .28), (.12, .28)], .22, .66, .46)
+put("arrow.trianglehead.turn.up.right arrow.triangle.turn.up.right", lambda: moved(TURN, 0, .06))
+BEND = lambda: arrow([(.44, .56), (.2, .52), (.0, .34), (-.04, .1), (-.04, -.2)], .22, .74, .46)
+put("arrow.turn.left.down", lambda: moved(BEND(), -.12))
+put("arrow.turn.right.down", lambda: mirrored(moved(BEND(), -.12)))
+put("arrow.turn.left.up", lambda: mirrored(moved(BEND(), -.12), 1, -1))
+put("arrow.turn.right.up", lambda: mirrored(moved(BEND(), -.12), -1, -1))
+LOOP = lambda: arrow([*arc(0, .3, .38, .34, 176, 0, 24), *arc(0, -.32, .38, .34, 0, -180, 24), (-.38, -.28)], .19, .54, .36)
+put("arrow.trianglehead.topright.capsulepath.clockwise", lambda: rotated(LOOP(), 180))
+put("arrow.trianglehead.bottomleft.capsulepath.clockwise arrow.triangle.capsulepath", lambda: rotated(LOOP(), 0))
+put("arrow.trianglehead.rectanglepath arrow.rectanglepath", lambda: union(arrow([(-.1, .42), (.12, .42)], .19, .56, .36), stroke([(-.12, .42), (-.56, .42), (-.66, .32), (-.66, -.4), (-.56, -.5), (.56, -.5), (.66, -.4), (.66, .32), (.62, .4)], .19)))
+put("arrow.trianglehead.merge arrow.triangle.merge arrow.merge", lambda: union(arrow([(0, -.1), (0, .3)], .2, .58, .38), *[stroke(spline([(k*.42, -.62), (k*.36, -.34), (k*.08, -.12), (0, .16)]), .2) for k in (-1, 1)]))
+put("arrow.trianglehead.pull arrow.triangle.pull", lambda: union(arrow([(-.24, -.68), (-.24, .28)], .2, .58, .4), stroke(spline([(.42, -.6), (.32, -.36), (-.06, -.2), (-.22, .12)]), .2)))
+put("arrow.trianglehead.swap arrow.triangle.swap arrow.swap", lambda: union(arrow([(-.54, .5), (-.54, -.22)], .18, .48, .34), arrow([(.54, -.5), (.54, .22)], .18, .48, .34),
+                                                                          stroke([(-.54, .5), *arc(-.27, .42, .27, .24, 180, 0), *arc(.27, -.42, .27, .24, 180, 360), (.54, -.4)], .18)))
+put("line.diagonal stroke.line.diagonal", lambda: stroke([(-.52, -.52), (.52, .52)], .2))
+put("line.diagonal.arrow line.diagonal.trianglehead.up.right", lambda: rotated(arrow([(-.8, 0), (.3, 0)], .2, .62, .5), 45))
+put("line.diagonal.trianglehead.up.right.left.down", lambda: rotated(arrow([(-.3, 0), (.3, 0)], .2, .6, .5, both=True), 45))
+
+
+# ---------------------------------------------------------------- chevrons
+
+def dots(pts, gap=.21, r=.085, closed=False):
+    """Dots along a line."""
+    L = LineString(pts)
+    n = max(2, round(L.length/gap)+(not closed))
+    return union(*[ell(*L.interpolate(i/(n-(not closed)), normalized=True).coords[0], r) for i in range(n)])
+
+
+ANGLE = [(-.26, .6), (.32, 0), (-.26, -.6)]
+put("chevron.left.chevron.right", lambda: union(moved(rotated(CHEVRON, 180), -.44, 0, .9), moved(CHEVRON, .44, 0, .9)))
+put("chevron.compact.left.chevron.compact.right", lambda: union(*[stroke([(k*.18, .66), (k*.44, 0), (k*.18, -.66)], .2) for k in (-1, 1)]))
+put("chevron.compact.up.chevron.compact.down", lambda: rotated(MARKS["chevron.compact.left.chevron.compact.right"](), 90))
+put("chevron.up.chevron.right.chevron.down.chevron.left", lambda: union(*[rotated(stroke([(.42, .24), (.66, 0), (.42, -.24)], .19), a) for a in range(0, 360, 90)]))
+put("chevron.compact.up.chevron.compact.right.chevron.compact.down.chevron.compact.left", lambda: union(*[rotated(stroke([(.54, .24), (.64, 0), (.54, -.24)], .18), a) for a in range(0, 360, 90)]))
+put("chevron.left.slash.chevron.right", lambda: MARKS["chevron.left.forwardslash.chevron.right"]())
+for _d in ("up.right", "down.right", "up.forward", "down.forward"):
+    put(f"chevron.{_d}.2", lambda a=DIRECTIONS[_d]: rotated(union(moved(CHEVRON, -.3), moved(CHEVRON, .24)), a))
+for _d in ("up", "down", "up.right", "down.right", "up.forward", "down.forward"):
+    put(f"chevron.{_d}.dotted.2", lambda a=DIRECTIONS[_d]: rotated(union(moved(dots(ANGLE), -.32), moved(dots(ANGLE), .26)), a))
+
+
+# ---------------------------------------------------------------- letters and words
+
+for _n in "469":
+    put(f"{_n}.alt", lambda n=_n: written(n))
+put("character", lambda: text("A", 0, 0, 1.16))
+put("textformat.size.larger", lambda: text("A", 0, 0, 1.2))
+put("textformat.size.smaller", lambda: text("A", 0, 0, .8))
+put("textformat.12 textformat.numbers", lambda: written("12"))
+put("textformat.alt", lambda: written("Aa"))
+put("textformat.characters", lambda: written("Abc"))
+put("characters.lowercase", lambda: written("abc"))
+put("characters.uppercase", lambda: written("ABC"))
+put("character.phonetic", lambda: text("æ", 0, 0, .84, 1.5))
+put("character.duployan", lambda: union(ringed(0, -.06, .52, .18), ringed(0, .24, .22, .16)))
+put("character.sutton", lambda: union(ringed(-.12, -.3, .3, .18), stroke([(.2, -.3), (.2, .56)], .18), ell(.3, .56, .17)))
+put("hydrogen", lambda: union(text("H", -.24, .08, .96), text("2", .5, -.34, .52)))
+put("left", lambda: text("L", 0, 0, 1.16))
+put("right", lambda: text("R", 0, 0, 1.16))
+put("pi", lambda: union(stroke([(-.56, .42), (-.44, .5), (.58, .5)], .2), stroke([(-.24, .5), (-.28, -.1), (-.4, -.54)], .2), stroke([(.24, .5), (.22, -.36), (.32, -.54), (.5, -.52)], .2)))
+put("paragraph", lambda: written("¶"))
+put("view.2d", lambda: written("2D"))
+put("view.3d", lambda: written("3D"))
+put("bold.italic.underline", lambda: union(text("B", -.52, .1, .7), moved(MARKS["italic"](), .02, .1, .62), text("U", .52, .1, .7), rbox(.26, -.54, .78, -.4, .05)))
+put("bold.underline", lambda: union(text("B", -.36, .1, .86), text("U", .36, .1, .86), rbox(.06, -.62, .66, -.46, .05)))
+put("strikethrough.double", lambda: union(text("S", 0, 0, 1.2), rbox(-.62, .06, .62, .17, .05), rbox(-.62, -.17, .62, -.06, .05)))
+put("underline.double", lambda: union(text("U", 0, .2, .78), rbox(-.46, -.44, .46, -.32, .05), rbox(-.46, -.68, .46, -.56, .05)))
+put("fleuron", lambda: union(heart(.12, -.16, .5, -160), stroke(spline([(.04, .34), (-.1, .56), (-.4, .52), (-.5, .24), (-.3, .14), (-.2, .3)]), .12), stroke(spline([(.04, .3), (.26, .62), (.58, .5)]), .12)))
+
+
+# ---------------------------------------------------------------- mathematics and electricity
+
+put("alternatingcurrent", lambda: LineString([(x, .24*math.sin(x*4.6)) for x in np.linspace(-.7, .7, 40)]).buffer(.11))
+put("directcurrent", lambda: union(rbox(-.68, .12, .68, .32, .08), *[rbox(-.68+i*.49, -.32, -.3+i*.49, -.12, .08) for i in range(3)]))
+put("angle", lambda: union(stroke([(.4, .56), (-.6, -.48), (.66, -.48)], .18), stroke(arc(-.6, -.48, .74, .74, 4, 42), .15)))
+put("minus.forwardslash.plus minus.slash.plus", lambda: union(moved(MINUS, -.36, .34, .5), moved(PLUS, .36, -.34, .5), stroke([(-.42, -.52), (.42, .52)], .15)))
+put("plus.slash.minus", lambda: MARKS["plus.forwardslash.minus"]())
+put("plus.minus", lambda: union(moved(PLUS, -.36, 0, .5), moved(MINUS, .36, 0, .5)))
+put("goforward.plus", lambda: union(moved(CURL, 0, 0, 1.1), moved(PLUS, 0, -.06, .42)))
+put("gobackward.minus", lambda: union(mirrored(moved(CURL, 0, 0, 1.1)), moved(MINUS, 0, -.06, .42)))
+put("checkmark.gobackward", lambda: union(mirrored(moved(CURL, 0, 0, 1.1)), moved(CHECK, 0, -.06, .5)))
+put("base.unit", lambda: union(rbox(-.72, -.46, -.56, .46, .05), rbox(.56, -.46, .72, .46, .05), rbox(-.6, -.08, .6, .08, .03)))
+put("space", lambda: stroke([(-.62, .16), (-.62, -.2), (.62, -.2), (.62, .16)], .2))
+put("grid", lambda: union(*[g for x in (-.24, .24) for g in (rbox(x-.075, -.66, x+.075, .66, .05), rbox(-.66, x-.075, .66, x+.075, .05))]))
+put("projective", lambda: union(rbox(-.62, .4, .62, .56, .05), stroke([(-.52, -.52), (0, .4), (.52, -.52)], .17)))
+put("ellipsis.curlybraces", lambda: union(text("{", -.56, 0, 1.24), text("}", .56, 0, 1.24), *[ell(x, 0, .095) for x in (-.25, 0, .25)]))
+
+
+# ---------------------------------------------------------------- lines, waves, dots
+
+def rows(ws, x=-.62, gap=.36, h=.16):
+    """Bars of the given ends below each other: (from, to) pairs or right ends."""
+    n = len(ws)
+    out = []
+    for i, w in enumerate(ws):
+        a, b = w if isinstance(w, tuple) else (x, w)
+        y = ((n-1)/2-i)*gap
+        out.append(rbox(a, y-h/2, b, y+h/2, .05))
+    return union(*out)
+
+
+put("line.horizontal.3", lambda: MARKS["line.3.horizontal"]())
+put("line.2.horizontal.decrease line.horizontal.2.decrease", lambda: union(rbox(-.54, .1, .54, .28, .06), rbox(-.32, -.28, .32, -.1, .06)))
+ARCS = lambda: union(*[stroke(arc(-.62, 0, r, r, -44, 44), .18) for r in (.38, .78, 1.18)])
+for _d, _a in (("right", 0), ("forward", 0), ("left", 180), ("backward", 180), ("up", 90), ("down", -90)):
+    put(f"wave.3.{_d}", lambda a=_a: rotated(ARCS(), a))
+put("circle.hexagongrid circle.grid.hex circles.hexagongrid", lambda: union(ell(0, 0, .2), *[ell(.5*math.cos(a), .5*math.sin(a), .2) for a in np.radians(range(0, 360, 60))]))
+put("circle.hexagonpath circles.hexagonpath", lambda: union(*[ell(.5*math.cos(a), .5*math.sin(a), .22) for a in np.radians(range(0, 360, 60))]))
+def spokes(n, a=.34, b=.66, w=.15): return union(*[rotated(rbox(a, -w/2, b, w/2, w*.45), i*360/n) for i in range(n)])
+put("progress.indicator", lambda: spokes(8))
+put("slowmo", lambda: spokes(14, .4, .68, .1))
+put("power.dotted", lambda: union(*[ell(.56*math.cos(a), .56*math.sin(a), .085) for a in np.radians(range(-60, 241, 30))], *[ell(0, y, .085) for y in (.1, .34, .6)]))
+put("restart", lambda: rotated(TRIANGLE, 180).difference(moved(rotated(TRIANGLE, 180), -.02, 0, .46)))
+put("record", lambda: ell(0, 0, .5))
+put("wake", lambda: union(ringed(0, 0, .56, .17), rbox(-.5, .14, .5, .3, .02)))
+put("ring", lambda: ringed(0, 0, .56, .26))
+put("ring.dashed", lambda: ringed(0, 0, .56, .28).difference(union(*[rotated(rbox(0, -.035, 1, .035, .001), a) for a in range(15, 375, 30)])))
+put("rotate.3d", lambda: union(ringed(0, 0, .58, .15), stroke(arc(0, .06, .56, .3, 180, 360), .12), stroke(arc(-.06, 0, .3, .56, -90, 90), .12)))
+SCRAWL = spline([(-.66, .02), (-.2, .56), (-.44, -.34), (.3, .56), (-.02, -.54), (.4, -.02), (.62, -.12)])
+put("scribble", lambda: stroke(SCRAWL, .16))
+put("scribble.variable", lambda: union(*[capsule(p, q, .05+.075*(1-math.cos(i*.075))) for i, (p, q) in enumerate(zip(SCRAWL, SCRAWL[1:]))]))
+put("chart.line.flattrend.xyaxis", lambda: union(stroke([(-.6, .56), (-.6, -.56), (.64, -.56)], .15), arrow([(-.5, 0), (.2, 0)], .17, .5, .4)))
+put("pointer.arrow cursorarrow", lambda: POINTER)
+POINTER = moved(poly((-.42, .86), (-.42, -.56), (-.1, -.26), (.1, -.76), (.36, -.65), (.16, -.16), (.58, -.14), r=.03), -.04, -.04, .82)
+TRAY = lambda: stroke([(-.24, .22), (-.42, .22), (-.5, .14), (-.5, -.52), (-.42, -.6), (.42, -.6), (.5, -.52), (.5, .14), (.42, .22), (.24, .22)], .16)
+put("square.and.arrow.up", lambda: union(TRAY(), arrow([(0, -.2), (0, .38)], .17, .52, .34)))
+put("square.and.arrow.down", lambda: union(TRAY(), arrow([(0, .72), (0, .04)], .17, .52, .34)))
+
+
+# ---------------------------------------------------------------- a day's timeline: hours beside appointments
+
+def timeline(k):
+    g = union(rbox(-.34, .16, .6, .56, .1), rbox(-.34, -.56, .6, -.16, .1), rbox(-.42, -.06, .7, .06, .03), *[ell(-.6, y, .08) for y in (-.5, -.25, 0, .25, .5)])
+    return g if k < 0 else mirrored(g)
+
+
+put("calendar.day.timeline.left calendar.day.timeline.leading", lambda: timeline(-1))
+put("calendar.day.timeline.right calendar.day.timeline.trailing", lambda: timeline(1))
