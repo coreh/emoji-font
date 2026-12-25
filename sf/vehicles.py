@@ -277,8 +277,8 @@ symbol("car.top.radiowaves.rear")(lambda c: ends(c, -1))
 
 def rear_corners(c, sides, x=0, y=0, s=1.0):
     with c.at(x-.14*sum(sides)*s, y, s):
-        above(c, 0, .16, .8)
-        beams(c, *[waves(q*.12, -.3, -90+q*46, (.54, .8), 28, .13) for q in sides])
+        above(c, 0, .19, .78)
+        beams(c, *[waves(q*.12, -.26, -90+q*47, (.5, .75), 27, .13) for q in sides])
 
 
 symbol("car.top.radiowaves.rear.left")(lambda c: rear_corners(c, [-1]))
