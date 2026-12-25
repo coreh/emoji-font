@@ -86,7 +86,7 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
             style = "curlylong" if who == "w" else "curly"
         if "bald" in kw:
             style = None
-        with portrait(c, tone, kw.get("hair"), style) as m:
+        with portrait(c, tone, kw.get("hair"), style, shine=style is None) as m:
             if style is None and who == "w":                # something to tell them apart
                 for k in (-1, 1):
                     m.ball(k*.47, .06, .06, .05, "gold")
@@ -96,7 +96,7 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
 
 # The bare hair components: a head wearing just that hair.
 for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E2608"), style="short")), ("🦱", dict(hair="hair", style="curly")),
-                   ("🦳", dict(hair="fur", style="short")), ("🦲", dict(style=None))):
+                   ("🦳", dict(hair="fur", style="short")), ("🦲", dict(style=None, shine=True))):
     @emoji(_item)
     def swatch(c, kw=_kw):
         with c.at(0, -.42, 1.5):
@@ -147,7 +147,7 @@ def older(c, tone):
 
 @toned("👴")
 def grandpa(c, tone):
-    with portrait(c, tone, "fur", "fringe") as m: moustache_on(m, "fur", .05)
+    with portrait(c, tone, "fur", "fringe", shine=True) as m: moustache_on(m, "fur", .05)
 
 @toned("👵")
 def grandma(c, tone):

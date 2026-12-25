@@ -17,6 +17,7 @@ import shapely
 from scipy.spatial import cKDTree
 
 from . import sculpt
+from .canvas import polish
 from .props import Model
 from .sculpt import capsule3, ellipsoid, smax, smin
 from .shapes import *
@@ -261,10 +262,12 @@ def head_space(c, size):
     return c.at(0, -.2*(1-size), size)
 
 
-def head_only(c, tone="skin0", hair=None, style="short", hat=False, ears=None, bow=0.0, tie="red"):
-    """A head without a body, centred on HEAD. bow > 0 tips it forward: the hairline comes down that much."""
+def head_only(c, tone="skin0", hair=None, style="short", hat=False, ears=None, bow=0.0, tie="red", shine=False):
+    """A head without a body, centred on HEAD. bow > 0 tips it forward: the hairline comes down that much. shine: a polished bald top."""
     hair = hair or (HAIR[int(tone[-1])] if tone[-1].isdigit() else "hairdark")
     c.puff(ell(*HEAD[:2], *HEAD_R[:2]), tone, .95)
+    if shine:
+        polish(c.solids[-1][0])
     m = Model(c)
     if style:
         box = ((-.98, -.85, -.62), (.98 if style == "pigtails" else .86, 1.12, .6))
@@ -289,7 +292,7 @@ _EXTENT = {"long": (-.58, -.46, .58, .82), "straight": (-.58, -.78, .58, .82), "
            "quiff": (-.53, -.25, .53, .97), None: (-.51, -.25, .51, .73)}
 
 
-def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, grow=(0, 0, 0, 0)):
+def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, grow=(0, 0, 0, 0), shine=False):
     """Context: a head alone that fills the frame, for the emoji that are only a face. Yields it as a Bust without a torso.
     grow: room to add for headwear and beards, as (left, bottom, right, top)."""
     from contextlib import contextmanager
@@ -299,7 +302,7 @@ def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, gr
         x0, y0, x1, y1 = (a+b for a, b in zip(_EXTENT.get(style, (-.54, -.25, .54, .8)), grow))
         s = min(1.86/(x1-x0), 1.86/(y1-y0), 1.72)
         with c.at(-(x0+x1)/2*s, -(y0+y1)/2*s, s):
-            head_only(c, tone, hair, style, hat, ears)
+            head_only(c, tone, hair, style, hat, ears, shine=shine)
             yield Bust(c, tone, None, None)
     return go()
 

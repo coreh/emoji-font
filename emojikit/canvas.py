@@ -388,6 +388,50 @@ class Texture:
                 link(mr.outputs[0], sock)
 
 
+def polish(ob, rough=.24, coat=.3, glow=.6, deepen=.8, start=.45, full=.9):
+    """Make a solid's top shinier: from `start` to `full` of its height the surface gets less rough, and a soft reflection of the light
+    appears. The skin under it turns a little deeper, or the shine would not show on light tones."""
+    old = ob.active_material
+    name = old.name.split(".")[0]                       # outlines and glow go by the part before the dot
+    key = name + ".polished"
+    if key not in bpy.data.materials:
+        m = old.copy()
+        m.name = key
+        t = m.node_tree
+        add, link = t.nodes.new, t.links.new
+        b = t.nodes["Principled BSDF"]
+        where, sep = add("ShaderNodeTexCoord"), add("ShaderNodeSeparateXYZ")
+        link(where.outputs["Generated"], sep.inputs[0])
+
+        def rising(lo, hi):
+            mr = add("ShaderNodeMapRange")
+            mr.interpolation_type = "SMOOTHSTEP"
+            for k, v in (("From Min", start), ("From Max", full), ("To Min", lo), ("To Max", hi)):
+                mr.inputs[k].default_value = v
+            link(sep.outputs["Y"], mr.inputs["Value"])
+            return mr.outputs[0]
+        for k, top in (("Roughness", rough), ("Coat Weight", coat), ("Coat Roughness", .16)):
+            link(rising(b.inputs[k].default_value, top), b.inputs[k])
+        spot = add("ShaderNodeMath")
+        spot.operation = "MULTIPLY"
+        shadow, body = map(linear, RAMPS[name][:2])
+        pale = body[1]                                  # the lighter the skin, the more it takes for the shine to show
+        link(_reflections(t, glow*(.6+.7*pale), False), spot.inputs[0])
+        link(rising(.35, 1), spot.inputs[1])
+        color = b.inputs["Base Color"].links[0].from_socket
+        under = [a + (d-a)*.55*pale for a, d in zip(body, shadow)]
+        for amount, tint_ in ((rising(0, deepen), under), (spot.outputs[0], (1, 1, 1, 1))):
+            mix = add("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.inputs[7].default_value = tint_
+            link(amount, mix.inputs[0])
+            link(color, mix.inputs[6])
+            color = mix.outputs[2]
+        link(color, b.inputs["Base Color"])
+        link(color, b.inputs["Emission Color"])
+    ob.data.materials[0] = bpy.data.materials[key]
+
+
 def studio(scene):
     def area(loc, size, power, color=(1, 1, 1)):
         d = bpy.data.lights.new("Light", "AREA")
