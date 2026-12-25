@@ -55,7 +55,7 @@ def button_letters(n):
 def controller_button(c, m):
     g, s, dy = BUTTONS[m[2]]
     color = "royal" if not m[1] else "slate" if m[1][0] in "mp" else "indigo"
-    k = sign(c, moved(button_letters(m[1]), 0, dy, s*.94) if m[1] else [], color, shape=g)
+    sign(c, moved(button_letters(m[1]), 0, dy, s*.94) if m[1] else [], color, shape=g)
 
 
 for _n, _k in (("button.roundedbottom.horizontal", 0), ("button.roundedtop.horizontal", 0)):
@@ -232,7 +232,6 @@ def locked_computer(c, m):
     draw(c, "🔓" if m[1] else "🔒", -.03, MID[m[2]]+(.02 if m[1] else .0), .46, .4)
 
 
-SCOPE = union(ringed(0, 0, .52, .17), *[rotated(rbox(.34, -.08, .92, .08, .04), a) for a in range(0, 360, 90)], ell(0, 0, .14))
 CROSSHAIR = [(union(*[rotated(rbox(.44, -.085, .92, .085, .04), a) for a in range(0, 360, 90)]), "blue"), (ell(0, 0, .28), "red")]
 symbol("dot.crosshair")(lambda c: glyph(c, CROSSHAIR))
 symbol("dot.scope")(lambda c: glyph(c, [(union(ringed(0, 0, .56, .17), *[rotated(rbox(.36, -.075, .94, .075, .04), a) for a in range(0, 360, 90)]), "blue"), (ell(0, 0, .15), "red")]))
@@ -240,8 +239,6 @@ symbol("dot.scope")(lambda c: glyph(c, [(union(ringed(0, 0, .56, .17), *[rotated
 
 @family(rf"dot\.scope\.({COMP})")
 def scope_on(c, m):
-    y = {"display": 0, "laptopcomputer": 0, "desktopcomputer": 0}[m[1]]
-    g = moved(SCOPE, 0, 0, .42)
     COMPUTERS[m[1]](c, [(union(moved(ringed(0, 0, .56, .17), 0, 0, .44), *[rotated(rbox(.15, -.04, .42, .04, .02), a) for a in range(0, 360, 90)]), "#FFFFFF"), (ell(0, 0, .08), "#FFCF24")], T("#2E4C9E"))
 
 
@@ -552,7 +549,6 @@ def flip(c):
     m = up(c, -.02, 0, 0, 1, -24, 6, 4)
     k = "red"
     m.slab(rbox(-.5, -.94, .5, .0, .16), .2, k, bevel=.07)
-    e = (-16, 0, 0)
     m.slab(rbox(-.5, -.44, .5, .48, .16), .16, k, loc=(0, .44, .08), rot=(14, 0, 0), bevel=.06)
     ob = m.slab(rbox(-.36, -.28, .36, .3, .05), .04, "water", loc=(0, .47, .18), rot=(14, 0, 0), bevel=.01)
     m.print(ob, outdoors(.72, .6))
@@ -574,8 +570,9 @@ def aperture(c):
     for i in range(6):
         a, b = np.array(hexa[i]), np.array(hexa[(i+1) % 6])
         d = (b-a)/np.linalg.norm(b-a)
-        far = [a-d*.02, a+d*1.4, (a+d*1.4)*2, np.array(hexa[i-1])*0+a+(a-np.array(hexa[i-1]))/np.linalg.norm(a-np.array(hexa[i-1]))*1.4]
-        g = Polygon([a, a+d*1.4, far[3]]).convex_hull.intersection(disc(.78)).buffer(-.012)
+        e = a-np.array(hexa[i-1])
+        far = a+e/np.linalg.norm(e)*1.4
+        g = Polygon([a, a+d*1.4, far]).convex_hull.intersection(disc(.78)).buffer(-.012)
         m.slab(g, .08, paint("slate" if i % 2 else "indigo"), z=.0, bevel=.02)
     m.slab(Polygon(hexa).buffer(.03), .02, T("#DDF2FF"), z=-.05, bevel=.004)
 
@@ -595,8 +592,7 @@ FRAMING = rbox(-.96, -.7, .96, .7, .16).difference(rbox(-.8, -.54, .8, .54, .06)
 _ringg = lambda r, w=.13: ringed(0, 0, r, w)
 METER = {"spot": [(ell(0, 0, .22), "red")], "partial": [(_ringg(.32), "red")], "center.weighted": [(_ringg(.36), "blue"), (ell(0, 0, .17), "red")],
          "center.weighted.average": [(rbox(-.7, -.44, .7, .44, .1), "blue")], "multispot": [(union(*[ell(x, y, .12) for x, y in ((0, 0), (.34, 0), (-.34, 0), (0, .3), (0, -.3))]), "red")],
-         "matrix": [*[(rbox(*sorted((k*.06, k*.7)), *(-.44, -.05) if j else (.05, .44), .05).difference(ell(0, 0, .34)) if False else
-                       Polygon([(k*.05, q*.05), (k*.7, q*.05), (k*.7, q*.44), (k*.05, q*.44)]).difference(ell(0, 0, .36)).buffer(-.01), "blue") for j, q in enumerate((1, -1)) for k in (-1, 1)], (ell(0, 0, .22), "red")],
+         "matrix": [*[(Polygon([(k*.05, q*.05), (k*.7, q*.05), (k*.7, q*.44), (k*.05, q*.44)]).difference(ell(0, 0, .36)).buffer(-.01), "blue") for q in (1, -1) for k in (-1, 1)], (ell(0, 0, .22), "red")],
          "none": [(rbox(-.4, -.08, .4, .08, .05), "slate")], "unknown": [(text("?", 0, 0, .74), "purple")]}
 
 
@@ -835,7 +831,7 @@ def batteries(c):
     keep = c.depth
     for i in (2, 1, 0):
         c.depth = keep+(2-i)*.9
-        accumulator(c, -.13+i*.13, .1-i*.1 if False else -.1+i*.16, .82, "blue" if i == 0 else T("#5C86C8"))
+        accumulator(c, -.13+i*.13, -.1+i*.16, .82, "blue" if i == 0 else T("#5C86C8"))
     c.depth = keep
 
 

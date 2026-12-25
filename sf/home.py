@@ -56,7 +56,8 @@ def sliding_door(c, m):
         x = s*.41 if not (moving and m[2] == "open") else -s*.35
         z = .08 if moving else -.02
         sash(g, .84, 1.64, 1, 1, x, -.06, z, frame=FRAME, b=.12)
-        g.box(x-s*.0+(-s if not moving else s)*.34*(1 if moving else 0) + (0 if moving else 0), -.06, z+.07, .06, .36, .06, "gold", .02) if moving else None
+        if moving:
+            g.box(x+s*.34, -.06, z+.07, .06, .36, .06, "gold", .02)
 
 
 @family(r"door\.french\.(open|closed)")
@@ -131,7 +132,6 @@ def open_casement(c):
     g = up(c, 0, .02, 0, .97, 0, 6)
     casing(g, .92, 1.44)
     for s in (-1, 1):
-        x, z, rot = swing(s*.46, s*.5, 28)
         sash(g, .5, 1.46, 1, 3, s*.74, 0, .22, (0, -s*28, 0))
 
 
@@ -936,21 +936,17 @@ def fan_four_ways(c):
 @symbol("fan.oscillation")
 def fan_turning(c):
     fan(c, 0, .22, .74)
-    g = Gear(c, 0, -.66, .2, (32, 0, 0), 1)
     ringy = lambda a0, a1: arrow([(.74*math.cos(t), .3*math.sin(t)) for t in np.radians(np.linspace(a0, a1, 20))], .13, .36, .26)
     Model(c, 0, -.7, .2, (-6, 8, 0)).slab(union(ringy(258, 212), mirrored(ringy(258, 212))), .16, paint("green"), bevel=.05)
 
 
-GAUGE = lambda: arrow_free_ring()
-
-
-def arrow_free_ring():
+def open_ring():
     return LineString(arc(0, -.04, .84, .84, 235, -55, 60)).buffer(.1)
 
 
 @when(r"(fan|heat\.waves)\.gauge\.open", lambda m: resolve(m[1]))
 def gauged(c, m):
-    glyph(c, arrow_free_ring(), "blue", depth=.2)
+    glyph(c, open_ring(), "blue", depth=.2)
     draw(c, resolve(m[1]), 0, -.06, .6, .1)
 
 
@@ -985,7 +981,7 @@ def heated_windshield(c):
 def hearth(c):
     m = up(c, 0, 0, 0, 1, -14, 6)
     for s in (-1, 1):
-        m.box(s*.62, -.12, 0, .34, 1.42, .5, "#D9603E" and T("#D9603E"), .02)
+        m.box(s*.62, -.12, 0, .34, 1.42, .5, T("#D9603E"), .02)
         for i in range(6):
             m.box(s*.62, -.7+i*.24, .245, .36, .025, .02, "cream", .005)
     m.box(0, .4, 0, 1.3, .4, .5, T("#D9603E"), .02)

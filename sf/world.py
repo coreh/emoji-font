@@ -120,14 +120,11 @@ def blizzard(c):
 @symbol("tropicalstorm")
 def cyclone(c):
     m = Model(c, 0, 0, 0, (-7, 10, 0), 1)
-    arm = [(.14*0+.32*math.cos(R(a)), .32*math.sin(R(a))) for a in range(-60, 61, 20)]
-    p = spline([(.4, -.06), (.34, .3), (.02, .5), (-.22, .72), (-.1, .92)][::-1])
-    s = [(-.42, .0), (-.38, .38), (-.06, .72), (.42, .92)]
-    q = spline(s)
+    q = spline([(-.42, .0), (-.38, .38), (-.06, .72), (.42, .92)])
     t = np.linspace(0, 1, len(q))
     for k in (1, -1):
-        m.tube([(k*x, k*y, 0) for x, y in q], list(.17*(1-.8*t)), "blue")
-    m.ring(0, 0, 0, .38, .17, "blue", (90, 0, 0))
+        m.tube([(k*x, k*y, 0) for x, y in q], list(.17*(1-.8*t)), paint("blue"))
+    m.ring(0, 0, 0, .38, .17, paint("blue"), (90, 0, 0))
     m.ball(0, 0, 0, .13, "red")
 
 
@@ -151,7 +148,7 @@ def grains_(c, y):
     m = Model(c, 0, 0, .2)
     for j in range(3):
         for i in range(6):
-            m.ball(-.75+i*.3+(.15 if j % 2 else 0) - (.0), y-j*.22, 0, .065, T("#D9A24C"))
+            m.ball(-.75+i*.3+(.15 if j % 2 else 0), y-j*.22, 0, .065, T("#D9A24C"))
 
 
 @family(r"(sun|moon)\.(dust|haze)")
@@ -224,7 +221,7 @@ def contrast(c, m):
     k = -1 if m[1] == "left" else 1
     g = Model(c, 0, 0, 0, (-7, 9, 0), 1)
     g.slab(disc(.52), .24, "sun", bevel=.08)
-    g.slab(disc(.42).intersection(rbox(*sorted((0, k)), -1, 1, .001) if False else Polygon([(0, -1), (k, -1), (k, 1), (0, 1)])), .1, T("#33385E"), z=.1, bevel=.03)
+    g.slab(disc(.42).intersection(Polygon([(0, -1), (k, -1), (k, 1), (0, 1)])), .1, T("#33385E"), z=.1, bevel=.03)
     for i in range(8):
         g.lathe([(.11, .64), (.012, .94)], "red", rot=(0, 0, i*45), bevel=.02, smooth=60)
 
@@ -250,7 +247,7 @@ def tide(c, m):
     g = Model(c)
     up_ = m[1] == "up"
     swell(g, .62, .095, "water", .11)
-    swell(g, .2, .095, "blue", .11, gap=.24 if not up_ else 0) if not up_ else swell(g, -.0+.2, .095, "blue", .11)
+    swell(g, .2, .095, "blue", .11, gap=0 if up_ else .24)
     a = arrow([(0, -.9), (0, .3)], .24, .7, .5) if up_ else arrow([(0, .3), (0, -.44)], .24, .7, .5)
     if up_:
         a = moved(a, 0, -.12)
@@ -347,7 +344,7 @@ def double_decker(c):
 @family(r"train\.side\.(middle|rear)\.car")
 def carriage(c, m):
     """Coaches of the high-speed train."""
-    g = Model(c, 0, .06, 0, view(10, 34) if m[1] == "middle" else view(10, 34), .92)
+    g = Model(c, 0, .06, 0, view(10, 34), .92)
     if m[1] == "middle":
         body = rbox(-.98, -.5, .98, .54, .05)
         tp = None
@@ -390,8 +387,7 @@ def car_beacon(c):
 
 # ---------------------------------------------------------------- maps and signposts
 
-NAV = poly((.82, .82), (-.88, .1), (-.12, -.12), (.1, -.88), r=.06).difference(Polygon())
-NAV = union(poly((.8, .8), (-.86, .14), (-.08, .08), (-.14, -.86), r=.05))
+NAV = poly((.8, .8), (-.86, .14), (-.08, .08), (-.14, -.86), r=.05)
 NORTH = poly((0, .9), (.62, -.82), (0, -.46), (-.62, -.82), r=.06)
 put("location", lambda: moved(NAV, 0, 0, .8))
 put("location.north", lambda: moved(NORTH, 0, .04, .84))
@@ -435,7 +431,7 @@ def post(m):
 
 def arm(m, y, k, h=.24, w=.78, mat="green", z=.12):
     m.slab(poly((-k*w*.8, y-h), (-k*w*.8, y+h), (k*w*.62, y+h), (k*w*1.1, y), (k*w*.62, y-h), r=.04), .12, mat, z=z, bevel=.04)
-    m.slab(rbox(*sorted((-k*w*.58, k*w*.5)), 0, 0) if False else rbox(min(-k*w*.58, k*w*.5), y-.045, max(-k*w*.58, k*w*.5), y+.045, .03), .03, "white", z=z+.06, bevel=.008)
+    m.slab(rbox(min(-k*w*.58, k*w*.5), y-.045, max(-k*w*.58, k*w*.5), y+.045, .03), .03, "white", z=z+.06, bevel=.008)
 
 
 @family(r"signpost\.(left|right|right\.and\.left)")
@@ -604,7 +600,7 @@ def locked_heart(c):
 @family(r"lock\.(open\.)?rotation(\.open)?")
 def rotation_lock(c, m):
     open_ = m[1] or m[2]
-    glyph(c, arrow(arc(0, 0, .82, .82, 64, -238, 60), .17, .5, .34) if True else None, "green" if open_ else "red", depth=.2)
+    glyph(c, arrow(arc(0, 0, .82, .82, 64, -238, 60), .17, .5, .34), "green" if open_ else "red", depth=.2)
     draw(c, "🔓" if open_ else "🔒", -.02, 0, .5, .3)
 
 
@@ -784,7 +780,7 @@ def binoculars(c):
 def shopping_bag(c):
     m = up(c, 0, -.04, 0, 1, -22, 10)
     for z in (-.2, .24):
-        m.tube([(-.32, .4, z), *[(.32*math.cos(t), .62+.3*math.sin(t), z) for t in np.linspace(math.pi, 0, 16)], (.32, .4, z)], .045, "red" if z < 0 else "red")
+        m.tube([(-.32, .4, z), *[(.32*math.cos(t), .62+.3*math.sin(t), z) for t in np.linspace(math.pi, 0, 16)], (.32, .4, z)], .045, "red")
     m.loft([[(-.72, -.86, .34), (.72, -.86, .34), (.72, -.86, -.34), (-.72, -.86, -.34)], [(-.62, .5, .26), (.62, .5, .26), (.62, .5, -.26), (-.62, .5, -.26)]], "orange", bevel=.04)
     m.slab(heart(0, 0, .3), .06, "white", loc=(0, -.18, .32), rot=(-3, 0, 0), bevel=.02)
 
@@ -836,7 +832,7 @@ def small_flag(c, k, kind):
     P, im = [], None
     for v in np.linspace(0, 1, 9):
         q = top-d*(.86*(1-v)+.06)
-        P.append([(*(q+out*.86*u*np.array((1, 1))*1.0+np.array((0, .05*math.sin(u*6)))), .06*math.sin(u*6.3)) for u in np.linspace(0, 1, 24)])
+        P.append([(*(q+out*.86*u+np.array((0, .05*math.sin(u*6)))), .06*math.sin(u*6.3)) for u in np.linspace(0, 1, 24)])
     P = np.array(P)
     if k < 0:
         P = P[:, ::-1]
