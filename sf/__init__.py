@@ -269,10 +269,14 @@ def picture(name):
 
 
 def _load():
-    import importlib
+    import importlib, sys, traceback
     for f in sorted(HERE.glob("*.py")):
         if f.stem not in ("__init__", "marks", "kit"):
-            importlib.import_module(f"{__name__}.{f.stem}")
+            try:
+                importlib.import_module(f"{__name__}.{f.stem}")
+            except Exception:
+                print(f"sf/{f.stem}.py does not load:", file=sys.stderr)
+                traceback.print_exc(limit=-2)
 
 
 _load()
