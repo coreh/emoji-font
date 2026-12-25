@@ -390,9 +390,9 @@ class Texture:
                 link(mr.outputs[0], sock)
 
 
-def polish(ob, rough=.24, coat=.3, glow=.75, deepen=.8, start=.7, full=.92, light=(-.3, .94, .16)):
+def polish(ob, rough=.24, coat=.3, glow=.75, deepen=.8, start=.7, full=.92, light=(-.3, .94, .16), flush=.24):
     """Make a solid's very top shinier: from `start` to `full` of its height the surface gets less rough, and a soft reflection of the light
-    appears. The skin under it turns a little deeper, or the shine would not show on light tones."""
+    appears. The skin under it turns a little deeper and pinker (flush), or the shine would not show on light tones."""
     old = ob.active_material
     name = old.name.split(".")[0]                       # outlines and glow go by the part before the dot
     key = name + ".polished"
@@ -422,7 +422,10 @@ def polish(ob, rough=.24, coat=.3, glow=.75, deepen=.8, start=.7, full=.92, ligh
         link(rising(0, 1), spot.inputs[1])
         color = b.inputs["Base Color"].links[0].from_socket
         under = [a + (d-a)*.55*pale for a, d in zip(body, shadow)]
-        for amount, tint_ in ((rising(0, deepen), under), (spot.outputs[0], (1, 1, 1, 1))):
+        rosy = [v*(.35+.65*max(body[:3])) for v in linear("#FF7F93")[:3]] + [1]         # as bright as the skin allows
+        under = [a + (r-a)*flush for a, r in zip(under, rosy)]
+        sheen = [1 - (1-v)*flush for v in linear("#FFC4CE")[:3]] + [1]
+        for amount, tint_ in ((rising(0, deepen), under), (spot.outputs[0], sheen)):
             mix = add("ShaderNodeMix")
             mix.data_type = "RGBA"
             mix.inputs[7].default_value = tint_
