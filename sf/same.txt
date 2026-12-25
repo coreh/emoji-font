@@ -96,7 +96,7 @@
 👇 hand.point.down
 👈 hand.point.left
 👉 hand.point.right
-✋ hand.raised
+✋ hand.raised hand.raised.palm.facing
 👎 hand.thumbsdown
 👍 hand.thumbsup
 👋 hand.wave
@@ -290,3 +290,11 @@ document-new doc.badge.plus document.badge.plus
 🚣 figure.outdoor.rowing
 🧍‍♀️ figure.stand.dress
 ⛔ wrongwaysign
+👑 crown
+👀 eyes
+🎆 fireworks
+🏈 football
+🍳 frying.pan
+🖐 hand.raised.fingers.spread
+🕋 mecca
+🎖️ medal.star
