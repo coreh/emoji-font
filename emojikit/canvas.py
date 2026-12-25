@@ -117,7 +117,10 @@ def _reflections(t, strength, clear):
     link(flip.outputs[0], ref.inputs[0])
     link(geo.outputs["Normal"], ref.inputs[1])
     total = None
-    for d, lo, hi, k in ((LIGHT, .86, .985, 1), (Vector((.72, -.42, .3)).normalized(), .8, 1, .3)):
+    spots = [(LIGHT, .86, .985, 1), (Vector((.72, -.42, .3)).normalized(), .8, 1, .22)]
+    if clear:                                      # a window's tall reflection, so that upright walls catch it too
+        spots += [(Vector((-.62, y, .7)).normalized(), .94, .99, .9) for y in (.4, .2, 0, -.2, -.4)]
+    for d, lo, hi, k in spots:
         dot, mr = add("ShaderNodeVectorMath"), add("ShaderNodeMapRange")
         dot.operation, mr.interpolation_type = "DOT_PRODUCT", "SMOOTHSTEP"
         dot.inputs[1].default_value = d
