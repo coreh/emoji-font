@@ -1,0 +1,65 @@
+"""Every colour in the set. Shaded materials are (shadow, body, light) ramps."""
+
+RAMPS = {
+    # faces
+    "yellow":  ("#E48A08", "#FFD21E", "#FFF27C"),
+    "angry":   ("#C01A0A", "#F64A26", "#FF9A78"),
+    "devil":   ("#4B2A94", "#8A5CD0", "#C6A6F2"),
+    "sick":    ("#5C8A1C", "#A2C940", "#DDEE92"),
+    "scared":  ("#E48A08", "#FFD21E", "#FFF27C"),
+    # hands: default + Fitzpatrick 1-2 .. 6
+    "skin0":   ("#D87C08", "#FFC81E", "#FFEA70"),
+    "skin1":   ("#DDA184", "#FBD9BE", "#FFF1E2"),
+    "skin2":   ("#BE8A54", "#E9C08E", "#FBE2BE"),
+    "skin3":   ("#95623A", "#C6915F", "#E6BE92"),
+    "skin4":   ("#6C3F20", "#A16A3E", "#C99968"),
+    "skin5":   ("#38221A", "#694537", "#987061"),
+    # materials
+    "white":   ("#A4AECE", "#E6EAF8", "#FFFFFF"),
+    "steel":   ("#7082A8", "#C2CDE4", "#F6F9FF"),
+    "dark":    ("#08080C", "#16161C", "#5C6078"),
+    "flame":   ("#E0480C", "#FF8A26", "#FFD07A"),
+    "red":     ("#B31E14", "#EC4632", "#FF9C84"),
+    "orange":  ("#D65A10", "#F98F2C", "#FFCB7E"),
+    "gold":    ("#C98A12", "#F8CC3C", "#FFF3A2"),
+    "sun":     ("#F2B40C", "#FFE01E", "#FFF67A"),
+    "green":   ("#23683A", "#4FA55A", "#A2DA9A"),
+    "blue":    ("#3F6CB0", "#78A8E2", "#C6E0FC"),
+    "indigo":  ("#26266E", "#5558B4", "#ABB0EE"),
+    "purple":  ("#6A3AA6", "#A678DC", "#DEC4FA"),
+    "lavender": ("#8088CC", "#BEC4F2", "#EEF0FF"),
+    "water":   ("#3286D2", "#7CC6F6", "#DDF5FF"),
+    "pink":    ("#C83C62", "#F47E94", "#FFC2CA"),
+    "tongue":  ("#CC4424", "#F27048", "#FFB08E"),
+    "paper":   ("#8E9AC0", "#CDD5EA", "#EEF1FB"),
+    "bulb":    ("#DDA83A", "#FBE48A", "#FFFBDC"),
+    "cream":   ("#DDA848", "#FBE09A", "#FFF6D2"),
+    "crust":   ("#9C5A1C", "#DB9A44", "#F6CE86"),
+    "cheese":  ("#E39A1E", "#FBCB4A", "#FFE99A"),
+    "coffee":  ("#2E1408", "#5A2E16", "#8A5232"),
+    "fur":     ("#8088A0", "#DCE0EC", "#FFFFFF"),
+}
+
+# Outlines are a deep shade of the object's own hue, never black.
+LINES = {
+    "yellow": "#B07A10", "angry": "#8A130C", "devil": "#38207A", "sick": "#4A7214",
+    "scared": "#A87C1C",
+    "skin0": "#A2660C", "skin1": "#AE6E50", "skin2": "#8E5E30", "skin3": "#6A4020",
+    "skin4": "#48260F", "skin5": "#22120C",
+    "white": "#7E88AC", "steel": "#4E5E86", "dark": "#0A0A10", "red": "#8E140C", "flame": "#B83A08",
+    "orange": "#AE420A", "gold": "#94600A", "sun": "#E08A08", "green": "#174A28",
+    "blue": "#2A4C86", "indigo": "#18184E", "purple": "#4A2480", "lavender": "#6068AE",
+    "water": "#1E66AC", "pink": "#98243E", "bulb": "#A87824", "tongue": "#A63418", "paper": "#6A749A", "cream": "#9C6C1E",
+    "crust": "#74400E", "cheese": "#A8660E", "coffee": "#200C04", "fur": "#30303C",
+}
+
+TOP_TINT = {"scared": "#7FA6F2"}
+
+INK = "#4A1808"      # pupils, eye rims
+BROW = "#6A1A0C"     # eyebrows
+EYE = "#5E3A0A"      # eye outline
+MOUTH = "#7E3408"    # line mouths
+THROAT = "#74180E"   # inside of open mouths
+TONGUE = "#F2704C"
+WHITE = "#FFFFFF"
+BLUSH = "#F25A2A"
