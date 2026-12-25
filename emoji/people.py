@@ -726,7 +726,7 @@ def vampire(c, tone, who):
 
 @gendered("🧝")
 def elf(c, tone, who):
-    m = bust(c, tone, tint("#F6EBC2", "#C2A35E", "#FFFDEE", "#927636"), "medium" if who == "n" else "straight", "green", ears=False)
+    m = bust(c, tone, tint("#F6EBC2", "#C2A35E", "#FFFDEE", "#927636"), "medium" if who == "n" else "straight", {"n": "green", "m": "green", "w": tint("#3FA7A0")}[who], ears=False)
     for k in (-1, 1):
         m.lathe([(.01, -.1), (.1, .0), (.075, .14), (.01, .42)], tone, (k*.47, .16, .06), (0, 0, -k*36), (1, 1, .55), bevel=0, smooth=180)
     tiara(m, "steel" if who == "m" else "gold", {"n": "blue", "m": "green", "w": "red"}[who])
