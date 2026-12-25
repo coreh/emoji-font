@@ -187,22 +187,6 @@ def id_card(c):
 
 # ---------------------------------------------------------------- busts in the open
 
-def shield_badge(c, mark, color):
-    m = Model(c, .52, -.5, .8, (-5, 8, 0), .48)
-    m.slab(SHIELD_.buffer(.06), .3, "white", bevel=.08)
-    m.slab(SHIELD_.buffer(-.06), .3, paint(color), z=.08, bevel=.08)
-    m.slab(moved(mark, 0, .04, .86), .16, white_on(color), z=.27, bevel=.05)
-
-
-SHIELD_ = SHAPES["shield"][0]
-
-
-@family(r"person\.badge\.shield\.(checkmark|exclamationmark)")
-def guarded(c, m):
-    base(c, "👤")
-    shield_badge(c, *((CHECK, "green") if m[1] == "checkmark" else (BANG, "red")))
-
-
 def marked(c, mark, color):
     base(c, "👤")
     badge(c, mark, color)

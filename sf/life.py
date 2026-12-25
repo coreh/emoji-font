@@ -457,7 +457,7 @@ def ecg_marks(y, s):
     return [(moved(ECG, 0, y, s*.86), "#E03A2C"), (union(rbox(-.42, -.2, .42, -.11, .04), rbox(-.42, -.4, .42, -.31, .04), rbox(-.42, -.6, .16, -.51, .04)), "#8E9AB8")]
 
 
-symbol("waveform.path.ecg.text.page", "ecg.text.page")(lambda c: page(c, ecg_marks(.2, .72)))
+symbol("waveform.path.ecg.text.page", "ecg.text.page")(lambda c: page(c, ecg_marks(.24, .66), amount=.38))
 
 
 @symbol("waveform.path.ecg.text.clipboard")
@@ -465,7 +465,7 @@ def chart_board(c):
     m = Gear(c, 0, -.04, 0, (4, -14, 0), 1)
     m.box(0, 0, 0, 1.44, 1.76, .12, "crust", .06)
     ob = m.slab(rbox(-.6, -.78, .6, .72, .03), .04, "white", z=.08, bevel=.01)
-    m.print(ob, ecg_marks(.18, .74))
+    m.print(ob, ecg_marks(.26, .66))
     m.slab(union(rbox(-.36, .7, .36, .9, .06), rbox(-.16, .8, .16, 1.02, .08)).difference(ell(0, .93, .05)), .14, "steel", z=.12, bevel=.04)
 
 

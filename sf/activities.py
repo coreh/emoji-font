@@ -1065,6 +1065,9 @@ def equestrian(c):
 
 # ---------------------------------------------------------------- on the water
 
+symbol("figure.outdoor.rowing")(fitted(lambda c: REGISTRY[key("🚣")].__wrapped__(c)))      # framed here, so that it also fits on a plate
+
+
 @act("figure.fishing")
 def fishing(c):
     c.depth -= .2
