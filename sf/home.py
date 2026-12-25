@@ -1209,9 +1209,9 @@ symbol("tray.full")(lambda c: basket(c, .02, 1, True))
 
 @symbol("tray.2")
 def two_trays(c):
-    basket(c, -.32, .86)
+    basket(c, -.28, .86)
     c.depth += .9
-    basket(c, .38, .86)
+    basket(c, .3, .86)
     c.depth -= .9
 
 
@@ -1235,4 +1235,4 @@ def house_flag(c):
     m = Gear(c, .72, 0, .5, (4, -14, 0), 1)
     m.rod((0, -.86, 0), (0, .86, 0), .045, "steel")
     m.ball(0, .9, 0, .065, "gold")
-    m.surface([[(x*.44-.44, .4+y*.46, .05*math.sin(x*7)) for x in np.linspace(0, 1, 16)] for y in np.linspace(0, 1, 5)], "blue", .04)
+    m.surface([[(x*.44-.44, .4+y*.46, .05*math.sin(x*7)) for x in np.linspace(0, 1, 16)] for y in np.linspace(0, 1, 5)], "orange", .04)
