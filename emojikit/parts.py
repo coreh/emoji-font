@@ -68,10 +68,12 @@ def happy_eyes(c, sides="both", up=True, y=EY):
 
 @part
 def closed_eyes(c, sides="both", y=EY, slant=0.0, dy=(0, 0), color=INK):
-    """Both eyes shut: short, shallow, even arches, lower than happy_eyes. slant > 0 tips the outer ends down, as a whole."""
+    """Both eyes shut: short, even, slightly pointed arches, lower than happy_eyes. slant > 0 tips the outer ends down, as a whole."""
     for s in _side(sides):
         x, o = s*EX, y + dy[s > 0] + .02
-        a = affinity.rotate(LineString(arc(x, o-.05, .17, .11, 8, 172)), -s*math.degrees(math.atan2(slant, .25)), origin=(x, o))
+        t = np.linspace(-1, 1, 41)
+        rise = 1 - ((t*t+.03)**.72 - .03**.72)/(1.03**.72 - .03**.72)          # between a round arch and a ^
+        a = affinity.rotate(LineString(np.c_[x + .175*t, o-.05 + .125*rise]), -s*math.degrees(math.atan2(slant, .25)), origin=(x, o))
         c.line(np.array(a.coords), color, .07, .35)
 
 
