@@ -22,7 +22,7 @@ for i, e in enumerate(items):
     ours = next((p for p in (ROOT/f"build/{o}/{k}.png" for o in order) if p.exists()), None)
     for p, ox, s in ((apple.get(k), 0, T-14), (ours, T, T-4), (ours, 2*T, 28)):
         if p:
-            a = Image.open(p).convert("RGBa").resize((s, s), Image.LANCZOS).convert("RGBA")
+            a = Image.open(p).convert("RGBA").convert("RGBa").resize((s, s), Image.LANCZOS).convert("RGBA")
             im.paste(a, (x+ox+4, y+4), a)
     d.text((x+4, y+T+2), k + ("" if ours else "  NOT DRAWN"), fill="#666")
     d.line([(x+W-3, y), (x+W-3, y+T+12)], fill="#ddd")

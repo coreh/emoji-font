@@ -7,3 +7,5 @@ fonttools
 uharfbuzz
 OpenEXR
 cairosvg
+imagequant
+scikit-image

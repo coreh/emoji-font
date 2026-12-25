@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""coverage.py [--missing GROUP]: progress against Unicode's emoji-test.txt (downloaded to reference/ on first use)."""
+"""coverage.py [--missing GROUP]: progress against Unicode's emoji-test.txt ."""
 import sys, urllib.request
 from collections import Counter
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from emoji import REGISTRY
-f = ROOT/"reference/emoji-test.txt"
+f = ROOT/"assets/unicode/emoji-test.txt"
 if not f.exists():
     f.parent.mkdir(exist_ok=True)
     urllib.request.urlretrieve("https://unicode.org/Public/emoji/latest/emoji-test.txt", f)
