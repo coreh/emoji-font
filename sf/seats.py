@@ -479,15 +479,6 @@ def card_radio(c):
     put_up(c, moved(FOBWAVES, .06, 0), AIR, 0)
 
 
-@symbol("key.sensor.tag.radiowaves.left.and.right")
-def tagged(c):
-    m = Model(c, 0, 0, 0, (-6, 9, 0), 1)
-    m.slab(ell(0, 0, .58), .2, paint("royal"), bevel=.07)
-    m.slab(ell(0, 0, .48), .1, "white", z=.07, bevel=.03)
-    car_key(c, 0, 0, .4, 0, .22)
-    put_up(c, union(*[waves(0, 0, a, (.74, .93), 27, .1) for a in (0, 180)]), AIR, 0)
-
-
 # ---------------------------------------------------------------- warnings on things
 
 @symbol("exclamationmark.lock")

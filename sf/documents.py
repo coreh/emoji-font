@@ -383,14 +383,6 @@ def case(c):
     m.box(0, .06, .01, 1.82, .05, .46, "coffee", .015)
 
 
-@symbol("briefcase.sensor.tag.radiowaves.left.and.right")
-def tagged_case(c):
-    m = Model(c, 0, 0, 0, TILT, 1)
-    m.slab(ell(0, 0, .56), .24, "white", bevel=.08)
-    lay(m, [(stroke(arc(0, 0, r, r, a-34, a+34), .1), "blue") for r in (.74, .93) for a in (0, 180)])
-    draw(c, "💼", 0, 0, .36, .4)
-
-
 @symbol("dumbbell")
 def dumbbell(c):
     m = Gear(c, 0, 0, 0, (16, -30, 22), 1.0)

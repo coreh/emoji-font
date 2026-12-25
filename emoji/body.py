@@ -3,6 +3,7 @@ import numpy as np
 
 from emojikit import sculpt
 from emojikit.canvas import material
+from emojikit.figure import matrix
 from emojikit.palette import INK, THROAT, tint
 from emojikit.props import Model
 from emojikit.sculpt import capsule3, ellipsoid, roundbox, smax, smin
@@ -18,7 +19,7 @@ def clay(c, name, field, lo, hi, mat, step=.016):
     key = field.__qualname__, name           # two drawings may both have, say, a "sole"
     if key not in _CACHE:
         _CACHE[key] = sculpt.mesh(field, lo, hi, step)
-    return sculpt.add(c.col, name, _CACHE[key], material(mat))
+    return sculpt.add(c.col, name, _CACHE[key], material(mat), matrix(c))
 
 
 def path(P, pts, r):

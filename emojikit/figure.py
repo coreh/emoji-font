@@ -78,7 +78,7 @@ def mirrored(draw):
 
 
 def framed(draw, size=1.87, most=1.15):
-    """Centre a finished drawing and scale it so that its longer side fills the frame."""
+    """Centre a finished drawing and scale it so that its longer side fills the frame, or its share of it inside a c.at."""
     @wraps(draw)
     def fitted(c, *a, **k):
         import bpy
@@ -96,11 +96,12 @@ def framed(draw, size=1.87, most=1.15):
             M = np.array(ob.matrix_world)
             v = (v@M[:3, :3].T + M[:3, 3])[:, :2]
             lo, hi = np.minimum(lo, v.min(0)), np.maximum(hi, v.max(0))
-        z = min(size/(hi-lo).max(), most)
+        z = min(size*c._scale/(hi-lo).max(), most)
+        at = np.array([c.m[4], c.m[5]])
 
         def fix(root):
             root.scale = (z,)*3
-            root.location = (*(-(lo+hi)/2*z), 0)
+            root.location = (*(at-(lo+hi)/2*z), c.depth*(1-z))
         _regroup(c, old, fix)
     return fitted
 

@@ -738,6 +738,15 @@ def volume(c, m):
     Model(c, .56, .04, .5, (-6, 10, 0), .62).slab(MARKS[m[1]](), .34, paint(BADGE_COLOR[m[1]]), bevel=.09)
 
 
+@family(r"speaker\.(?:wave\.)?([123])")
+def loud(c, m):
+    """The number of waves has to be countable, which the rings of the emoji are not."""
+    draw(c, "🔈", -.3, -.12, .68)
+    g = Model(c, -.34, 0, .3, (-7, 9, 0))
+    for i in range(int(m[1])):
+        g.slab(stroke(arc(0, 0, .62+i*.28, .62+i*.28, -24, 44), .13), .16, paint("blue"), bevel=.05)
+
+
 @symbol("speaker.zzz")
 def speaker_sleep(c):
     cone_(c, -.3, .84)

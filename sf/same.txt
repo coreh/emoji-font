@@ -279,8 +279,6 @@ zoom-original 1.magnifyingglass
 ☢️ burn
 🌐 network
 👫 figure.2.arms.open
-🔉 speaker.wave.1
-🔊 speaker.wave.2 speaker.wave.3
 ⌛ hourglass.bottomhalf.filled
 🎲 dice
 user-trash trash
@@ -305,7 +303,5 @@ document-new doc.badge.plus document.badge.plus
 ⌛ hourglass.bottomhalf
 ❄️ snow
 🎤 music.microphone
-🔉 speaker.1
-🔊 speaker.2 speaker.3
 ✈️ airplane.up.right airplane.up.forward
 x-office-spreadsheet table
