@@ -170,7 +170,7 @@ UPARROW = Polygon([(0, .68), (.62, .04), (.28, .04), (.28, -.52), (-.28, -.52), 
 put("shift", lambda: soften(UPARROW, .05))
 put("capslock", lambda: union(moved(soften(UPARROW, .05), 0, .14, .86), rbox(-.24, -.62, .24, -.44, .04)))
 put("escape", lambda: union(arrow([(.08, -.08), (-.3, .3)], .18, .5, .36), stroke(arc(.06, -.06, .52, .52, 100, -190), .18)))
-put("delete.left", lambda: poly((-.86, 0), (-.36, .5), (.76, .5), (.76, -.5), (-.36, -.5), r=.08).difference(moved(rotated(PLUS, 45), .2, 0, .5)))
+put("delete.left delete.backward", lambda: poly((-.86, 0), (-.36, .5), (.76, .5), (.76, -.5), (-.36, -.5), r=.08).difference(moved(rotated(PLUS, 45), .2, 0, .5)))
 put("delete.right delete.forward", lambda: mirrored(MARKS["delete.left"]()))
 BOLT = poly((.16, .72), (-.46, -.1), (-.06, -.1), (-.16, -.72), (.46, .12), (.06, .12), r=.03)
 put("bolt", lambda: BOLT)

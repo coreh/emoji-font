@@ -251,7 +251,7 @@
 ⛽ fuelpump
 ⚡ bolt
 📱 smartphone
-💬 ellipsis.bubble
+💬 ellipsis.bubble ellipses.bubble
 🪟 window.casement.closed
 🎯 target
 🛞 tire

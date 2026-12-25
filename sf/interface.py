@@ -21,7 +21,7 @@ RENAMED = [(r"cursorarrow", "pointer.arrow"), (r"^cursor\.rays", "pointer.arrow.
            (r"^inset\.filled\.(circle|square)\.dashed", r"\1.dashed.inset.filled"), (r"^star\.(?:lefthalf|leadinghalf)$", "star.leadinghalf.filled"), (r"stack\.person\.crop", "stack.badge.person.crop"),
            (r"^text\.cursor$|^textbox$", "character.cursor.ibeam"), (r"^flip\.horizontal", "arrow.trianglehead.left.and.right.righttriangle.left.righttriangle.right"),
            (r"^arrow\.left\.and\.right\.righttriangle", "arrow.trianglehead.left.and.right.righttriangle"), (r"^arrow\.up\.and\.down\.righttriangle", "arrow.trianglehead.up.and.down.righttriangle"),
-           (r"^fiberchannel", "fibrechannel"), (r"^circlebadge$", "smallcircle.filled.circle"), (r"^textformat\.abc", "textformat.characters")]
+           (r"^fiberchannel", "fibrechannel"), (r"^textformat\.abc", "textformat.characters")]
 
 
 def renamed(name):
@@ -182,14 +182,15 @@ duo("graph.2d", lambda: [(rbox(-.05, -.82, .05, .82, .03), "grey"), (rbox(-.82, 
 
 @symbol("graph.3d")
 def graph3(c):
-    g = Gear(c, 0, -.1, 0, (32, -42, 0), 1)
-    n = 3
-    P = np.array([[(x, .24*math.sin(x*2.6)*math.cos(z*2.2), z) for x in np.linspace(-.62, .62, 26)] for z in np.linspace(.62, -.62, 26)])
-    g.surface(P, "blue", .06)
-    for t in np.linspace(-.62, .62, n+1):
-        g.tube([(x, .24*math.sin(x*2.6)*math.cos(t*2.2)+.05, t) for x in np.linspace(-.62, .62, 26)], .026, "white"); g.tube([(t, .24*math.sin(t*2.6)*math.cos(z*2.2)+.05, z) for z in np.linspace(-.62, .62, 26)], .026, "white")
-    for a, b in (((-.66, -.44, .72), (.74, -.44, .72)), ((-.66, -.44, .72), (-.66, -.44, -.7)), ((-.66, -.44, -.7), (-.66, .7, -.7))):
-        g.rod(a, b, .035, paint("red"))
+    g = Gear(c, 0, -.12, 0, (34, -42, 0), 1)
+    hill = lambda x, z: .72*math.exp(-(x*x+z*z)*5)-.26
+    U = np.linspace(-.64, .64, 34)
+    g.surface(np.array([[(x, hill(x, z), z) for x in U] for z in U[::-1]]), paint("blue"), .06)
+    for t in np.linspace(-.64, .64, 5):
+        g.tube([(x, hill(x, t)+.04, t) for x in U], .024, "white"); g.tube([(t, hill(t, z)+.04, z) for z in U], .024, "white")
+    o = (-.8, -.32, -.8)
+    for e in ((.8, -.32, -.8), (-.8, -.32, .8), (-.8, .76, -.8)):
+        g.rod(o, e, .04, paint("red"))
 
 
 NODE = ell(0, 0, .15)
@@ -241,7 +242,8 @@ def ringy(c, r1, inner, color="blue", hole=None):
 symbol("smallcircle.circle")(lambda c: ringy(c, .72, .32, hole=.16))
 symbol("smallcircle.filled.circle")(lambda c: ringy(c, .72, .3))
 symbol("largecircle.circle")(lambda c: ringy(c, .74, .54))
-symbol("circlebadge.2")(lambda c: (mini(c, "smallcircle.filled.circle", .24, 0, .78, -.3), mini(c, "smallcircle.filled.circle", -.24, 0, .78, .2)))
+symbol("circlebadge")(lambda c: (lambda g: (g.slab(ell(0, 0, .92), .26, "white", bevel=.08), g.slab(ell(0, 0, .74), .16, paint("blue"), z=.12, bevel=.06)))(Model(c, 0, 0, 0, TILT, 1.03)))
+symbol("circlebadge.2")(lambda c: (mini(c, "circlebadge", .24, 0, .78, -.3), mini(c, "circlebadge", -.24, 0, .78, .2)))
 duo("circle.dotted.and.circle", lambda: [(dots(ell(-.34, 0, .52).exterior.coords, .24, .075, True), "slate"), (ringed(.34, 0, .52, .16), "blue", .05)])
 duo("circle.and.line.horizontal", lambda: [(ringed(0, 0, .6, .17), "blue"), (rbox(-.92, -.075, .92, .075, .05), "red", .05)])
 
@@ -509,6 +511,7 @@ symbol("app.translucent")(lambda c: lay(Model(c, 0, 0, 0, TILT, 1.05), [(CUT(-1,
 symbol("app.gift")(lambda c: (lambda m: (m.slab(APP, .3, paint("blue"), bevel=.09), lay(m, [(rbox(-.12, -.86, .12, .86, .02), "red"), (rbox(-.86, -.12, .86, .12, .02), "red"),
                                                                                          *[(stroke([(0, 0), *spline([(k*.2, .4), (k*.5, .5), (k*.56, .2)]), (0, 0)], .15), "red", .1) for k in (-1, 1)], (ell(0, 0, .17), "red", .14)], .13, .12)))(Model(c, 0, 0, 0, TILT, 1.05)))
 RIMS = [(APP.buffer(-.09).difference(moved(APP.buffer(-.09), k*.16, -k*.16)).buffer(-.02).buffer(.02), "white") for k in (1, -1)]
+RIMS = [(g.difference(stroke([(-1, -1), (1, 1)], .8)), k) for g, k in RIMS]
 symbol("app.specular")(lambda c: (lambda m: (m.slab(APP, .3, paint("blue"), bevel=.09), lay(m, RIMS, .13, .08)))(Model(c, 0, 0, 0, TILT, 1.05)))
 symbol("app.background.dotted")(lambda c: (lay(Model(c, 0, 0, -.2, TILT, 1), [(ell(x, y, .07), "grey") for x in np.linspace(-.84, .84, 7) for y in np.linspace(-.84, .84, 7) if abs(x)+abs(y) < 1.6], 0, .14), lay(Model(c, 0, 0, .2, TILT, .56), [(APP, "blue")])))
 symbol("app.connected.to.app.below")(lambda c: lay(Model(c, 0, 0, 0, TILT, 1), [(stroke([(-.1, .46), (.52, .46), (.62, .36), (.62, -.1)], .13), "slate"), (moved(APP, -.4, .46, .5), "blue", .06), (moved(APP, .36, -.46, .5), "green", .06)]))
@@ -599,7 +602,7 @@ def route(kind, a, b):
     if b == ">":
         out.append((arrow(p[:-1]+[(.4, .72)], .16, .5, .36), "slate"))
     elif b == "u":
-        q = [t for t in p[:-1]] + [*[tuple(t) for t in arc(.3, .5, .3, .22, 90, -90, 14)], (.2, .28)]
+        q = [(-.6, -.72), (.36, -.72), *arc(.4, -.46, .26, .26, -90, 90, 20), (-.3, -.2), *arc(-.34, .04, .24, .24, 270, 90, 20), (.4, .28), *arc(.44, .51, .23, .23, -90, 90, 20), (.14, .74)]
         out.append((arrow(q, .16, .44, .3), "slate"))
     elif a == ">":
         out.append((arrow(p[::-1][:-1]+[(-.04, -.72)], .16, .48, .32), "slate"))
@@ -712,7 +715,7 @@ duo("eye.half.closed", lambda: [(ell(0, -.44, .98).intersection(ell(0, .44, .98)
 
 @symbol("memories")
 def memories(c):
-    lay(Model(c, 0, 0, 0, (-8, 12, 0)), [(mirrored(arrow(arc(0, 0, .74, .74, 100, -196, 60), .17, .52, .36)), "blue"), (moved(TRIANGLE, .02, 0, .62), "green")])
+    lay(Model(c, 0, 0, 0, (-8, 12, 0)), [(mirrored(arrow(arc(0, 0, .74, .74, 334, 42, 60), .17, .52, .36)), "blue"), (moved(TRIANGLE, .02, 0, .62), "green")])
 
 
 @symbol("environments")
