@@ -147,11 +147,18 @@ def svg(path, w=900):
     return np.asarray(Image.open(io.BytesIO(cairosvg.svg2png(url=str(path), output_width=w))).convert("RGBA"))
 
 
-def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4, thick=.03, taper=0):
-    """Waving rectangle of fabric printed with an RGBA image, attached at its left edge. taper=1 makes it a pennant."""
+def cloth(m, image, w=1.8, h=1.24, x=0, y=0, z=0, wave=.12, turns=1.15, phase=.4, thick=.03, taper=0, outline=None):
+    """Waving rectangle of fabric printed with an RGBA image, attached at its left edge. taper=1 makes it a pennant.
+    outline, a list of (height, width) from bottom to top in 0..1, cuts the free edge to another shape."""
     from .canvas import linear
     nx, ny = 72, 24
     u, v = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny))
+    if outline is not None:
+        rows, wide = np.array(outline, float).T
+        v = np.unique(np.r_[np.linspace(0, 1, ny), rows])
+        ny = len(v)
+        v = v[:, None]*np.ones(nx)
+        u = u[0]*np.interp(v, rows, wide)
     t = 2*math.pi*(u*turns) + phase
     grow = .35 + .65*np.minimum(1, u*2.2)
     Z = wave*np.sin(t)*grow

@@ -15,9 +15,10 @@ _CACHE = {}
 
 def clay(c, name, field, lo, hi, mat, step=.016):
     """Mesh a field once per process (skin tones share it) and place it."""
-    if name not in _CACHE:
-        _CACHE[name] = sculpt.mesh(field, lo, hi, step)
-    return sculpt.add(c.col, name, _CACHE[name], material(mat))
+    key = field.__qualname__, name           # two drawings may both have, say, a "sole"
+    if key not in _CACHE:
+        _CACHE[key] = sculpt.mesh(field, lo, hi, step)
+    return sculpt.add(c.col, name, _CACHE[key], material(mat))
 
 
 def path(P, pts, r):

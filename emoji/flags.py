@@ -18,6 +18,20 @@ def _art(code):
     return svg(ART/f"{ALIAS.get(code, code)}.svg")
 
 
+def _nepal(c):
+    """Two stacked pennants, cut out of the 4:3 artwork."""
+    art = _art("np")
+    k = art.shape[1]/640
+    x0, x1, y0, y1 = 0, 394, 2, 480
+    art = art[int(y0*k):int(y1*k), int(x0*k):int(x1*k)].copy()
+    art[art[..., 3] < 255, :3] = 0, 0, 99                # the border runs on past the cut
+    v = lambda y: 1 - (y-y0)/(y1-y0)
+    flag(c, art, w=1.42, h=1.72, wave=.1, turns=.8, outline=[(0, .96), (v(250), .375), (v(246), 1), (1, .015)])
+
+
+emoji("🇳🇵")(_nepal)
+CODES.remove("np")
+
 for _c in CODES:
     emoji("".join(chr(0x1F1E6 + ord(x) - 97) for x in _c))(lambda c, k=_c: flag(c, _art(k)))
 
