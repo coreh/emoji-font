@@ -11,7 +11,7 @@
 
 If overrides/<codepoints>.blend exists it is rendered instead of the Python drawing.
 """
-import argparse, os, subprocess, sys, time
+import argparse, os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -21,7 +21,7 @@ SIZE = int(os.environ.get("EMOJI_SIZE", 256))
 
 def slot():
     """Machine-wide limit: at most one render per core, however many processes ask."""
-    import fcntl, random
+    import fcntl, random, time
     d = ROOT/"build/slots"
     d.mkdir(parents=True, exist_ok=True)
     while True:
@@ -137,24 +137,31 @@ def main():
     a = ap.parse_args()
     if a.library:
         return library()
+    lock = slot() if a.worker else None          # held for the life of the process, taken before Blender loads
     from emoji import REGISTRY, key
     keys = [e if e in REGISTRY else key(e) for e in a.emoji] or list(REGISTRY)
     if unknown := [k for k in keys if k not in REGISTRY]:
         sys.exit(f"not drawn yet: {unknown}")
+    out = "draft" if a.draft else "png"
+    if a.worker:
+        return work(keys, a.blend, out)
     a.j = a.j or (2 if a.draft else os.cpu_count())
     if a.module:
         keys = [k for k in keys if REGISTRY[k].__module__ == f"emoji.{a.module}"]
-    out = "draft" if a.draft else "png"
     if a.missing:
         keys = [k for k in keys if not (ROOT/"build"/out/f"{k}.png").exists()]
-    if a.worker:
-        return work(keys, a.blend, out)
     (ROOT/"build"/out).mkdir(parents=True, exist_ok=True)
     if a.draft:
         os.environ |= {"EMOJI_SIZE": "160", "EMOJI_SAMPLES": "10"}
-    jobs = [subprocess.Popen([sys.executable, __file__, "--worker", *(["--blend"] if a.blend else []), *(["--draft"] if a.draft else []), *keys[i::a.j]],
-                             stdout=subprocess.DEVNULL) for i in range(min(a.j, len(keys)))]
-    sys.exit(max([j.wait() for j in jobs], default=0))
+    # Short-lived workers: they return their memory, and their render slot to whoever else is waiting.
+    n = 10 if a.draft else 24
+    chunks = [keys[i:i+n] for i in range(0, len(keys), n)]
+    flags = [f for f, on in (("--blend", a.blend), ("--draft", a.draft)) if on]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(a.j) as pool:
+        codes = list(pool.map(lambda c: subprocess.run([sys.executable, __file__, "--worker", *flags, *c],
+                                                       stdout=subprocess.DEVNULL).returncode, chunks))
+    sys.exit(max(codes, default=0))
 
 
 if __name__ == "__main__":
