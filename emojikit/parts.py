@@ -191,6 +191,84 @@ def blush(c, x=.56, y=-.12, r=.26, alpha=.72):
         c.soft(s*x, y, r, r*.8, BLUSH, alpha)
 
 
+@part
+def shut_eyes(c, slant=.0, y=EY, half=.17, sides="both", w=.068, sag=.05, x=EX, dy=(0, 0)):
+    """Closed lids as shallow curves. slant > 0 droops the outer ends (sad), slant < 0 lifts them (cross)."""
+    for s in _side(sides):
+        o = y + dy[s > 0]
+        c.line(spline([(s*(x-half), o+slant), (s*x, o-sag), (s*(x+half), o-slant)]), INK, w, .3)
+
+
+@part
+def cross_eyes(c, r=.125, y=EY+.04, w=.066):
+    """X X"""
+    for s in (-1, 1):
+        for k in (-1, 1):
+            c.line([(s*EX-r, y-k*r), (s*EX+r, y+k*r)], INK, w)
+
+
+@part
+def spiral_eyes(c, r=.23, y=EY+.06, turns=2.3, w=.044):
+    for s in (-1, 1):
+        t = np.linspace(.12, 1, 90)
+        a = s*t*turns*2*math.pi + (math.pi if s < 0 else 0)
+        c.flat(ell(s*.36, y, r+.035), WHITE)
+        c.line(np.c_[s*.36 + r*t*np.cos(a), y + r*t*np.sin(a)], INK, w)
+        c.rim(ell(s*.36, y, r+.035), EYE, .03)
+
+
+@part
+def puppy_eyes(c, y=.06, r=.235, wet=False):
+    """Huge glossy pupils with two highlights; wet adds a rim of tears about to spill."""
+    for s in (-1, 1):
+        x = s*.37
+        ball = ell(x, y, r, r*1.06)
+        c.flat(ball, WHITE)
+        iris = ell(x, y, r*.88, r*.94)
+        c.flat(iris, INK)
+        c.fade(iris, "#9A5426", 0, .75, 2)
+        if wet:
+            pool = ball.intersection(rbox(x-1, y-1, x+1, y-r*.38, .001))
+            c.flat(pool, "#8AD0F8")
+            c.fade(pool, WHITE, .75, 0, 1)
+        c.flat(ell(x-.075, y+.085, r*.36), WHITE)
+        c.flat(ell(x+.09, y-.06, r*.17), WHITE)
+        c.rim(ball, EYE, .03)
+
+
+@part
+def open_frown(c, w=.3, y=-.66, h=.36, teeth=False, color=MOUTH):
+    """Open mouth with the corners pulled down: a D lying on its flat side."""
+    t = np.linspace(-1, 1, 41)
+    top = np.c_[w*t, y + h*np.sqrt(1 - np.abs(t)**2.4)]
+    low = np.c_[w*t, y + h*.2*(1 - t*t)]
+    m = Polygon(np.r_[top, low[::-1][1:-1]]).buffer(-.02).buffer(.055).buffer(-.025)
+    open_mouth(c, m, .3)
+    if teeth:
+        band = m.difference(affinity.translate(m, 0, -h*.3)).intersection(rbox(-2, y+h*.42, 2, 2, .001))
+        c.flat(band.buffer(-.01).buffer(.01), WHITE)
+    c.rim(m, color, .046)
+
+
+@part
+def zigzag_mouth(c, w=.36, y=-.48, a=.075, n=6, color=MOUTH):
+    c.line([(-w + 2*w*i/n, y + (a if i % 2 else -a)) for i in range(n+1)], color, .062)
+
+
+@part
+def wobbly_mouth(c, w=.36, y=-.48, a=.05, waves=2.5, color=MOUTH):
+    t = np.linspace(-1, 1, 70)
+    c.line(np.c_[w*t, y + a*np.sin(t*waves*math.pi)], color, .062)
+
+
+@part
+def motion_arcs(c, r, a0, a1, x=0, y=0, w=.05, gap=.13, n=2, color="#7E88AC"):
+    """Comic movement lines around a point, outermost longest."""
+    for i in range(n):
+        k = (a1-a0)*.12*(n-1-i)
+        c.line(arc(x, y, r+gap*i, r+gap*i, a0+k, a1-k), color, w, .6)
+
+
 # ---------------------------------------------------------------- props
 
 @part
