@@ -4,8 +4,8 @@ from .kit import *
 
 PENT = Polygon([(math.cos(a), math.sin(a)) for a in np.radians(np.arange(90, 450, 72))])
 FORMS = {"circle": disc(.9), "square": rbox(-.86, -.86, .86, .86, .2), "app": rbox(-.86, -.86, .86, .86, .36), "squareshape": rbox(-.86, -.86, .86, .86, .06),
-         "rectangle": rbox(-.98, -.7, .98, .7, .16), "rectangle.portrait": rbox(-.7, -.96, .7, .96, .16),
-         "capsule": rbox(-1, -.52, 1, .52, .52), "capsule.portrait": rbox(-.52, -1, .52, 1, .52), "oval": ell(0, 0, .98, .68), "oval.portrait": ell(0, 0, .68, .98),
+         "rectangle": rbox(-.94, -.68, .94, .68, .16), "rectangle.portrait": rbox(-.7, -.96, .7, .96, .16),
+         "capsule": rbox(-.95, -.5, .95, .5, .5), "capsule.portrait": rbox(-.52, -1, .52, 1, .52), "oval": ell(0, 0, .94, .66), "oval.portrait": ell(0, 0, .68, .98),
          "triangle": poly((0, .92), (1.0, -.8), (-1.0, -.8), r=.12), "diamond": rotated(rbox(-.68, -.68, .68, .68, .12), 45),
          "hexagon": HEX.buffer(-.12).buffer(.1), "octagon": OCT.buffer(-.12).buffer(.1), "pentagon": PENT.buffer(-.12).buffer(.1), "shield": SHIELD,
          "rhombus": poly((0, .98), (.72, 0), (0, -.98), (-.72, 0), r=.1), "seal": union(*[rotated(rbox(-.68, -.68, .68, .68, .12), a) for a in (0, 30, 60)]),

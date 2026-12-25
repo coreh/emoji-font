@@ -37,6 +37,9 @@ def under_its_new_name(c, m):
     resolve(renamed(m[0]))(c)
 
 
+under_its_new_name.alias = renamed
+
+
 # ---------------------------------------------------------------- arrows and lines
 
 OUT = arrow([(.2, 0), (.5, 0)], .2, .62, .38)

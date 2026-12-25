@@ -8,7 +8,7 @@ resolve(name) gives the function that draws a name, or None while its subject ha
 Names that differ only in ".fill" share one picture, since everything here is filled.
 """
 import re
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
 
 from emoji import REGISTRY, key
@@ -101,8 +101,8 @@ def _bubble(k):
 
 
 SHAPES = {"circle": (disc(.9), 1, 0), "square": (rbox(-.86, -.86, .86, .86, .26), 1, 0), "app": (rbox(-.86, -.86, .86, .86, .36), 1, 0),
-          "rectangle": (rbox(-.98, -.7, .98, .7, .2), .84, 0), "rectangle.portrait": (rbox(-.68, -.94, .68, .94, .2), .82, 0),
-          "capsule": (rbox(-1, -.54, 1, .54, .54), .7, 0), "capsule.portrait": (rbox(-.54, -1, .54, 1, .54), .66, 0),
+          "rectangle": (rbox(-.94, -.68, .94, .68, .2), .82, 0), "rectangle.portrait": (rbox(-.68, -.94, .68, .94, .2), .82, 0),
+          "capsule": (rbox(-.94, -.52, .94, .52, .52), .68, 0), "capsule.portrait": (rbox(-.54, -1, .54, 1, .54), .66, 0),
           "diamond": (rotated(rbox(-.68, -.68, .68, .68, .16), 45), .82, 0), "triangle": (poly((0, .9), (1.0, -.8), (-1.0, -.8), r=.13), .62, -.24),
           "shield": (SHIELD, .88, .08), "hexagon": (HEX.buffer(-.1).buffer(.06), .92, 0), "octagon": (OCT.buffer(-.1).buffer(.06), .96, 0),
           "seal": (union(*[rotated(rbox(-.66, -.66, .66, .66, .12), a) for a in (0, 30, 60)]), .84, 0),
@@ -257,15 +257,53 @@ def resolve(name):
 
 
 
-def picture(name):
-    """Key of the picture a name shows; names with one key share a file."""
+TWINS = [("leading", "left"), ("trailing", "right"), ("backward", "left"), ("forward", "right")]
+
+
+@lru_cache(None)
+def identity(name):
+    """What a name draws, as something comparable: equal for names that show the same picture."""
     name = plain(name)
-    if name in DRAWN or name not in SAME:
-        fn = resolve(name)
-        if name in DRAWN:
-            return next(n for n, f in DRAWN.items() if f is fn)
-        return name
-    return SAME[name] if SAME[name] in ICONS else key(SAME[name])
+    if name in DRAWN:
+        return DRAWN[name]
+    if name in SAME:
+        return SAME[name]
+    if sg := flat(name):
+        return sg[0].wkb, sg[1]
+    fn = resolve(name)
+    kw = fn.keywords
+    if alias := getattr(fn.func, "alias", None):              # a family that only sends old names to new ones
+        return identity(alias(name))
+    if "m" not in kw:
+        return fn.func, *[identity(v) if k == "name" or k == "mark" and v and resolve(v) else SHAPES[v][0].wkb if k == "shape" else v for k, v in sorted(kw.items())]
+    twin = name
+    for a, b in TWINS:
+        twin = re.sub(rf"\b{a}(?=\b|half|third)|(?<=top){a}\b|(?<=bottom){a}\b", b, twin)
+    other = resolve(twin) if twin in _plain_names() else None
+    return fn.func, twin if isinstance(other, partial) and other.func is fn.func else name
+
+
+@lru_cache(None)
+def _plain_names():
+    return {plain(n) for n in NAMES}
+
+
+@lru_cache(None)
+def _pictures():
+    """The first name of every distinct picture."""
+    out = {}
+    for n in sorted(_plain_names(), key=lambda n: (len(n), n)):
+        if resolve(n):
+            out.setdefault(identity(n), n)
+    return out
+
+
+def picture(name):
+    """Key of the picture a name shows: an emoji key, a desktop icon, or the first of the names that share it."""
+    what = identity(name)
+    if isinstance(what, str):
+        return what if what in ICONS else key(what)
+    return _pictures().get(what, plain(name))
 
 
 def _load():
