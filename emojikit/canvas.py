@@ -106,9 +106,9 @@ def outline(scene, width=.0075):
         scene.collection.objects.link(o)
 
 
-def _reflections(t, strength, clear):
+def _reflections(t, strength, clear, crown=None):
     """Mask (0..1 socket) of the key light, and faintly the bounce light, mirrored in the surface with soft edges.
-    Drawn rather than traced: free of noise, and it stays visible on clear glass."""
+    Drawn rather than traced: free of noise, and it stays visible on clear glass. crown: only one light, from this direction."""
     add, link = t.nodes.new, t.links.new
     geo, flip, ref = add("ShaderNodeNewGeometry"), add("ShaderNodeVectorMath"), add("ShaderNodeVectorMath")
     flip.operation, ref.operation = "SCALE", "REFLECT"
@@ -159,6 +159,8 @@ def _reflections(t, strength, clear):
         link(streaks.outputs[0], both_.inputs[0])
         link(dot_, both_.inputs[1])
         total = both_.outputs[0]
+    elif crown:
+        spot(crown, .8, 1, 1, ref.outputs[0])
     else:
         spot(LIGHT, .84, 1, 1, ref.outputs[0])
         spot((.72, -.42, .3), .8, 1, .2, ref.outputs[0])
@@ -388,8 +390,8 @@ class Texture:
                 link(mr.outputs[0], sock)
 
 
-def polish(ob, rough=.24, coat=.3, glow=.6, deepen=.8, start=.45, full=.9):
-    """Make a solid's top shinier: from `start` to `full` of its height the surface gets less rough, and a soft reflection of the light
+def polish(ob, rough=.24, coat=.3, glow=.75, deepen=.8, start=.7, full=.92, light=(-.3, .94, .16)):
+    """Make a solid's very top shinier: from `start` to `full` of its height the surface gets less rough, and a soft reflection of the light
     appears. The skin under it turns a little deeper, or the shine would not show on light tones."""
     old = ob.active_material
     name = old.name.split(".")[0]                       # outlines and glow go by the part before the dot
@@ -416,8 +418,8 @@ def polish(ob, rough=.24, coat=.3, glow=.6, deepen=.8, start=.45, full=.9):
         spot.operation = "MULTIPLY"
         shadow, body = map(linear, RAMPS[name][:2])
         pale = body[1]                                  # the lighter the skin, the more it takes for the shine to show
-        link(_reflections(t, glow*(.6+.7*pale), False), spot.inputs[0])
-        link(rising(.35, 1), spot.inputs[1])
+        link(_reflections(t, glow*(.6+.7*pale), False, light), spot.inputs[0])
+        link(rising(0, 1), spot.inputs[1])
         color = b.inputs["Base Color"].links[0].from_socket
         under = [a + (d-a)*.55*pale for a, d in zip(body, shadow)]
         for amount, tint_ in ((rising(0, deepen), under), (spot.outputs[0], (1, 1, 1, 1))):
