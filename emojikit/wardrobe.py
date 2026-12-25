@@ -335,16 +335,16 @@ def beard(m, mat, long=False, moustache=True):
         moustache_on(m, mat, .02)
 
 
-def moustache_on(m, mat, y=.0, w=.2):
+def moustache_on(m, mat, y=.0, w=.2, bushy=1.0):
     from .people import _chain
     z = .46
 
     def field(P):
         d = 9
         for k in (-1, 1):
-            d = np.minimum(d, _chain(P, [(k*.03, y+.02, z), (k*w*.55, y+.02, z-.01), (k*w, y-.05, z-.06), (k*w*1.25, y-.04, z-.1)], (.055, .065, .045, .012)))
+            d = np.minimum(d, _chain(P, [(k*.03, y+.02, z), (k*w*.55, y+.02, z-.01), (k*w, y-.05, z-.06), (k*w*1.25, y-.04, z-.1)], tuple(bushy*r for r in (.055, .065, .045, .012))))
         return d
-    _add(m, field, (-w*1.25-.08, y-.15, z-.22), (w*1.25+.08, y+.13, z+.12), mat, .012)
+    _add(m, field, (-w*1.25-.08, y-.17, z-.22), (w*1.25+.08, y+.14, z+.14), mat, .012)
 
 
 def glasses(m, mat=INKY, y=.2, r=.15, thick=.024, round_=True):

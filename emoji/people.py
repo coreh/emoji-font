@@ -90,8 +90,8 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
             if style is None and who == "w":                # something to tell them apart
                 for k in (-1, 1):
                     m.ball(k*.47, .06, .06, .05, "gold")
-            if style is None and who == "m":                # a goatee
-                m.ball(0, -.19, .24, (.13, .1, .1), HAIR[int(tone[-1])])
+            if style is None and who == "m":
+                moustache_on(m, HAIR[int(tone[-1])], .04, bushy=1.25)
 
 
 # The bare hair components: a head wearing just that hair.
