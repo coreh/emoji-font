@@ -58,16 +58,13 @@ def setup():
 def work(keys, blend, out_dir="png"):
     import traceback
     bad = 0
-    for i, k in enumerate(keys):
-        if i:
-            time.sleep(.6)            # give waiting processes a turn at the slot just released
-        with slot():
-            try:
-                draw(k, blend, ROOT/"build"/out_dir)
-            except Exception:
-                bad = 1
-                print(f"FAILED {k} {''.join(chr(int(c, 16)) for c in k.split('-'))}", file=sys.stderr)
-                traceback.print_exc(limit=-4)
+    for k in keys:
+        try:
+            draw(k, blend, ROOT/"build"/out_dir)
+        except Exception:
+            bad = 1
+            print(f"FAILED {k} {''.join(chr(int(c, 16)) for c in k.split('-'))}", file=sys.stderr)
+            traceback.print_exc(limit=-4)
     sys.exit(bad)
 
 
@@ -135,7 +132,7 @@ def main():
     ap.add_argument("--missing", action="store_true")
     ap.add_argument("--module")
     ap.add_argument("--library", action="store_true")
-        ap.add_argument("-j", type=int, help="worker processes (each needs about 600 MB); default 1 per core, 2 for drafts")
+    ap.add_argument("-j", type=int, help="worker processes (each needs about 600 MB); default 1 per core, 2 for drafts")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
     if a.library:
