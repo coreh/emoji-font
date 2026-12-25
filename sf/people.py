@@ -23,6 +23,23 @@ def shade(c, x=0, y=0, s=1.0, z=0.0, mat=SHADE):
     c.depth -= z
 
 
+def whole(c, what, x=0, y=0, s=1.0, z=0.0):
+    """Like draw, for the ear and brain emoji, whose clay does not follow c.at: draws at full size, then shrinks it all."""
+    import bpy
+    old, m, depth = set(c.col.objects), c.m, c.depth
+    k = c._scale
+    c.m, c.depth = (1, 0, 0, 1, 0, 0), 0
+    (REGISTRY[key(what)] if isinstance(what, str) else what)(c)
+    c.m, c.depth = m, depth
+    root = bpy.data.objects.new("group", None)
+    c.col.objects.link(root)
+    for ob in list(c.col.objects):
+        if ob not in old and ob is not root and ob.parent is None:
+            ob.parent = root
+    root.scale = (k*s,)*3
+    root.location = (m[0]*x+m[1]*y+m[4], m[2]*x+m[3]*y+m[5], depth+z*k)
+
+
 def waves(m, x, y, radii, a0, a1, mat="blue", r=.05, z=0):
     for q in radii:
         m.tube([(a, b, z) for a, b in arc(x, y, q, q, a0, a1)], r, paint(mat))
@@ -237,15 +254,15 @@ def pair_again(c):
 
 @family(r"person\.and\.arrow\.left\.and\.arrow\.right(\.outward)?")
 def spread_out(c, m):
-    shade(c, 0, -.14, .84)
-    g = arrow([(-.3, 0), (.08, 0)], .16, .44, .32)
-    k = Model(c, 0, .16, .25, TILT, 1)
+    shade(c, 0, -.14, .76)
+    g = arrow([(-.26, 0), (.06, 0)], .17, .44, .3)
+    k = Model(c, 0, .08, .25, TILT, 1)
     for s in (-1, 1):
         a = g if s > 0 else mirrored(g)
         if m[1]:
-            k.slab(moved(a, s*.68, 0, 1.12), .2, paint("green"), bevel=.06)
+            k.slab(moved(a, s*.69, 0, 1.0), .2, paint("green"), bevel=.06)
         else:
-            k.slab(moved(mirrored(a), s*.72, 0, 1.12), .2, paint("green"), bevel=.06)
+            k.slab(moved(mirrored(a), s*.7, 0, 1.0), .2, paint("green"), bevel=.06)
 
 
 @symbol("person.and.background.dotted")
@@ -255,7 +272,7 @@ def before_dots(c):
         for j in range(9):
             x, y = (i-4)*.225, (j-4)*.21
             r = .075-.045*max(0, max(abs(x)/.9, abs(y)/.84)-.35)
-            m.slab(ell(x, y, r), .1, paint("water"), bevel=.03)
+            m.slab(ell(x, y, r), .1, "water", bevel=.03)
     shade(c, 0, -.16, .74)
 
 
@@ -263,15 +280,15 @@ def before_dots(c):
 def before_stripes(c):
     m = Model(c, 0, 0, -.7, TILT, 1)
     for y in np.linspace(-.8, .8, 6):
-        m.slab(rbox(-.95, y-.055, .95, y+.055, .05), .12, paint("water"), bevel=.04)
+        m.slab(rbox(-.95, y-.055, .95, y+.055, .05), .12, "water", bevel=.04)
     shade(c, 0, -.16, .74)
 
 
 @symbol("person.bust")
 def statue(c):
     marble = T("#E4E2EC", "#A9A8C6", "#FFFFFF", "#77769C")
-    shade(c, 0, .2, .74, mat=marble)
-    m = Gear(c, 0, -.7, 0, (10, 0, 0))
+    shade(c, 0, .24, .72, mat=marble)
+    m = Gear(c, 0, -.64, 0, (10, 0, 0))
     m.lathe([(.2, -.02), (.16, .1), (.2, .24)], marble, smooth=60)
     m.box(0, -.12, 0, 1.0, .2, .6, "gold", .03)
     m.box(0, -.26, 0, 1.2, .14, .7, T("#8A8FB4"), .03)
@@ -314,7 +331,7 @@ def loudspeaker_box(m, x, y, k):
 def spatial(c, m):
     stereo, deep = m[1], m[2]
     shade(c, 0, -.12 if not deep else -.2, .74 if stereo or deep else .84)
-    k = Gear(c, 0, 0, .3)
+    k = Gear(c, 0, 0, 0)
     if stereo:
         for s in (-1, 1):
             loudspeaker_box(k, s*.8, .62 if not deep else -.02, s)
@@ -330,27 +347,7 @@ def spatial(c, m):
             waves(k, 0, .04, (.62, .84), 58, 122, r=.045)
 
 
-# ---------------------------------------------------------------- shared with you, SharePlay-like, voices
-
-@symbol("shared.with.you", "sharedwithyou")
-def shared(c):
-    m = Gear(c, 0, 0, -.5, TILT, 1)
-    ob = m.slab(rbox(-.72, .16, .16, .84, .14), .2, paint("green"), bevel=.06)
-    m.slab(union(rbox(-.52, .56, -.06, .64, .03), rbox(-.52, .38, -.22, .46, .03)), .05, "white", z=.11, bevel=.015)
-    m.slab(rbox(-.96, -.42, -.46, .04, .12), .2, paint("orange"), z=.1, bevel=.06)
-    m.slab(poly((-.8, -.34), (-.8, -.04), (-.56, -.19), r=.02), .05, "white", z=.21, bevel=.015)
-    m.slab(rbox(.44, -.34, .96, .5, .12), .2, paint("water"), z=.1, bevel=.06)
-    m.slab(heart(.7, .08, .17), .06, paint("red"), z=.21, bevel=.02)
-    shade(c, .02, -.24, .72, .2)
-
-
-@symbol("shareplay")
-def together(c):
-    m = Gear(c, 0, 0, 0, TILT, 1)
-    for r, k in ((.64, "blue"), (.88, "green")):
-        waves(m, 0, -.1, (r,), -16, 196, mat=k, r=.06)
-    shade(c, 0, -.18, .66, .1)
-
+# ---------------------------------------------------------------- voices
 
 @symbol("waveform.and.person.filled")
 def voice(c):
@@ -368,7 +365,7 @@ PROFILE = blob((-.28, .86), (.12, .84), (.36, .6), (.4, .36), (.42, .24), (.54, 
 def mind(c, m):
     with c.at(.14, 0, 1.02):
         c.puff(PROFILE, SHADE if m[1] else "lavender", .4)
-        draw(c, "🧠", -.2, .28, .5 if m[1] else .46, .32)
+        whole(c, "🧠", -.2, .28, .5 if m[1] else .46, .32)
 
 
 @symbol("eyes.inverse")
@@ -423,7 +420,7 @@ def moustache_(c):
     Gear(c, 0, 0, 0, (0, -10, 0), 1).pillow(g, "hair", .55)
 
 
-# ---------------------------------------------------------------- accessibility, voice over
+# ---------------------------------------------------------------- accessibility
 
 def access_man():
     return moved(union(ell(0, .62, .17), stroke([(-.6, .28), (0, .2), (.6, .28)], .17), rbox(-.17, -.22, .17, .28, .06),
@@ -433,16 +430,6 @@ def access_man():
 @symbol("accessibility")
 def accessible(c):
     sign(c, access_man(), "blue", shape=disc(.9))
-
-
-@symbol("voiceover")
-def spoken(c):
-    draw(c, accessible, .09, .08, .9)
-    m = Model(c, -.52, -.5, .8, (-5, 8, 0), .46)
-    m.slab(ell(0, 0, 1), .3, "white", bevel=.08)
-    m.slab(ell(0, 0, .86), .3, paint("dark"), z=.08, bevel=.08)
-    g = union(rbox(-.56, -.18, -.28, .18, .04), poly((-.36, -.14), (-.36, .14), (.0, .44), (.0, -.44), r=.04), *[stroke(arc(-.1, 0, r, r, -42, 42), .11) for r in (.36, .58)])
-    m.slab(g, .16, white_on("slate"), z=.27, bevel=.04)
 
 
 # ---------------------------------------------------------------- hands
@@ -457,7 +444,7 @@ def pointer(c, x=.12, y=-.2, s=.9, z=0):
 
 def tip(x=.12, y=-.2, s=.9):
     """Where the finger of `pointer` ends."""
-    return x-.44*1.1*s, y+.96*1.02*s
+    return x-.68*s, y+.79*s
 
 
 symbol("hand.point.up.left")(lambda c: pointer(c, .16, -.26, 1.0))
@@ -465,7 +452,7 @@ symbol("hand.point.up.left")(lambda c: pointer(c, .16, -.26, 1.0))
 
 @symbol("hand.point.up.left.and.text")
 def beside_text(c):
-    pointer(c, .3, -.24, .84)
+    pointer(c, .38, -.24, .84)
     m = Model(c, 0, 0, -.6, TILT)
     for y, x1 in ((.72, -.44), (.44, -.36), (.16, -.3), (-.12, -.3)):
         m.slab(rbox(-.92, y-.06, x1, y+.06, .05), .16, paint("blue"), bevel=.05)
@@ -473,8 +460,8 @@ def beside_text(c):
 
 @symbol("hand.rays")
 def snappy(c):
-    pointer(c, .2, -.32, .86)
-    x, y = tip(.2, -.32, .86)
+    pointer(c, .44, -.34, .86)
+    x, y = tip(.44, -.34, .86)
     m = Model(c, x, y, -.2)
     for a in (30, 75, 120, 165, 210):
         t = math.radians(a)
@@ -483,8 +470,8 @@ def snappy(c):
 
 @symbol("hand.tap")
 def tapping(c):
-    pointer(c, .2, -.32, .86)
-    x, y = tip(.2, -.32, .86)
+    pointer(c, .44, -.34, .86)
+    x, y = tip(.44, -.34, .86)
     Model(c, x, y+.0, -.45).slab(ringed(0, 0, .3, .11), .12, paint("blue"), bevel=.04)
 
 
@@ -521,15 +508,15 @@ def palm(c):
 
 @symbol("hand.pinch")
 def pinching(c):
-    hold(c, "skin0", "pinch", .34, -.08, 1.0, (-.95, .3, 0), (-.3, -.95, 0))
+    hold(c, "skin0", "pinch", .28, -.08, .96, (-.95, .3, 0), (-.3, -.95, 0))
     m = Model(c, 0, 0, -.2)
     waves(m, .1, 0, (.98,), 142, 172, r=.045)
     waves(m, .1, 0, (.98,), 192, 222, r=.045)
 
 
 def thumbs(c, down, up):
-    c.hand(down, "thumb", -.36, .34, -.3, (0, 12, -90), .66, mirror=True)
-    c.hand(up, "thumb", .28, -.36, .4, (0, 12, -90), .66)
+    c.hand(down, "thumb", -.38, .36, -.3, (0, 12, -90), .78, mirror=True)
+    c.hand(up, "thumb", .32, -.4, .4, (0, 12, -90), .78)
 
 
 symbol("hand.thumbsdown.hand.thumbsup")(lambda c: thumbs(c, "skin0", "skin0"))

@@ -8,7 +8,7 @@ from . import SHAPES, SKY, family, flat, resolve, symbol, when
 from .kit import *                                             # noqa: F401,F403
 from .kit import paint
 from .marks import put
-from .people import TILT, waves
+from .people import TILT, waves, whole
 from .shapes import FORMS, ORBIT, inside
 
 RUBBER = T("#4A5070")
@@ -51,7 +51,7 @@ def compose(c):
 
 # ---------------------------------------------------------------- balls and playing fields
 
-symbol("australian.football")(lambda c: oval_ball(c, "red", .98, .66))
+symbol("australian.football")(lambda c: oval_ball(c, "red", 1.04, .72, False))
 
 
 @symbol("cricket.ball")
@@ -78,7 +78,7 @@ def dark_soccer(c):
 
 def bases(c, y=0.0, k=1.0, hot=0):
     m = Gear(c, 0, y, 0, (24, 0, 0), k)
-    m.slab(FORMS["diamond"].buffer(.02) if False else rotated(rbox(-.66, -.66, .66, .66, .08), 45), .14, "green", bevel=.05)
+    m.slab(rotated(rbox(-.66, -.66, .66, .66, .08), 45), .14, "green", bevel=.05)
     m.slab(rotated(rbox(-.52, -.52, .52, .52, .06), 45), .06, T("#D39A5C"), z=.09, bevel=.02)
     for i, (a, b) in enumerate(((.56, .0), (0, .56), (-.56, .0))):
         m.slab(moved(rotated(rbox(-.21, -.21, .21, .21, .04), 45), a, b), .16, "white" if i else "sun", z=.17, bevel=.05)
@@ -111,7 +111,7 @@ def court(c):
 @symbol("hockey.puck")
 def puck(c):
     m = Gear(c, 0, 0, 0, (32, 0, 0), .93)
-    m.lathe([(.96, -.26), (1.0, -.2), (1.0, .2), (.96, .26), (.01, .26)][::1], T("#3A3E54"), bevel=.02, n=110)
+    m.lathe([(.96, -.26), (1.0, -.2), (1.0, .2), (.96, .26), (.01, .26)], T("#3A3E54"), bevel=.02, n=110)
     m.ring(0, .26, 0, .74, .02, RUBBER)
 
 
@@ -199,8 +199,9 @@ def vial(c):
 @symbol("pills")
 def pills(c):
     m = Gear(c, -.18, .2, 0, (0, 0, 45), 1)
-    m.turned((0, 0, 0), (0, 1, 0), [(.01, -.72), (.2, -.66), (.32, -.5), (.34, 0)], "sun", smooth=80, bevel=0)
-    m.turned((0, 0, 0), (0, 1, 0), [(.355, -.02), (.355, .5), (.33, .52), (.2, .68), (.01, .74)], "red", smooth=80, bevel=0)
+    t = np.linspace(0, math.pi/2, 14)
+    m.lathe([(.34*math.sin(q)+1e-3, -.44-.34*math.cos(q)) for q in t]+[(.34, 0)], "sun", smooth=80, bevel=0)
+    m.lathe([(.355, -.02)]+[(.355*math.cos(q)+1e-3, .44+.355*math.sin(q)) for q in t], "red", smooth=80, bevel=0)
     q = Gear(c, .5, -.5, .3, (46, 0, 20), .44)
     q.lathe([(.9, -.2), (1.0, -.1), (1.0, .1), (.9, .2), (.01, .22)], "white", bevel=.04)
     q.box(0, .21, 0, 1.7, .03, .09, T("#A9B4D6"), .01)
@@ -213,7 +214,7 @@ def fever(c):
     m.slab(g, .3, "white", bevel=.12)
     m.rod((0, -.76, 0), (0, -1.12, 0), .075, "steel"); m.ball(0, -1.12, 0, .075, "steel")
     m.slab(rbox(-.15, .1, .15, .68, .05), .05, T("#BFE2C4"), z=.145, bevel=.015)
-    m.slab(rotated(moved(text("38", 0, 0, .19), 0, 0), -90, (0, 0)) if False else moved(rotated(text("38", 0, 0, .2), 90), 0, .39), .03, "dark", z=.17, bevel=.005)
+    m.slab(moved(rotated(text("38", 0, 0, .2), 90), 0, .39), .03, "dark", z=.17, bevel=.005)
     m.rod((0, .88, .12), (0, .88, .19), .1, "red")
 
 
@@ -222,12 +223,9 @@ def inhaler(c):
     m = Gear(c, -.02, 0, 0, (6, -24, 0), 1)
     body = union(affinity.rotate(rbox(-.3, -.5, .3, .56, .1), 14, origin=(0, 0)), affinity.rotate(rbox(-.2, -.84, .74, -.4, .1), -12, origin=(0, -.6)))
     m.slab(soften(body, .03), .56, "blue", bevel=.13)
-    k = Gear(c, 0, 0, 0, (6, -24, 0), 1)
     a = Vector((-.13, .5, 0)); d = Vector((-math.sin(R(14)), math.cos(R(14)), 0))
     m.rod(a, a+d*.36, .23, "steel", bevel=.04)
     m.rod(a+d*.34, a+d*.42, .15, "steel", bevel=.02)
-    e = Vector((math.cos(R(-12)), math.sin(R(-12)), 0))
-    p = Vector((.66, -.78, 0))
     m.slab(affinity.rotate(rbox(.7, -.86, .92, -.42, .06), -12, origin=(0, -.6)), .5, "sun", bevel=.1)
     m.slab(affinity.rotate(rbox(-.18, -.2, .18, .3, .05), 14, origin=(0, 0)), .06, "white", z=.28, bevel=.02)
 
@@ -248,7 +246,6 @@ def drip(c):
 @symbol("blood.pressure.cuff")
 def pressure(c):
     m = Gear(c, .2, .2, 0, (16, -20, 0), .98)
-    a = np.linspace(-150, 200, 60)
     m.band([(.5*math.cos(R(t)), 0, .5*math.sin(R(t))) for t in np.linspace(60, 420, 72)], 1.1, "blue", .1, up=(0, 1, 0))
     m.band([(.57*math.cos(R(t)), 0, .57*math.sin(R(t))) for t in np.linspace(62, 118, 20)], 1.12, "indigo", .06, up=(0, 1, 0))
     m.slab(rbox(-.12, -.2, .12, .2, .04), .04, "white", loc=(-.06, 0, .6), bevel=.012)
@@ -283,7 +280,7 @@ def tubes(c):
 
 # ---------------------------------------------------------------- drops
 
-DROP = drop(0, 0, .8) if False else union(ell(0, -.3, .58), poly((-.54, -.1), (0, .95), (.54, -.1), r=.02)).buffer(.03).buffer(-.03)
+DROP = union(ell(0, -.3, .58), poly((-.54, -.1), (0, .95), (.54, -.1), r=.02)).buffer(.03).buffer(-.03)
 
 
 @symbol("drop.degreesign")
@@ -327,7 +324,7 @@ def gearbox_oil(c):
 
 @symbol("ear.and.waveform")
 def hearing(c):
-    draw(c, "👂", -.4, 0, .88)
+    whole(c, "👂", -.4, 0, .88)
     m = Model(c, .56, 0, .1, TILT)
     for x, h in ((-.24, .24), (-.04, .56), (.16, .34), (.36, .16)):
         m.slab(rbox(x-.06, -h, x+.06, h, .055), .2, paint("blue"), bevel=.05)
@@ -335,7 +332,7 @@ def hearing(c):
 
 @symbol("hearingdevice.and.signal.meter")
 def hearing_signal(c):
-    draw(c, "🦻", .22, 0, .92)
+    whole(c, "🦻", .22, 0, .92)
     m = Model(c, -.76, 0, .1)
     for i, k in enumerate(("grey", "green", "green", "green")):
         m.ball(0, .6-i*.4, 0, .125, paint(k))
@@ -370,8 +367,9 @@ def headphones_level(c):
 
 @symbol("headset")
 def headset(c):
-    headphones(c, mic=True)
-    m = Gear(c, 0, -.04, 0, (4, -20, 0), 1)
+    with c.at(0, .06, .92):
+        headphones(c, mic=True)
+    m = Gear(c, 0, .023, 0, (4, -20, 0), .92)
     m.tube([(x, y, z) for x, y, z in np.c_[spline([(.74, -.5), (.72, -.78), (.46, -.92), (.16, -.9)], n=12), np.linspace(.1, .4, 37)]], .04, "dark")
     m.ball(.1, -.9, .42, (.17, .1, .11), "red")
 
@@ -401,7 +399,7 @@ def earbud(c, k, x=0.0, y=0.0, s=1.0, kind="stem", z=0.0):
         m.rod((-k*.12, -.84, 0), (-k*.12, -.95, 0), .13, "steel")
         o, r = Vector((k*.2, .48, .22)), 1.06 if big else .82
     d = Vector((k*.86, 0, .5)).normalized()
-    m.turned(o, o+d, [(.24*r, -.1), (.36*r, .0), (.4*r, .12), (.36*r, .28), (.22*r, .4), (.15*r, .42)][0 if big or kind == "ball" else 0:], TIP if big or kind == "ball" else "white", smooth=70)
+    m.turned(o, o+d, [(max(a, .01), b) for a, b in spline([(.24*r, -.1), (.36*r, .0), (.4*r, .12), (.36*r, .28), (.22*r, .4), (.15*r, .42)], n=6)], TIP if big or kind == "ball" else "white", smooth=70, bevel=0)
     m.turned(o+d*.42*1, o+d*1.42, [(.13*r, -.03), (.13*r, .012), (.01, .014)], "steel" if big or kind == "ball" else TIP, bevel=.004)
 
 
@@ -415,11 +413,11 @@ for _n, (_kind, _dx) in KINDS.items():
 @symbol("earbuds.case")
 def bud_case(c):
     m = Gear(c, 0, 0, 0, (14, -18, 0), 1)
-    f = rbox(-.86, -.62, .86, .62, .34)
-    m.slab(f, .74, "blue", bevel=.24)
-    m.slab(f.buffer(.012).intersection(rbox(-1, .14, 1, .19, .001)), .76, "indigo", bevel=.01)
-    m.box(0, .02, .36, .36, .12, .06, "indigo", .03)
-    m.ball(0, -.26, .36, .055, "green")
+    f = lambda P: roundbox(P, (0, 0, 0), (.86, .62, .4), .3)
+    m.clay(f, (-.92, -.68, -.46), (.92, .68, .46), "blue", .022)
+    m.clay(lambda P: smax(f(P)-.014, np.abs(P[..., 1]-.17)-.028, .01), (-.92, .1, -.46), (.92, .24, .46), "indigo", .014)
+    m.box(0, .0, .4, .36, .12, .06, "indigo", .03)
+    m.ball(0, -.26, .4, .055, "green")
 
 
 # ---------------------------------------------------------------- waveforms and heartbeats
@@ -452,14 +450,14 @@ def dictate(c):
 
 @symbol("waveform.path.ecg.text")
 def ecg_text(c):
-    glyph(c, [(moved(ECG, 0, .34, 1.1), "red"), (union(rbox(-.8, -.52, .8, -.36, .07), rbox(-.8, -.86, .3, -.7, .07)), "blue")])
+    glyph(c, [(moved(ECG, 0, .36, .98), "red"), (union(rbox(-.8, -.52, .8, -.36, .07), rbox(-.8, -.86, .3, -.7, .07)), "blue")])
 
 
-def ecg_marks(y=.3, s=.62):
+def ecg_marks(y, s):
     return [(moved(ECG, 0, y, s*.86), "#E03A2C"), (union(rbox(-.42, -.2, .42, -.11, .04), rbox(-.42, -.4, .42, -.31, .04), rbox(-.42, -.6, .16, -.51, .04)), "#8E9AB8")]
 
 
-symbol("waveform.path.ecg.text.page", "ecg.text.page")(lambda c: page(c, ecg_marks(.32, .86)))
+symbol("waveform.path.ecg.text.page", "ecg.text.page")(lambda c: page(c, ecg_marks(.2, .72)))
 
 
 @symbol("waveform.path.ecg.text.clipboard")
@@ -467,7 +465,7 @@ def chart_board(c):
     m = Gear(c, 0, -.04, 0, (4, -14, 0), 1)
     m.box(0, 0, 0, 1.44, 1.76, .12, "crust", .06)
     ob = m.slab(rbox(-.6, -.78, .6, .72, .03), .04, "white", z=.08, bevel=.01)
-    m.print(ob, ecg_marks(.24, .82))
+    m.print(ob, ecg_marks(.18, .74))
     m.slab(union(rbox(-.36, .7, .36, .9, .06), rbox(-.16, .8, .16, 1.02, .08)).difference(ell(0, .93, .05)), .14, "steel", z=.12, bevel=.04)
 
 
@@ -478,15 +476,14 @@ def bag(c, mat, strap, trim=None):
 
     def f(P):
         d = roundbox(P, (0, -.06, 0), (.9, .42, .36), .3)
-        return d+.0*P[..., 0]
+        return d
     m.clay(f, (-1, -.6, -.5), (1, .5, .5), mat, .022)
     for k in (-1, 1):
-        q = [(k*.36, -.46), (k*.36, .3)]
         m.band([(k*.36, y, z) for y, z in ((-.44, .34), (-.3, .385), (0, .385), (.22, .36), (.36, .22))], .13, strap, .05, up=(1, 0, 0))
         m.rod((k*.895, -.06, 0), (k*.92, -.06, 0), .24, trim or strap)
     m.tube([(x, y, .24) for x, y in spline([(-.36, .3), (-.32, .7), (-.14, .84), (.14, .84), (.32, .7), (.36, .3)], n=10)], .055, strap)
-    m.tube([(x, .36, .0) for x in np.linspace(-.74, .74, 12)], .03, "steel")
-    m.ball(.6, .38, .03, .06, "gold")
+    m.tube([(x, .36, .0) for x in np.linspace(-.54, .54, 12)], .03, "steel")
+    m.ball(.5, .37, .04, .05, "gold")
     return m
 
 
@@ -514,8 +511,8 @@ def jacket(c):
             c.puff(poly((.02, .5), (.1, .92), (.3, .9), (.42, .6), (.2, .36), r=.03), "indigo", .5)
             c.line([(.2, -.2), (.4, -.42)], line, .04)
     m = Model(c)
-    m.box(0, -.18, .22, .05, 1.1, .05, "steel", .015)
-    m.box(0, .3, .27, .09, .16, .05, "gold", .02)
+    m.tube([(0, y, .4) for y in np.linspace(-.82, .42, 12)], .035, "steel")
+    m.box(0, .34, .43, .1, .18, .06, "gold", .02)
 
 
 def trolley(c, mat="red", x=0.0, y=0.0, s=1.0, z=0.0):
@@ -561,7 +558,7 @@ def baggage_cart(c):
     for x in (-.4, .56):
         for z in (-.24, .24):
             m.rod((x, -.82, z-.05), (x, -.82, z+.05), .13, "dark")
-    draw(c, "🧳", .14, .1, .7, .1)
+    draw(c, "🧳", .14, .05, .7, .1)
 
 
 @symbol("wallet.bifold", "wallet")
@@ -616,8 +613,8 @@ def mug(c):
 
 @symbol("cup.and.heat.waves")
 def hot_cup(c):
-    draw(c, "☕", 0, -.22, .86)
-    m = Gear(c, -.06, 0, .3)
+    draw(c, mug, .0, -.34, .64)
+    m = Gear(c, -.08, .02, .3)
     for x in (-.32, 0, .32):
         p = spline([(x, .3), (x-.1, .48), (x+.1, .7), (x, .92)], n=10)
         m.tube([(a, b, 0) for a, b in p], list(.02+.035*np.sin(np.linspace(0, math.pi, len(p)))), paint("orange"))
@@ -712,7 +709,6 @@ def pollen(c):
 def laurel(c, k, x=0.0, s=1.0):
     """k = -1: the branch on the left of a wreath."""
     m = Gear(c, x, 0, 0, (0, 0, 0), s)
-    path = lambda t: np.array((k*(.62-.68*(1-math.sin(math.pi*(.5+t*.5))) if t >= 0 else .62), 0))
     pts = [(k*.62*math.cos(a)-k*.2, .92*math.sin(a)) for a in np.linspace(R(-78), R(66), 40)]
     m.tube([(a, b, 0) for a, b in pts], list(np.linspace(.04, .02, 40)), "gold")
     for i, t in enumerate(np.linspace(4, 37, 7)):
@@ -722,32 +718,34 @@ def laurel(c, k, x=0.0, s=1.0):
             g = blob((0, 0), (.1, .14), (.07, .3), (0, .4), (-.07, .3), (-.1, .14))
             m.pillow(moved(rotated(g, a+side*38), p[0], p[1]), "gold", .45, loc=(0, 0, .02))
     g = blob((0, 0), (.09, .14), (.06, .26), (0, .34), (-.06, .26), (-.09, .14))
-    m.pillow(moved(rotated(g, -k*-28 if False else k*32), *pts[-1]), "gold", .45, loc=(0, 0, .02))
+    m.pillow(moved(rotated(g, k*32), *pts[-1]), "gold", .45, loc=(0, 0, .02))
 
 
-symbol("laurel.leading")(lambda c: laurel(c, -1, .16))
-symbol("laurel.trailing")(lambda c: laurel(c, 1, -.16))
-symbol("laurel.leading.laurel.trailing")(lambda c: [laurel(c, k, k*.44, .92) for k in (-1, 1)])
+symbol("laurel.leading")(lambda c: laurel(c, -1, .16, .9))
+symbol("laurel.trailing")(lambda c: laurel(c, 1, -.16, .9))
+symbol("laurel.leading.laurel.trailing")(lambda c: [laurel(c, k, k*.43, .86) for k in (-1, 1)])
 
 
 @symbol("fossil.shell")
 def ammonite(c):
     m = Gear(c, .02, 0, 0, (0, -12, 0), 1)
     k = T("#C49A66")
-    t = np.linspace(0, 5.2*math.pi, 260)
+    t = np.linspace(0, 5.2*math.pi, 2601)
     r = .055*np.exp(t*.155)
     x, y = r*np.cos(t-.3), r*np.sin(t-.3)
     w = .27*r+.012
     pts = np.c_[x, y, 0*x]
     from scipy.spatial import cKDTree
-    tree = cKDTree(pts)
+    turn = 1000                                                        # one tree per whorl, so that neighbours meet in a clean groove
+    whorls = [(cKDTree(pts[i:i+turn+1]), slice(i, i+turn+1)) for i in range(0, len(t)-1, turn)]
 
     def f(P):
-        Q = P.reshape(-1, 3)
-        d, i = tree.query(Q, k=6)
-        rib = 1+.09*np.sin(t[i]*9)
-        e = (d-(w[i]*1.75)*rib).min(1)
-        return e.reshape(P.shape[:-1])
+        Q, out = P.reshape(-1, 3), None
+        for tree, part in whorls:
+            d, i = tree.query(Q)
+            e = d-w[part][i]*1.75*(1+.1*np.sqrt(np.abs(np.sin(t[part][i]*5))))
+            out = e if out is None else smin(out, e, .015)
+        return out.reshape(P.shape[:-1])
     m.clay(f, (-1, -1, -.55), (1.05, 1, .55), k, .02)
 
 
@@ -851,4 +849,4 @@ def tagged(c, m):
     k.slab(ringed(0, 0, .58, .08), .26, paint("blue"), bevel=.05)
     for a in (0, 180):
         waves(k, 0, 0, (.78, .97), a-34, a+34, r=.045)
-    seat(c, resolve(m[1]), 0, 0, .42, .12)
+    seat(c, resolve(m[1]), 0, 0, .42, .2)
