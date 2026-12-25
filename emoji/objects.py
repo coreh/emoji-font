@@ -1,10 +1,11 @@
+from emojikit.palette import tint
 from emojikit.palette import INK, LINES, WHITE
 from emojikit.parts import *
 from emojikit.shapes import *
 from emojikit import props
 from . import emoji
 
-for _ch, _mat in {"❤": "red", "🧡": "orange", "💛": "gold", "💚": "green", "💙": "blue", "💜": "purple", "🖤": "dark", "🤍": "white"}.items():
+for _ch, _mat in {"❤": "red", "🧡": "orange", "💛": "gold", "💚": "green", "💙": tint("#3F78EA"), "💜": "purple", "🖤": "dark", "🤍": "white"}.items():
     emoji(_ch)(lambda c, m=_mat: heart_shape(c, 0, -.02, .9, mat=m))
 
 @emoji("💔")
