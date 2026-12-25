@@ -253,20 +253,8 @@ def envelope(c):
 
 
 def rose(c):
-    m = Model(c, 0, .02, 0, (10, 0, 6), .98)
-    p = spline([(.0, .1), (.03, -.4), (-.05, -.96)])
-    m.tube([(a, b, 0) for a, b in p], .045, "green")
-    for k, y in ((1, -.62), (-1, -.4)):
-        leaf = blob((0, 0), (.2, .17), (.56, .24), (.4, -.02), (.18, -.08))
-        m.slab(affinity.scale(leaf, k, 1, origin=(0, 0)), .07, "green", loc=(0, y, .04), rot=(-25, k*12, 0), bevel=.034)
-    m.ball(0, .4, 0, (.26, .42, .26), "red")
-    for i in range(5):                          # overlapping petals around the bud
-        t = math.radians(90 + 72*i)
-        m.ball(.17*math.cos(t), .4, .17*math.sin(t), (.27, .42, .1), "red", (-12, 90-math.degrees(t), 0))
-    for i in range(5):
-        t = math.radians(54 + 72*i)
-        m.ball(.24*math.cos(t), .3, .24*math.sin(t), (.3, .34, .08), "red", (-20, 90-math.degrees(t), 0))
-    m.ball(0, .02, 0, (.22, .09, .22), "green")
+    from . import kitchen
+    kitchen.rose(c)
 
 
 def note(c):
@@ -295,3 +283,125 @@ def sun(c):
     for i in range(8):
         t = i*45
         m.lathe([(.12, .62), (.012, .94)], "red", rot=(0, 0, t), bevel=.02, smooth=60)
+
+
+# ---------------------------------------------------------------- worn on a smiley (head radius .88)
+
+def front(x, y, r=.88):
+    """Depth of the head's surface at (x, y)."""
+    return math.sqrt(max(r*r - x*x - y*y, 0))
+
+
+def smoke(c, lumps, mat="white", k=.05, step=.02):
+    """One billowing solid from soft balls [(x, y, z, radius), ...]: steam, breath, dust, clouds of any shape."""
+    from .places import melt, solid
+    b = np.array(lumps, float)
+
+    def f(P):
+        return melt([np.linalg.norm(P-p[:3], axis=-1) - p[3] for p in b], k)
+    m = Model(c)
+    solid(m, f, (b[:, :3]-b[:, 3:]).min(0)-.05, (b[:, :3]+b[:, 3:]).max(0)+.05, mat, step)
+    return m
+
+
+def wrapped(c, g, h, mat, yaw=0, pitch=0, r=.88):
+    """A flat outline laid around the head like cloth, h thick."""
+    from .places import cap
+    m = Model(c, rot=(-pitch, yaw, 0))
+    cap(m, g, r, h, mat)
+    return m
+
+
+def face_mask(c, mat="blue"):
+    m = Model(c)
+    for s in (-1, 1):                          # ear loops
+        for a, b in (((.42, -.2), (.86, .05)), ((.42, -.56), (.74, -.42))):
+            wrapped(c, stroke([(s*a[0], a[1]), (s*b[0], b[1])], .06), .03, "white")
+    g = blob((-.5, -.13), (-.2, -.1), (0, -.06), (.2, -.1), (.5, -.13), (.53, -.4), (.42, -.66), (.2, -.74), (0, -.76), (-.2, -.74), (-.42, -.66), (-.53, -.4))
+    wrapped(c, g, .09, mat)
+    for y, w in ((-.3, .4), (-.44, .4), (-.58, .34)):
+        p = [(x, y-.02*math.cos(x*3), front(x, y, .975)) for x in np.linspace(-w, w, 24)]
+        m.tube(p, .013, mat)
+
+
+def thermometer(c, x, y, z, rot=(0, 0, 0), s=1.0, level=.5):
+    """Glass tube along +y with its bulb at the origin."""
+    m = Model(c, x, y, z, rot, s)
+    m.tube([(0, .1, 0), (0, 1.15, 0)], .115, "white")
+    m.tube([(0, .1, .08), (0, .15+level, .08)], .055, "red")
+    for i in range(5):
+        m.tube([(.02, .42+i*.15, .112), (.075, .42+i*.15, .09)], .012, "steel")
+    m.ball(0, 0, 0, .15, "red")
+
+
+def zipper(c, w=.54, y=-.42, sag=.05, n=8, r=.9):
+    """Closed zip along the mouth, with the pull hanging at the right."""
+    at = lambda x: (x, y - sag*(1-(x/w)**2))
+    m = Model(c)
+    m.tube([(*at(x), front(*at(x), r)-.01) for x in np.linspace(-w, w, 30)], .03, "dark")
+    for i, x in enumerate(np.linspace(-w, w-.08, n)):
+        a, b = at(x)
+        k = 1 if i % 2 else -1
+        m.box(a, b+k*.05, front(a, b, r)+.01, .115, .18, .1, "steel", .025, (0, math.degrees(math.asin(a/r)), 0))
+    a, b = at(w)
+    z = front(a, b, r)+.04
+    m.box(a, b, z, .2, .22, .16, "gold", .05, (0, 34, 0))
+    p = Model(c, a+.02, b-.02, z+.1, (0, 24, 26), 1)
+    p.slab(rbox(-.09, -.4, .09, .06, .07).difference(rbox(-.04, -.33, .04, -.17, .035)), .06, "gold", bevel=.02)
+
+
+def spectacles(c, yaw=0, r=.27, mat="dark", x=.35, y=.14, w=.045, lens=None, squarish=False):
+    """Round (or squarish) glasses, open unless given a lens colour. Returns the posed Model."""
+    m = Model(c, rot=(0, yaw, 0))
+    for k in (-1, 1):
+        g = rbox(-r*1.08, -r*.86, r*1.08, r*.86, r*.42) if squarish else ell(0, 0, r)
+        f = g.buffer(w*.5).difference(g.buffer(-w*1.1))
+        m.slab(f, .085, mat, loc=(k*x, y, .86), rot=(0, k*14, 0), bevel=.035)
+        if lens:
+            m.slab(g, .02, glass(lens, .1), loc=(k*x, y, .85), rot=(0, k*14, 0), bevel=.008)
+        e = x + r*(1.04 if squarish else .98)
+        m.tube([(k*e, y+.06, .8), (k*(e+.14), y+.08, .6), (k*.86, y+.08, .3), (k*.89, y+.06, 0)], w*.62, mat)
+    b = x - r*(1.06 if squarish else .98)
+    m.tube([(-b, y+.05, .92), (0, y+.09, .95), (b, y+.05, .92)], w*.75, mat)
+    return m
+
+
+def monocle(c, x=.36, y=.14, r=.29):
+    m = Model(c)
+    m.slab(ell(0, 0, r+.035).difference(ell(0, 0, r-.035)), .1, "gold", loc=(x, y, .86), rot=(0, 16, 0), bevel=.04)
+    p = spline([(x+r, y-.03), (.8, -.2), (.84, -.5), (.7, -.84)], n=10)
+    for i, (a, b) in enumerate(p[::2]):
+        m.ball(a, b, .7-.5*i/len(p), .036, "gold")
+
+
+def cowboy_hat(c, x=0, y=.6, z=0, s=1.0, mat="hair", rot=(8, 0, 0)):
+    from .places import melt, solid
+    from .sculpt import capsule3, ellipsoid, smax, smin
+    m = Model(c, x, y, z, rot, s)
+
+    def brim(P):
+        lift = .34*np.clip(np.abs(P[..., 0])/.95, 0, 1.2)**2.6
+        Q = P - np.stack([0*lift, lift, 0*lift], -1)
+        d = np.sqrt((Q[..., 0]/.96)**2 + (Q[..., 2]/.9)**2)
+        return smax((d-1)*.9, np.abs(Q[..., 1])-.035, .04)*.8
+
+    def crown(P):
+        t = np.clip((P[..., 1])/.5, 0, 1)
+        d = np.sqrt((P[..., 0]/(.54-.13*t))**2 + (P[..., 2]/(.52-.12*t))**2)*.45 - .45
+        d = smax(d, P[..., 1]-.5, .12)
+        d = smax(d, -.04-P[..., 1], .02)
+        dent = ellipsoid(P, (0, .62, .06), (.15, .2, .5))
+        pinch = np.minimum(ellipsoid(P, (-.36, .52, .36), (.14, .24, .16)), ellipsoid(P, (.36, .52, .36), (.14, .24, .16)))
+        return smax(smax(d, -dent, .08), -pinch, .08)
+    solid(m, brim, (-1.02, -.1, -.95), (1.02, .5, .95), mat)
+    solid(m, crown, (-.6, -.1, -.6), (.6, .56, .6), mat)
+    m.lathe([(.53, .0), (.52, .11)], "coffee", scale=(1.03, 1, 1.0))
+    return m
+
+
+def moustache(c, x=0, y=-.3, z=.9, s=1.0, mat="hairdark", curl=.0, yaw=0):
+    """Two thick tapering tufts. curl lifts the tips."""
+    m = Model(c, x, y, z, (0, yaw, 0), s)
+    for k in (-1, 1):
+        g = blob((0, .07), (k*.16, .1), (k*.34, .0), (k*.5, -.04+curl), (k*.42, -.17+curl*.5), (k*.2, -.17), (0, -.08))
+        m.slab(g, .16, mat, rot=(0, k*20, 0), bevel=.075, loc=(0, 0, -.04))

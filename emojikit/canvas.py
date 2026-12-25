@@ -67,7 +67,7 @@ def outline(scene, width=.0075):
     dg = bpy.context.evaluated_depsgraph_get()
     for ob in [o for o in scene.objects if o.type in ("MESH", "CURVE") and o.active_material]:
         name = ob.active_material.name.split(".")[0]
-        if name not in LINES:
+        if name not in LINES or name in GLASSES:      # a shell would be seen through glass, whose rim darkens by itself
             continue
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
         me.transform(ob.matrix_world)
@@ -160,7 +160,8 @@ def material(name):
         link(color, mix.inputs[6])
         color = mix.outputs[2]
     # Ambient occlusion in the object's own hue: a broad falloff, then a tight crease line.
-    for dist, lo, hi, tint, amount in ((.38, .35, .95, shadow, .9), (.07, .3, .8, linear(LINES[name]), .6)):
+    # Glass skips it: whatever it holds would darken the whole wall.
+    for dist, lo, hi, tint, amount in () if name in GLASSES else ((.38, .35, .95, shadow, .9), (.07, .3, .8, linear(LINES[name]), .6)):
         ao, mr, mix = add("ShaderNodeAmbientOcclusion"), add("ShaderNodeMapRange"), add("ShaderNodeMix")
         ao.samples = 3
         ao.inputs["Distance"].default_value = dist
@@ -179,8 +180,9 @@ def material(name):
     if name in GLASSES:
         b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 1, .08
         face, mr = add("ShaderNodeLayerWeight"), add("ShaderNodeMapRange")
-        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .45, 1
-        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.8, GLASSES[name]+.55)
+        mr.interpolation_type = "SMOOTHSTEP"
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .6, 1
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.85, GLASSES[name]+.45)
         link(face.outputs["Facing"], mr.inputs["Value"])
         link(mr.outputs[0], b.inputs["Alpha"])
     return m
