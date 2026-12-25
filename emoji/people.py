@@ -88,10 +88,15 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
             style = None
         with portrait(c, tone, kw.get("hair"), style, shine=style is None) as m:
             if style is None and who == "w":                # something to tell them apart
-                for k in (-1, 1):
-                    m.ball(k*.47, .06, .06, .05, "gold")
+                earrings(m)
             if style is None and who == "m":
                 moustache_on(m, HAIR[int(tone[-1])], .04, bushy=1.25)
+
+
+def earrings(m):
+    """Small red studs in the lobes of a head whose ears show."""
+    for k in (-1, 1):
+        m.ball(k*.468, .135, .085, .034, tint("#E8344A"))
 
 
 # The bare hair components: a head wearing just that hair.
