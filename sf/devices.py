@@ -408,15 +408,6 @@ def drive_person(c):
     m.slab(union(ell(0, .24, .28), ell(0, -.62, .54, .5)).intersection(disc(.8)), .16, "white", z=.27, bevel=.05)
 
 
-@symbol("externaldrive.badge.timemachine")
-def drive_backup(c):
-    base(c, on_drive)
-    m = Model(c, .54, -.5, .8, (-5, 8, 0), .46)
-    m.slab(disc(1), .3, "white", bevel=.08)
-    m.slab(arrow(arc(0, 0, .74, .74, 130, 400), .2, .6, .4), .2, paint("green"), z=.14, bevel=.05)
-    m.slab(stroke([(0, .42), (0, 0), (.3, -.14)], .17), .1, T(INK), z=.16, bevel=.03)
-
-
 @symbol("externaldrive.connected.to.line.below")
 def drive_line(c):
     on_drive(c, .3, .94)
