@@ -1,7 +1,7 @@
 """Events, medals, sports, games and crafts."""
 from emojikit.gear import *
 from emojikit.gear import T
-from emojikit.palette import INK
+from emojikit.palette import INK, LINES
 from emojikit.parts import heart_shape
 from . import emoji
 
@@ -220,7 +220,7 @@ def hina(m, x, robe, under, lady):
     v = poly((x-.13, .22), (x+.13, .22), (x, -.12))
     m.print(ob, [(v.buffer(.1).intersection(rbox(x-.5, -.5, x+.5, .5, .01)), under[0]), (v.buffer(.05), under[1]), (v, "#FFFFFF"),
                  (rbox(x-.5, -.74, x+.5, -.66, .01), under[0]), (union(*[ell(x+a, b, .055) for a, b in ((-.26, -.5), (.27, -.52), (0, -.56), (-.14, -.84), (.16, -.84))]), under[1])])
-    hd = m.ball(x, .42, .08, (.21, .23, .2), "cream" if False else T("#FBE3D0"))
+    hd = m.ball(x, .42, .08, (.21, .23, .2), T("#FBE3D0"))
     m.print(hd, [(union(ell(-.36, -.05, .1, .13), ell(.36, -.05, .1, .13)), INK), (ell(0, -.5, .13, .1), "#D8402E")])
     m.ball(x, .5, -.02, (.25, .24, .22), "hairdark")
     if lady:
@@ -531,7 +531,6 @@ def pin(m, x, y, z, s):
 def bowling(c):
     m = Gear(c, 0, 0, 0, (6, 0, 0))
     pin(m, .22, -.32, -.5, 1.1); pin(m, .68, -.52, -.1, 1.34)
-    pin(m, -.1, -.12, -.7, .98) if False else None
     m.ball(-.3, -.32, .3, .6, "indigo")
     for x, y in ((-.42, .02), (-.22, .06), (-.36, -.16)):
         d = Vector((x+.3, y+.32, 0)); d.z = math.sqrt(.36-d.x**2-d.y**2)
@@ -807,7 +806,6 @@ def sled(c):
     for z in (-.42, -.21, 0, .21, .42):
         m.box(.1, .2, z, 1.84, .07, .16, "red", .025)
     m.tube([(-.92, .16, -.34), (-.92, .16, .34)], .045, "red")
-    p = spline([(-.92, .16, .3), (-1.0, -.1, .5), (-.7, -.34, .7), (-.2, -.3, .74)]) if False else None
 
 
 @emoji("🥌")
@@ -1101,7 +1099,6 @@ def card(c, w=.66, h=.94, mat="white", depth=.07, tilt=(4, -14, 5), marks=(), s=
 @emoji("🃏")
 def joker(c):
     head = ell(0, -.12, .2, .24)
-    hat = lambda k: blob((0, .02), (k*.2, .06), (k*.4, .3), (k*.6, .22), (k*.5, .5), (k*.2, .5), (0, .3))
     hat = lambda k: Polygon(spline([(0, .0), (k*.23, -.02), (k*.34, .12), (k*.5, .02), (k*.46, .34), (k*.24, .46), (0, .3)], closed=True)).buffer(0)
     top = blob((-.16, .1), (-.15, .4), (.04, .66), (.14, .4), (.16, .1))
     collar = poly((-.42, -.5), (-.2, -.36), (0, -.48), (.2, -.36), (.42, -.5), (.2, -.62), (0, -.54), (-.2, -.62), r=.01)
@@ -1144,9 +1141,6 @@ def mask(m, mat, happy, x, y, z, rot, s):
         mouth = Polygon(np.r_[arc(0, -.54, .36, .34, 10, 170), arc(0, -.52, .26, .14, 170, 10)])
         brow = [stroke([(k*.12, .4), (k*.3, .36), (k*.46, .24)], .05) for k in (-1, 1)]
     m.print(ob, [(e(union(*brow)), LINES[mat]), (e(union(*eyes, mouth).buffer(.012)), "#2E1A14")])
-
-
-from emojikit.palette import LINES
 
 
 @emoji("🎭")
@@ -1200,7 +1194,7 @@ def thread(c):
     y = np.linspace(-.62, .62, 14)
     for i, t in enumerate(y):
         m.ring(0, t, 0, .4+.03*math.cos(t*2), .054, "blue", (0, 0, 5 if i % 2 else 2))
-    p = spline([(.34, -.5, .26), (.5, -.62, .3), (.6, -.84, .24), (.76, -.72, .2), (.72, -.9, .2)] ) if False else [(a, b, .3) for a, b in spline([(.3, -.56), (.52, -.6), (.6, -.84), (.76, -.7), (.92, -.84)])]
+    p = [(a, b, .3) for a, b in spline([(.3, -.56), (.52, -.6), (.6, -.84), (.76, -.7), (.92, -.84)])]
     m.tube(p, .03, "blue")
 
 
@@ -1227,7 +1221,7 @@ def yarn(c):
         for i in range(n):
             h = (i-(n-1)/2)*sp
             p = small(ax, h, 72)*(.735+.02*math.sin(i*3)+.012*n % .04)
-            m.tube(p[p[:, 2] > -.35] if False else p, .052, "orange", True)
+            m.tube(p, .052, "orange", True)
     g = Gear(c, 0, 0, .3)
     g.rope([(a, b, 0) for a, b in spline([(-.5, -.5), (-.76, -.78), (-.4, -.9), (.1, -.84), (.5, -.88), (.86, -.74)])], .062, "orange", 16)
 
@@ -1236,11 +1230,8 @@ def yarn(c):
 def knot(c):
     m = Gear(c, 0, 0, 0, (0, 0, 0), 1)
     n = 14
-    p = spline([(-1.12, .2, 0), (-.62, .17, 0), (-.2, .22, 0), (.1, .44, 0), (.42, .4, 0), (.56, 0, 0)][:6] and [(-1.12, .2), (-.62, .17), (-.2, .22), (.1, .44), (.42, .4), (.58, 0), (.42, -.4), (.1, -.44), (-.2, -.22), (-.62, -.17), (-1.12, -.2)], n=n)
-    s = np.linspace(-1, 1, len(p))
+    p = spline([(-1.14, .24), (-.66, .2), (-.3, .22), (.0, .4), (.38, .54), (.68, .36), (.74, 0), (.68, -.36), (.38, -.54), (.0, -.4), (-.3, -.22), (-.66, -.2), (-1.14, -.24)], n=n)
     for k, mat in ((1, "blue"), (-1, "red")):
-        x = p[:, 0]
-        z = .14*np.clip(x/.4, -1, 1) if k == 1 else .14*np.clip(x/.4, -1, 1)
-        zz = z + .1*np.exp(-(x/.2)**2)*np.sign(p[:, 1])
-        q = np.c_[p[:, 0]*k, p[:, 1], zz]
-        m.rope(q, .15, mat, 18, 3)
+        x = p[:, 0]                              # each bight lies over the other rope's two ends
+        z = .15*np.clip(x/.5, -1, 1) + k*.14*np.exp(-(x/.22)**2)*np.sign(p[:, 1])
+        m.rope(np.c_[x*k, p[:, 1], z], .135, mat, 22, 3)

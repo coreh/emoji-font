@@ -142,6 +142,32 @@ class Gear(Model):
         up = up/np.linalg.norm(up, axis=1)[:, None]
         return self.surface(np.stack([p + up*(w*k)[:, None] for k in np.linspace(-.5, .5, 5)]), mat, thick, image)
 
+    def carve(self, mat, front=None, side=None, top=None, depth=1.0, r=.08, holes=(), step=.02, z=0, loc=(0, 0, 0), rot=(0, 0, 0)):
+        """Solid with the given silhouettes: front (x, y), side (z, y), top (x, z); any two or three.
+
+        holes: ellipsoids ((x, y, z), (rx, ry, rz)) scooped out. r rounds the edges where the silhouettes meet.
+        """
+        views = [(field2(g), a, b, g.bounds) for g, a, b in ((front, 0, 1), (side, 2, 1), (top, 0, 2)) if g is not None]
+        lo, hi = np.array([-9., -9, -depth/2]), np.array([9., 9, depth/2])
+        if any(b == 2 or a == 2 for _, a, b, _ in views):
+            lo[2], hi[2] = -9, 9
+        for _, a, b, q in views:
+            lo[a], lo[b], hi[a], hi[b] = max(lo[a], q[0]), max(lo[b], q[1]), min(hi[a], q[2]), min(hi[b], q[3])
+        flat = len(views) == 1
+
+        def f(P):
+            d = None
+            for g, a, b, _ in views:
+                e = g(P[..., a], P[..., b])
+                d = e if d is None else smax(d, e, r)
+            if flat:
+                d = smax(d, np.abs(P[..., 2])-depth/2, r)
+            for at, rad in holes:
+                d = smax(d, -ellipsoid(P, at, rad), .03)
+            return d
+        e = 2*step
+        return self.clay(f, lo-e, hi+e, mat, step, (loc[0], loc[1], loc[2]+z), rot)
+
     def rope(self, pts, r, mat, turns=8, strands=2, closed=False):
         """Twisted strands along a 3D path. mat may be a list, one per strand."""
         p = resample(pts, max(60, int(turns*14)), closed)
@@ -195,6 +221,17 @@ def resample(pts, n, closed=False):
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     t = np.linspace(0, d[-1], n, endpoint=not closed)
     return np.stack([np.interp(t, d, p[:, i]) for i in range(3)], 1)
+
+
+def field2(g, step=.012, pad=.3):
+    """Fast signed distance to a 2D outline, tabulated."""
+    from scipy.ndimage import map_coordinates
+    x0, y0, x1, y1 = g.bounds
+    X, Y = np.meshgrid(np.arange(x0-pad, x1+pad, step), np.arange(y0-pad, y1+pad, step))
+    shapely.prepare(g)
+    p = shapely.points(X, Y)
+    D = shapely.distance(g.boundary, p)*np.where(shapely.contains(g, p), -1, 1)
+    return lambda a, b: map_coordinates(D, [(b-y0+pad)/step, (a-x0+pad)/step], order=1, mode="nearest")
 
 
 def rgba(h, a=255):
@@ -326,7 +363,7 @@ def medal(c, mark, metal="gold", mark_mat=None, tail=("#3E66C8", "#FFFFFF", "#EC
     """Round medal on a V of striped ribbon."""
     m = Gear(c, 0, 0, 0, (0, 0, 0), 1)
     for k in (-1, 1):
-        for i, col in enumerate(tail if k < 0 else tail):
+        for i, col in enumerate(tail):
             o = (i-1)*.115
             g = poly((k*.42+o-.062, .97), (k*.42+o+.062, .97), (k*.06+o+.062, .2), (k*.06+o-.062, .2))
             m.slab(g, .06, T(col), z=.02+k*.05, bevel=.01)
