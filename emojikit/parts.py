@@ -68,10 +68,11 @@ def happy_eyes(c, sides="both", up=True, y=EY):
 
 @part
 def closed_eyes(c, sides="both", y=EY, slant=0.0, dy=(0, 0), color=INK):
-    """MSN's shut eye: one short stroke, nearly flat, whose inner end hooks down. slant > 0 droops the outer ends."""
+    """MSN's shut eye: a short, shallow, even arch, lower than happy_eyes. slant > 0 droops the outer ends."""
     for s in _side(sides):
-        o = y + dy[s > 0]
-        c.line(spline([(s*.165, o-.035+slant), (s*.235, o+.045+slant*.7), (s*.36, o+.05), (s*.51, o-.005-slant)]), color, .07, .35)
+        a = np.array(arc(s*EX, y+dy[s > 0]-.03, .175, .105, 12, 168))
+        a[:, 1] -= slant*(a[:, 0]*s-EX)/.175
+        c.line(a, color, .07, .35)
 
 
 @part

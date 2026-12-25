@@ -22,7 +22,7 @@ Goal: MSN Messenger emoticons remade today, at the fidelity and coverage of Appl
 - Faces belong to smileys, animals and things that are faces in Apple's set. Animals use the MSN eye (`eyes(c, ...)`) or a
   small simplified version of it. People are faceless, heads included; a mouth appears only where it is
   the meaning (🙍 🙎 🧛 🧟, kisses). Beards, moustaches, glasses and masks stay.
-- Eyes: open pills where possible. Smiling is `happy_eyes` (the top half of a pill), shut is `closed_eyes` (MSN's wink stroke).
+- Eyes: open pills where possible. Smiling is `happy_eyes` (a gentle arch as wide as the pill), shut is `closed_eyes` (a shallower, even arch).
   Never push a lower lid up into the eye.
 - People without a skin tone are blond. In a pair, one is blond and one brown.
 - Hands: work out whose hand it is. Hands on one's own face show their backs; a raised palm has its thumb towards the body.
