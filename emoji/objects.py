@@ -60,23 +60,6 @@ def envelope(c): props.envelope(c)
 @emoji("🎵")
 def note(c): props.note(c)
 
-@emoji("🐱")
-def cat(c):
-    for s in (-1, 1):
-        c.puff(poly((s*.78, .92), (s*.18, .6), (s*.74, .1), r=.05), "dark", .8)
-        c.puff(poly((s*.66, .74), (s*.36, .56), (s*.64, .32), r=.03), "pink", .6)
-    face = blob((-.42, .62), (0, .56), (.42, .62), (.78, .2), (.74, -.36), (.4, -.74), (0, -.82), (-.4, -.74), (-.74, -.36), (-.78, .2))
-    c.puff(face, "fur", .9)
-    for s in (-1, 1):
-        c.flat(blob((s*.05, .62), (s*.42, .66), (s*.8, .3), (s*.72, -.1), (s*.44, -.08), (s*.14, .2)).intersection(face), "#1E1E26")
-    with c.at(0, -.08, 1.08):
-        eyes(c, (0, -.6), h=.95)
-    c.puff(poly((-.1, -.2), (.1, -.2), (0, -.32), r=.025), "pink")
-    c.line(arc(-.12, -.38, .12, .11, 190, 360), INK, .042); c.line(arc(.12, -.38, .12, .11, 180, 350), INK, .042)
-    for s in (-1, 1):
-        for y0, y1 in ((-.26, -.18), (-.36, -.4)):
-            c.line([(s*.42, y0), (s*.92, y1)], "#30303C", .028, .5)
-
 @emoji("🎂")
 def cake(c): props.cake(c)
 

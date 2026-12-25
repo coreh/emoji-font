@@ -14,6 +14,7 @@ WHITE_FUR = "fur"
 BLACK_FUR = tint("#33343F", "#14141C", "#6A6E86", "#0C0C12")
 GREY = tint("#9AA2BC")
 BROWN = tint("#8E5630")
+GOLDEN, GOLDEN_EAR, GOLDEN_PALE = tint("#F7BC40"), tint("#CC7F22"), tint("#FFEDBB")
 
 
 def black_nose(b, x=0, y=-.2, z=.8, r=(.13, .09, .08), mat="dark"):
@@ -64,12 +65,13 @@ def _dog_face(b, q, eye=(-.11, .06, .14), r=.045):
 @emoji("🐕")
 def dog(c):
     b = Creature(c, VIEW)
-    cream = tint("#F8E2B4")
-    q = _dog(b, None, lift=.12)
+    cream = GOLDEN_PALE
+    q = _dog(b, None, floppy=GOLDEN_EAR, lift=.12, snout=(-.25, -.06), snout_r=(.14, .11))
     q.tail([(0, 0, 0), (.14, .1, 0), (.24, .3, 0), (.12, .46, 0), (-.04, .38, 0), (0, .26, 0)], (.08, .08, .07, .05))
-    b.add(q.sh, tint("#E29C48"), [(oval((-.22, -.12, 0), (.17, .1, .2), frame=q.h), cream), (oval(q.front+(-.24, -.1, 0), (.13, .26, .16)), cream),
+    b.add(q.sh, GOLDEN, [(oval((-.26, -.09, 0), (.2, .13, .2), frame=q.h), cream), (oval(q.front+(-.24, -.1, 0), (.13, .26, .16)), cream),
                                   (spots([q.back+(.17, .34, 0)], .13), cream), (below(.1), cream)])
     _dog_face(b, q)
+    q.collar(b, "red", .5)
     b.done()
 
 
@@ -548,6 +550,13 @@ def _face():
     return Shape("x")
 
 
+def spline_leaf(pts, w):
+    """Brush stroke: full at its start, pointed at its end."""
+    q = np.array(spline(pts, n=6))
+    r = w*np.linspace(1, .15, len(q))
+    return union(*[capsule(tuple(a), tuple(b), ra, rb) for a, b, ra, rb in zip(q, q[1:], r, r[1:])])
+
+
 def _nose(b, sh, y, r, mat="dark", sink=.3, x=0):
     b.ball((x, y, fits(sh, x, y) + r[2]*(1-2*sink)), r, mat)
 
@@ -558,56 +567,90 @@ def _front(c):
 
 @emoji("🐶")
 def dog_face(c):
+    """A golden, floppy-eared companion looking up at you, turned a little aside like MSN's."""
+    b, sh = Creature(c, (6, -15, 0)), _face()
+    sh.ell((0, .2, 0), (.62, .56, .54)).ell((0, -.04, .06), (.56, .44, .48), k=.15)
+    sh.ell((0, -.22, .5), (.4, .3, .34), k=.1)
+    sh.ell((0, -.44, .4), (.24, .16, .24), k=.06)
+    b.add(sh, GOLDEN, [(either(oval((0, -.24, .62), (.5, .33, .5)), oval((0, -.5, .42), (.3, .2, .36))), GOLDEN_PALE)])
+    e = Shape("x")
+    e.tube([(.24, .66, .02), (.54, .62, .06), (.7, .28, .12), (.74, -.14, .14), (.69, -.4, .15)], (.1, .19, .21, .21, .14), both=True, wide=.55)
+    b.add(e, GOLDEN_EAR)
+    neck = Shape("x")
+    neck.cap((0, -.3, -.12), (0, -.72, -.1), .38, .42)
+    neck.cut.box((0, -1.2, 0), (2, .42, 2), .02, k=.05)
+    b.add(neck, GOLDEN)
+    b.wrap(neck, band(-.72, -.58, 1), "red", .05)
+    b.ball((.0, -.76, .42), (.1, .1, .04), "gold")
+    b.ball((0, -.06, .84), (.17, .125, .11), "dark")
+    b.done(.93)
+    k = b.to_canvas([(0, 0, 0), (1, 0, 0)])
+    k = np.linalg.norm(k[1]-k[0])
+    for s, side in ((-1, "left"), (1, "right")):
+        x, y = b.to_canvas((s*.25, .27, fits(sh, s*.25, .27)))[:2]
+        e = .88*k
+        with c.at(x - s*EX*e, y - EY*e, e):
+            eyes(c, (-.35, -.35), side, .92 if s < 0 else 1.0, .95)
+            c.line(arc(s*EX, EY+.27, .13, .08, 35, 145), "#A8631A", .05)
+    x, y = b.to_canvas((0, -.3, .84))[:2]
+    mouth(c, x+.02, y, .125*k, .12*k, .045)
+
+
+@emoji("🐱")
+def cat_face(c):
+    """MSN's black-and-white cat."""
     b, sh = _front(c), _face()
-    cream, ear = tint("#FFF3DA"), tint("#8A4E26")
-    sh.ell((0, .1, 0), (.68, .7, .55)).ell((0, -.34, .2), (.56, .46, .45), k=.15)
-    sh.ell((0, -.34, .5), (.36, .27, .28), k=.1)
-    blaze = drawn(union(ell(0, -.42, .46, .37), poly((-.1, .85), (.1, .85), (.2, -.1), (-.2, -.1), r=.05)))
-    b.add(sh, tint("#F2B04A"), [(blaze, cream)])
-    for s in (-1, 1):
-        e = Shape("x")
-        e.tube([(s*.42, .66, .16), (s*.72, .56, .22), (s*.84, .16, .2), (s*.8, -.18, .18)], (.13, .2, .2, .17), wide=.5)
-        b.add(e, ear)
-    _nose(b, sh, -.2, (.16, .115, .1))
-    b.done(fit=False, y=-.02)
-    face_eyes(c, .3, .13, .82)
-    mouth(c, 0, -.42, .13, .1)
-    with c.at(0, -.5, .5):
-        c.puff(rbox(-.18, -.2, .18, .035, .034).union(rbox(-.18, -.44, .18, -.02, .178)), "pink", .6)
-        c.line([(0, -.04), (0, -.24)], "#B83A58", .035)
+    ink = tint("#34343E")
+    inner = point_ears(sh, (.76, .93), (.16, .54), (.74, .1), inset=.11, depth=.24, r=.06)
+    sh.ell((0, -.02, 0), (.74, .64, .5)).ell((.36, -.26, .08), (.42, .38, .4), k=.15, both=True)
+    sh.ell((.14, -.33, .5), (.19, .15, .16), k=.07, both=True).ell((0, -.52, .4), (.16, .11, .15), k=.06)
+    half = blob((.03, .7), (.4, .95), (1, 1.1), (1.1, .2), (.8, -.14), (.46, -.12), (.16, .16))
+    mask = union(half, affinity.scale(half, -1, 1, origin=(0, 0)))
+    b.add(sh, "white", [(drawn(mask), ink), (inner, PINK)])
+    _nose(b, sh, -.21, (.11, .08, .07), PINK)
+    b.done(fit=False, y=-.03)
+    face_eyes(c, .33, .08, .86)
+    mouth(c, 0, -.36, .12, .1)
+    whiskers(c, .42, -.32, length=.5)
 
 
 @emoji("🦊")
 def fox(c):
     b, sh = _front(c), _face()
     cream, ink = tint("#FFF4E4"), tint("#4A2A22")
-    sh.ell((0, .08, 0), (.66, .56, .45))
-    sh.cap((.26, -.12, .05), (.8, -.3, -.05), .36, .05, k=.14, both=True)
-    sh.cap((0, -.2, .2), (0, -.6, .42), .42, .18, k=.18)
-    inner = point_ears(sh, (.76, .92), (.16, .5), (.72, .1), inset=.1, depth=.24)
-    cheeks = union(poly((0, -.24), (.24, -.1), (.52, -.04), (1.2, -.12), (1.2, -1.2), (0, -1.2), r=.0), poly((0, -.24), (-.24, -.1), (-.52, -.04), (-1.2, -.12), (-1.2, -1.2), (0, -1.2)))
-    b.add(sh, tint("#F5832A"), [(inner, tint("#FFD9B0")), (drawn(cheeks), cream), (both(above(.72), below(-.0, 2)), ink), (above(.76), ink)])
-    _nose(b, sh, -.46, (.12, .09, .08))
-    b.done(fit=False, y=-.06)
-    face_eyes(c, .3, .1, .74)
-    mouth(c, 0, -.62, .09, .07, .036)
+    sh.ell((0, .06, 0), (.68, .54, .45)).ell((.36, -.18, .02), (.42, .32, .34), k=.15, both=True)
+    fur(sh, [(.68, -.12, 0, -12), (.62, -.3, .02, -28), (.48, -.45, .04, -48)], .22, .12, .06)
+    sh.cap((0, -.18, .22), (0, -.44, .48), .36, .22, k=.16)
+    inner = point_ears(sh, (.72, .94), (.14, .46), (.72, .08), inset=.1, depth=.24)
+    side = poly((0, -.2), (.2, -.13), (.46, -.1), (.62, .08), (1.2, .0), (1.2, -1.2), (0, -1.2))
+    cheeks = union(side, affinity.scale(side, -1, 1, origin=(0, 0)))
+    b.add(sh, tint("#F5832A"), [(inner, tint("#FFD9B0")), (drawn(cheeks), cream), (above(.72), ink)])
+    _nose(b, sh, -.3, (.13, .095, .085))
+    b.done(fit=False, y=-.08)
+    face_eyes(c, .3, .1, .78)
+    mouth(c, 0, -.5, .1, .08, .038)
 
 
 @emoji("🦁")
 def lion(c):
     b = _front(c)
-    for n, r0, r1, z, mat, turn in ((13, .72, .95, -.22, tint("#A8451C"), 0), (11, .6, .79, -.02, tint("#D8691F"), 9)):
-        m = Shape("x")
-        m.plate(affinity.scale(tufts(n, r0, r1, turn, soft=.045), 1, 1.04), .4, (0, 0, z), bevel=.19)
+    for n, r0, l, th, z, mat, seed in ((15, .62, .3, .17, -.24, tint("#A8451C"), 1), (13, .5, .27, .16, -.06, tint("#DC6E20"), 4)):
+        m = Shape("x", .03)
+        m.ell((0, -.02, z), (r0, r0, .2))
+        for a in np.linspace(0, 2*math.pi, n, endpoint=False) + math.pi/2:             # locks that sweep down at the sides
+            d, down = np.array((math.cos(a), math.sin(a))), .3*abs(math.cos(a))
+            q = [d*r0*.8, d*(r0+l*.45) - (0, down*.1), d*(r0+l) - (0, down*.45)]
+            m.tube([(x, y-.02, z) for x, y in q], (th, th*.85, .03), k=.03, n=5)
         b.add(m, mat)
     sh = _face()
-    inner = round_ears(sh, .46, .5, .17, .13, .12)
-    sh.ell((0, -.02, .1), (.58, .56, .45)).ell((.17, -.3, .5), (.2, .16, .16), k=.08, both=True).ell((0, -.48, .4), (.18, .12, .16), k=.06)
-    b.add(sh, tint("#FBB936"), [(inner, tint("#A8481C")), (oval((0, -.38, .7), (.4, .24, .5)), tint("#FFF1D2"))])
-    _nose(b, sh, -.17, (.14, .09, .08), tint("#7A3420"))
+    inner = round_ears(sh, .46, .48, .18, .13, .12)
+    sh.ell((0, .02, .1), (.58, .54, .45)).ell((.26, -.24, .16), (.34, .3, .36), k=.12, both=True)
+    sh.ell((.16, -.28, .5), (.21, .17, .17), k=.08, both=True).ell((0, -.48, .4), (.19, .13, .17), k=.06)
+    b.add(sh, tint("#FBB936"), [(inner, tint("#A8481C")), (oval((0, -.38, .7), (.42, .26, .5)), tint("#FFF1D2"))])
+    _nose(b, sh, -.13, (.15, .1, .08), tint("#7A3420"))
     b.done(fit=False)
-    face_eyes(c, .26, .12, .68)
-    mouth(c, 0, -.34, .11, .09)
+    face_eyes(c, .27, .15, .74)
+    mouth(c, 0, -.31, .12, .1)
 
 
 @emoji("🐯")
@@ -617,17 +660,18 @@ def tiger(c):
     inner = round_ears(sh, .56, .58, .26, .16)
     sh.ell((0, .0, 0), (.76, .7, .5)).ell((.36, -.3, .1), (.42, .4, .4), k=.15, both=True)
     sh.ell((.17, -.34, .5), (.21, .17, .17), k=.08, both=True).ell((0, -.54, .38), (.2, .14, .18), k=.08)
-    marks = [ell(0, .54, .27, .05), ell(0, .39, .2, .042), ell(0, .5, .045, .24)]
+    marks = [ell(0, .55, .05, .22)]
     for s in (-1, 1):
-        for y0, y1, x0 in ((.16, .22, .54), (-.08, -.08, .5), (-.32, -.38, .5)):
-            marks.append(poly((s*x0, y0), (s*.95, y1+.09), (s*.95, y1-.07), r=.015))
+        marks += [spline_leaf([(s*.0, .6), (s*.14, .6), (s*.32, .68)], .055), spline_leaf([(0, .44), (s*.12, .44), (s*.24, .5)], .045)]
+        for y0, y1, x0 in ((.2, .3, .52), (.0, .02, .52), (-.2, -.24, .56), (-.42, -.52, .52)):
+            marks.append(poly((s*x0, y0), (s*.72, (y0+y1)/2+.05), (s*.98, y1+.06), (s*.98, y1-.08), (s*.72, (y0+y1)/2-.045), r=.012))
     white = union(ell(0, -.45, .5, .3), ell(-.3, .3, .17, .1, 20), ell(.3, .3, .17, .1, -20))
     b.add(sh, tint("#FBA728"), [(inner, cream), (drawn(white), cream), (both(drawn(union(*marks)), above(-.08, 2)), ink)])
     _nose(b, sh, -.21, (.14, .09, .08), PINK)
     b.done(fit=False, y=-.02)
     face_eyes(c, .31, .08, .74)
     mouth(c, 0, -.38, .13, .1)
-    whiskers(c, .5, -.38, length=.4)
+    whiskers(c, .42, -.36, length=.42)
 
 
 @emoji("🐵")
@@ -695,15 +739,16 @@ def pig_nose(c):
 @emoji("🐭")
 def mouse(c):
     b, sh = _front(c), _face()
-    coat = tint("#B8BCD8")
+    coat, pale = tint("#B8BCD8"), tint("#F4F4FC")
     inner = round_ears(sh, .58, .5, .4, .15, -.12, .68)
-    sh.ell((0, -.14, 0), (.62, .56, .5)).cap((0, -.3, .15), (0, -.56, .45), .36, .16, k=.12)
-    b.add(sh, coat, [(inner, PINK), (oval((0, -.56, .5), (.34, .2, .4)), tint("#F0F1FA"))])
-    _nose(b, sh, -.44, (.12, .09, .09), tint("#F4788E"))
+    sh.ell((0, -.12, 0), (.62, .56, .5)).ell((.24, -.36, .1), (.36, .3, .36), k=.12, both=True)
+    sh.ell((.11, -.44, .48), (.17, .14, .16), k=.07, both=True).ell((0, -.58, .4), (.14, .09, .14), k=.06)
+    b.add(sh, coat, [(inner, PINK), (oval((0, -.5, .6), (.36, .22, .4)), pale)])
+    _nose(b, sh, -.32, (.13, .1, .1), tint("#F4788E"))
     b.done(fit=False)
-    face_eyes(c, .25, -.02, .74)
-    mouth(c, 0, -.6, .085, .07, .036)
-    whiskers(c, .38, -.48, "#5A5E7C", .46)
+    face_eyes(c, .26, .0, .76)
+    mouth(c, 0, -.48, .095, .08, .038)
+    whiskers(c, .34, -.42, "#5A5E7C", .5)
 
 
 @emoji("🐹")
@@ -726,37 +771,42 @@ def hamster(c):
 @emoji("🐰")
 def rabbit(c):
     b, sh = _front(c), _face()
-    coat = tint("#E4E2EE")
-    sh.tube([(.2, .2, -.05), (.28, .62, -.02), (.34, .88, -.02)], (.16, .17, .07), both=True, wide=.6, k=.06)
-    ear = union(capsule((.27, .5), (.33, .84), .085, .03), capsule((-.27, .5), (-.33, .84), .085, .03))
-    sh.ell((0, -.26, 0), (.6, .5, .45)).ell((.28, -.46, .1), (.4, .34, .38), k=.12, both=True)
-    sh.ell((.12, -.5, .46), (.17, .14, .15), k=.06, both=True)
-    b.add(sh, coat, [(both(drawn(ear), above(.0, 2)), PINK), (oval((0, -.6, .55), (.36, .26, .4)), "white")])
-    _nose(b, sh, -.38, (.1, .07, .07), tint("#F4788E"))
+    coat = tint("#B6B2CC")
+    sh.tube([(.2, .2, -.05), (.28, .6, -.02), (.33, .86, -.02)], (.17, .19, .09), both=True, wide=.6, k=.06)
+    ear = union(capsule((.26, .46), (.325, .82), .09, .045), capsule((-.26, .46), (-.325, .82), .09, .045))
+    sh.ell((0, -.24, 0), (.6, .5, .45)).ell((.3, -.46, .1), (.4, .34, .38), k=.12, both=True)
+    sh.ell((.13, -.48, .46), (.19, .15, .17), k=.07, both=True).ell((0, -.66, .38), (.15, .09, .14), k=.06)
+    white = union(poly((-.05, .3), (.05, .3), (.13, -.3), (-.13, -.3), r=.03), ell(0, -.58, .42, .26))
+    b.add(sh, coat, [(both(drawn(ear), above(.0, 2)), PINK), (both(drawn(white), above(0, 2)), "white")])
+    _nose(b, sh, -.35, (.11, .08, .075), tint("#F4788E"))
     b.done(fit=False, y=.02)
-    with c.at(0, -.62):
-        teeth = union(rbox(-.085, -.12, -.004, .05, .025), rbox(.004, -.12, .085, .05, .025))
-        c.puff(teeth, "white", .5)
-    face_eyes(c, .27, -.14, .74)
-    mouth(c, 0, -.52, .1, .085)
-    whiskers(c, .4, -.48, "#6A6C88", .42)
+    tooth = rbox(-.075, -.73, .075, -.57, .03)
+    c.flat(tooth.buffer(.022), "#6A6C88")
+    c.flat(tooth, WHITE)
+    c.line([(0, -.6), (0, -.72)], "#8A8CA8", .02)
+    face_eyes(c, .29, -.1, .78)
+    mouth(c, 0, -.5, .11, .09)
+    whiskers(c, .4, -.46, "#6A6C88", .42)
 
 
 @emoji("🐨")
 def koala(c):
     b, sh = _front(c), _face()
-    coat = tint("#A4A8BE")
-    e = Shape("x", .05)
-    fluff(e, (.66, .32, -.1), (.33, .34, .2), 26, .42, both=True)
-    b.add(e, coat, [(either(oval((.64, .3, .12), (.2, .22, .2)), oval((-.64, .3, .12), (.2, .22, .2))), tint("#F4E6EC"))])
-    sh.ell((0, .06, 0), (.6, .66, .5)).ell((.22, -.34, .05), (.42, .36, .4), k=.15, both=True)
-    b.add(sh, coat, [(oval((0, -.72, .3), (.36, .2, .5)), tint("#E6E6F0"))])
+    coat, pale = tint("#A4A8BE"), tint("#E6E6F0")
+    e = Shape("x", .04)
+    e.ell((.68, .34, -.1), (.27, .29, .13), both=True)
+    e.cut.ell((.66, .32, .06), (.17, .19, .08), k=.04, both=True)
+    fur(e, [(.68+.24*math.cos(t), .34+.26*math.sin(t), -.08, math.degrees(t)) for t in np.radians((-80, -42, -4, 34, 72, 110))], .07, .1, .035)
+    b.add(e, coat, [(both(drawn(union(ell(.66, .32, .17, .19), ell(-.66, .32, .17, .19))), above(-.06, 2)), tint("#F0BCCB"))])
+    sh.ell((0, .06, 0), (.68, .62, .5)).ell((.28, -.32, .05), (.46, .36, .4), k=.15, both=True)
+    sh.ell((0, -.42, .36), (.28, .2, .2), k=.1)
+    b.add(sh, coat, [(oval((0, -.62, .4), (.4, .22, .5)), pale)])
     n = Shape("x")
-    n.cap((0, .02, .5), (0, -.26, .56), .12, .19)
+    n.cap((0, .06, .48), (0, -.2, .56), .11, .185)
     b.add(n, "dark")
     b.done(fit=False)
-    face_eyes(c, .32, .12, .7)
-    c.line(arc(0, -.5, .13, .07, 200, 340), "#4A4860", .042)
+    face_eyes(c, .36, .12, .78)
+    c.line(arc(0, -.43, .16, .1, 200, 340), "#4A4860", .045)
 
 
 @emoji("🐼")
@@ -793,7 +843,7 @@ def moose(c):
     e.tube([(.27, .32, .02), (.42, .28, .06), (.6, .14, .04)], (.06, .1, .03), both=True, wide=.6)
     b.add(e, coat)
     b.done(fit=False)
-    face_eyes(c, .19, .12, .56)
+    face_eyes(c, .2, .13, .68)
     c.line(arc(0, -.68, .2, .08, 200, 340), "#2E1A16", .04)
 
 
@@ -1038,17 +1088,17 @@ def unicorn(c): _horse_head(c, "white", tint("#F6C6E4"), tint("#C06AE0"), True)
 def wolf(c):
     b, sh = _profile(c)
     grey, pale, dark = tint("#8E96B4"), tint("#EDEFF8"), tint("#565C78")
-    sh.ell((0, .22, 0), (.37, .34, .32)).cap((-.18, .12, 0), (-.66, -.03, 0), .24, .135, k=.12)
+    sh.ell((0, .22, 0), (.37, .34, .32)).cap((-.18, .12, 0), (-.62, -.03, 0), .26, .155, k=.12)
     ruff = poly((-.22, .3), (.12, .5), (.4, .46), (.62, .3), (.56, .2), (.82, .0), (.7, -.08), (.9, -.36), (.72, -.36), (.78, -.7), (.56, -.58), (.44, -.86), (.3, -.62),
                 (.1, -.78), (.06, -.5), (-.12, -.56), (-.1, -.28), (-.26, -.24), (-.2, -.02), r=.025)
     sh.cap((.12, .1, 0), (.36, -.34, 0), .31, .37, k=.12)
     sh.plate(ruff, .3, bevel=.09, k=.16)
-    b.add(sh, grey, [(oval((-.5, -.12, 0), (.42, .13, .4), (0, 0, 14)), pale), (oval((-.02, -.36, 0), (.22, .42, .5), (0, 0, 14)), pale)])
+    b.add(sh, grey, [(oval((-.48, -.12, 0), (.42, .16, .4), (0, 0, 14)), pale), (oval((-.02, -.36, 0), (.22, .42, .5), (0, 0, 14)), pale)])
     q = _Head()
     _long_ears(b, q, grey, dark, (.06, .4, .16), .42, (.1, 1, .16), .13)
-    b.ball((-.78, .02, 0), (.085, .075, .085), "dark")
-    b.eye(sh, (-.2, .3, .24), .075, style="msn")
-    b.tube([sh.snap(p)[0] for p in ((-.7, -.1, .08), (-.55, -.12, .15), (-.38, -.1, .22))], .016, INK, step=.01)
+    b.ball((-.76, .05, 0), (.095, .085, .095), "dark")
+    b.eye(sh, (-.2, .27, .24), .095, style="msn")
+    b.tube([sh.snap(p)[0] for p in ((-.7, -.11, .08), (-.55, -.13, .15), (-.36, -.08, .22))], .018, INK, step=.01)
     b.done()
 
 
@@ -1072,7 +1122,7 @@ def boar(c):
     _long_ears(b, q, coat, dark, (.12, .4, .22), .3, (.25, 1, .5), .1)
     for s in (1, -1):
         b.tube([(-.52, -.28, .17*s), (-.6, -.24, .27*s), (-.62, -.08, .31*s), (-.56, .08, .29*s)], (.06, .06, .05, .014), "white")
-    b.eye(sh, (-.22, .22, .27), .072, style="msn")
+    b.eye(sh, (-.22, .22, .27), .09, style="msn")
     b.done()
 
 # ---------------------------------------------------------------- sitting, hanging and other poses
@@ -2145,8 +2195,8 @@ def dragon_face(c):
     horn.tube([(.2, .5, -.02), (.32, .72, 0), (.4, .9, .02), (.58, 1.0, .02)], (.085, .075, .055, .018), both=True)
     horn.tube([(.32, .72, 0), (.48, .74, .02), (.6, .8, .02)], (.05, .042, .015), both=True)
     b.add(horn, "cream")
-    sh.ell((0, .16, 0), (.5, .48, .4)).ell((0, -.2, .22), (.42, .3, .36), k=.1).ell((.17, -.1, .5), (.14, .12, .14), k=.06, both=True)
-    sh.cap((.16, .4, .34), (.42, .5, .2), .09, .06, k=.05, both=True)
+    sh.ell((0, .16, 0), (.58, .48, .4)).ell((0, -.2, .22), (.46, .3, .36), k=.1).ell((.17, -.1, .5), (.14, .12, .14), k=.06, both=True)
+    sh.cap((.18, .45, .34), (.48, .56, .2), .09, .06, k=.05, both=True)
     sh.cut.ell((.17, -.09, .66), (.055, .05, .08), k=.02, both=True)
     b.add(sh, green, [(either(oval((.17, -.09, .62), (.065, .06, .1)), oval((-.17, -.09, .62), (.065, .06, .1))), tint("#7A2424")), (oval((0, .56, .3), (.1, .2, .3)), gold_),
                       (oval((0, .22, .4), (.06, .1, .2)), dark)])
@@ -2169,8 +2219,8 @@ def dragon_face(c):
         beard.cap((x, -.8, .14), (x*1.3, -.82-l, .18), .08, .02, both=True)
     b.add(beard, gold_)
     b.done()
-    p = b.to_canvas([(.22, .22, 0), (0, 0, 0), (1, 0, 0)])
-    face_eyes(c, p[0, 0]-p[1, 0], p[0, 1], .62*(p[2, 0]-p[1, 0]), look=(0, -.5))
+    p = b.to_canvas([(.26, .22, 0), (0, 0, 0), (1, 0, 0)])
+    face_eyes(c, p[0, 0]-p[1, 0], p[0, 1], .82*(p[2, 0]-p[1, 0]), look=(0, -.5))
 
 
 @emoji("🐉")
