@@ -11,7 +11,7 @@
 
 If overrides/<codepoints>.blend exists it is rendered instead of the Python drawing.
 """
-import argparse, os, subprocess, sys
+import argparse, os, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -21,7 +21,7 @@ SIZE = int(os.environ.get("EMOJI_SIZE", 256))
 
 def slot():
     """Machine-wide limit: at most one render per core, however many processes ask."""
-    import fcntl, random, time
+    import fcntl, random
     d = ROOT/"build/slots"
     d.mkdir(parents=True, exist_ok=True)
     while True:
@@ -58,7 +58,9 @@ def setup():
 def work(keys, blend, out_dir="png"):
     import traceback
     bad = 0
-    for k in keys:
+    for i, k in enumerate(keys):
+        if i:
+            time.sleep(.6)            # give waiting processes a turn at the slot just released
         with slot():
             try:
                 draw(k, blend, ROOT/"build"/out_dir)
