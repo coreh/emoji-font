@@ -193,14 +193,14 @@ def grid(c, m):
 
 # ---------------------------------------------------------------- stacks
 
-def layered(c, form, front, n=2, step=.17, s=.82):
-    """Copies of a panel behind each other; front(c) draws the first one's content."""
+def layered(c, form, front, n=2, step=.17, s=.82, back=None):
+    """Copies of a panel behind each other; front(c) draws the first one's content. The front panel lies at the depth of the drawing, so badges stay above it."""
     keep = c.depth
     for i in range(n-1, -1, -1):
-        c.depth = keep + (n-1-i)*.45
+        c.depth = keep - i*.45
         t = (i-(n-1)/2)*step
         with c.at(-t, t, s):
-            sign(c, [], SKY if i == 0 and front else "blue" if i == 0 else "grey", shape=form)
+            sign(c, [], SKY if i == 0 and front else "blue" if i == 0 else "grey", shape=back if i and back else form)
             if i == 0 and front:
                 c.depth += .16
                 front(c)
@@ -210,7 +210,7 @@ def layered(c, form, front, n=2, step=.17, s=.82):
 @when(rf"(?:(.+?)\.)?({FORM})\.(?:filled\.)?(on|stack)(?:\.({FORM}))?", lambda m: (not m[1] or resolve(m[1])) and (m[3] == "stack") == (m[4] is None))
 def stacked(c, m):
     f = FORMS[m[2]]
-    layered(c, f, (lambda c: inside(c, m[1], .62)) if m[1] else None, 3 if m[3] == "stack" else 2)
+    layered(c, f, (lambda c: inside(c, m[1], .62)) if m[1] else None, 3 if m[3] == "stack" else 2, back=FORMS[m[4]] if m[4] else None)
 
 
 # ---------------------------------------------------------------- dice

@@ -37,6 +37,8 @@ Names an emoji already answers borrow its picture; the others are drawn in `icon
 
 ## Symbols
 
+![Some of the symbols](docs/symbols.png)
+
 `dist/NudgeSymbols.tar.xz` holds pictures for the 7,002 SF Symbols names that do not stand for Apple products or features, as 64 and 128 px PNGs:
 `128/folder.badge.plus.png`. Names that show the same thing, `.fill` variants included, link to one picture; `names.json` lists which.
 Only the names and what they mean are shared with Apple's set: every drawing is original.

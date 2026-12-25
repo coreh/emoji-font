@@ -323,7 +323,7 @@ panel("star.leadinghalf.filled", star(0, -.07, 1.02, .52, soft=.06), lambda: [(s
 # ---------------------------------------------------------------- panels with parts
 
 for _n, _w, _h in (("16.to.9", .98, .56), ("4.to.3", .92, .69), ("3.to.4", .69, .92), ("9.to.16", .54, .96)):
-    panel(f"rectangle.ratio.{_n}", rbox(-_w, -_h, _w, _h, .14), lambda n=_n: [(text(n.replace(".to.", ":"), 0, 0, .4, .8), "blue")])
+    panel(f"rectangle.ratio.{_n}", rbox(-_w, -_h, _w, _h, .14), lambda n=_n: [(text(n.replace(".to.", ":"), 0, 0, .4, .66 if n == "9.to.16" else .8), "blue")])
 FOOT = lambda k="blue": (rbox(-.62, -.46, .62, -.24, .07), k)
 HEAD = lambda k="blue": (RECT.buffer(-.11).intersection(rbox(-1, .32, 1, 1, .001)), k)
 SMALL = {"up": moved(rotated(STRAIGHT, 90), 0, .1, .56), "down": moved(rotated(STRAIGHT, -90), 0, .1, .56)}

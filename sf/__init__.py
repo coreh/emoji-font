@@ -144,8 +144,12 @@ def dotted(c, name):
 
 
 def struck(c, name):
-    """Crossed out by a red bar with a white edge."""
-    draw(c, resolve(name), 0, 0, .94)
+    """Crossed out by a red bar with a white edge; a badge moves to the top, out of the bar's way."""
+    if (b := re.fullmatch(r"(.+)\.badge\.(.+)", name)) and flat(b[2]):
+        base(c, resolve(b[1]))
+        badge(c, moved(flat(b[2])[0], 0, 0, .96), BADGE_COLOR.get(b[2], "blue"), y=.54)
+    else:
+        draw(c, resolve(name), 0, 0, .94)
     m = Model(c, 0, 0, 1.1, (-6, 9, 0), 1)
     m.slab(stroke([(-.72, .74), (.72, -.74)], .26), .12, "white", bevel=.04)
     m.slab(stroke([(-.72, .74), (.72, -.74)], .15), .12, paint("red"), z=.07, bevel=.05)
@@ -153,6 +157,8 @@ def struck(c, name):
 
 def badged(c, name, mark, triangle=False):
     base(c, resolve(name))
+    if name == "batteryblock.stack":            # reaches further forward than other subjects
+        c.depth += 2.2
     if triangle:
         m = Model(c, .52, -.52, .8, (-5, 8, 0), .46)
         m.slab(poly((0, .92), (1.04, -.82), (-1.04, -.82), r=.16), .3, "white", bevel=.08)
