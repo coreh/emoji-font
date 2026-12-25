@@ -365,7 +365,8 @@ def card(c, *sky, tilt=(-5, 8, 0)):
 
 def relief(m, win, g, mat, layer=0, depth=.07, bevel=.02, marks=()):
     """A flat piece of scenery inside a card; higher layers sit in front."""
-    ob = m.slab(g.intersection(win.buffer(.02)).buffer(-.004).buffer(.004), depth, mat, z=-.05+layer*.05, bevel=bevel)
+    g = g.intersection(win.buffer(.02)).buffer(-.004).buffer(.004)
+    ob = m.slab(union(*[p for p in getattr(g, "geoms", [g]) if p.area > 2e-4]), depth, mat, z=-.05+layer*.05, bevel=bevel)
     if marks:
         m.print(ob, list(marks))
     return ob
@@ -419,6 +420,17 @@ def mountain(m, peaks, mat, base=-.8, patches=(), step=.02, box=1.0, field=ridge
         cut = sculpt.slab(g, 4, .02)
         x0, y0, x1, y1 = g.bounds
         solid(m, lambda P: smax(f(P) - off, cut(P), .02), (max(lo[0], x0-.05), max(lo[1], y0-.05), -.3), (min(hi[0], x1+.05), min(hi[1], y1+.05), hi[2]), k, step)
+
+
+def butte(m, x, z, w, h, mat, y=-.8, talus=.42):
+    """Flat-topped desert rock on a skirt of rubble."""
+    def f(P):
+        X, Y, Z = P[..., 0]-x, P[..., 1]-y, P[..., 2]-z
+        cap = roundbox(P, (x, y+h*.55, z), (w/2, h*.45, w*.36), .05) + .009*np.cos(X*24 + x*9)
+        skirt = (np.hypot(X, Z*1.25) - (w*.5 + .04 + (h*talus-Y)*.62))*.8
+        return smax(smin(cap, smax(skirt, Y-h*talus, .05), .05), -Y, .02)
+    r = w/2 + h*talus*.75
+    solid(m, f, (x-r, y-.05, z-r*.85), (x+r, y+h+.06, z+r*.85), mat, .02)
 
 
 def zigzag(x0, x1, y, amp, n, top=2.0):

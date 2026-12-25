@@ -65,7 +65,7 @@ def japan(c):
     for ring in land()["japan"]:
         p = np.array(ring)
         polys.append(Polygon(np.c_[(p[:, 0]-137.6)*math.cos(math.radians(37)), p[:, 1]-38.3]*.095))
-    g = affinity.rotate(union(*polys), 0, origin=(0, 0)).buffer(.028).buffer(-.008)
+    g = union(*polys).buffer(.028).buffer(-.008)
     relief(m, win, g, GRASS, 1.2, .1, .035)
 
 @emoji("🧭")
@@ -83,15 +83,15 @@ def compass(c):
 
 # ---------------------------------------------------------------- geography
 
-ALP = [(-.04, -.05, 1.66, 63, 6, 3), (-.56, .0, .98, 60, 5, 1), (.54, .05, 1.1, 61, 5, 8)]
-FOOT = [(-.55, .3, .34, 45, 6, 4), (.05, .42, .26, 40, 6, 5), (.6, .34, .32, 45, 6, 6)]
+ALP = [(-.02, -.1, 1.66, 69, 6, 3), (-.28, .12, 1.12, 68, 5, 1), (.2, .2, .92, 68, 5, 12), (-.5, .05, .84, 66, 5, 7), (.44, .0, 1.1, 69, 5, 8), (.6, .2, .55, 64, 5, 2)]
+FOOT = [(-.55, .44, .3, 48, 6, 4), (-.05, .56, .2, 42, 6, 5), (.5, .5, .28, 47, 6, 6)]
 
 def alps(c, snow):
     m = Model(c, 0, .0, 0, (10, 0, 0), .97)
     caps = [(zigzag(-.5, .5, .24, .09, 3), .022, "white"), (zigzag(.24, .8, .02, .05, 2, .4), .022, "white")] if snow else []
     mountain(m, ALP, ROCK if snow else tint("#B08C6A", "#6A4A48", "#ECD0A4"), -.86, caps, .02, field=facets)
     mountain(m, FOOT, "green", -.88, (), .022, field=facets)
-    for x, z, s in ((-.78, .5, .24), (-.56, .62, .28), (.74, .5, .26), (.5, .66, .22)): pine(m, x, -.88, z, s, PINE, 3)
+    for x, z, s in ((-.8, .62, .24), (-.6, .76, .3), (.78, .62, .26), (.56, .78, .3), (.32, .84, .22)): pine(m, x, -.88, z, s, PINE, 3)
 
 @emoji("🏔")
 def snowy_mountain(c): alps(c, True)
@@ -153,7 +153,7 @@ def camping(c):
 
 @emoji("⛺")
 def tent_(c):
-    m = Model(c, .02, 0, 0, view(10, 30), .98); tent(m, 0, -.7, 0, 1.0)
+    m = Model(c, -.04, 0, 0, view(10, 30), .9); tent(m, 0, -.7, 0, 1.0)
 
 @emoji("🏖")
 def beach(c):
@@ -172,8 +172,7 @@ def desert(c):
     m = Model(c, 0, 0, 0, (10, 0, 0), .97)
     m.ball(-.52, .5, -.6, .3, "sun")
     red = tint("#D8683A", "#8C3428", "#F8B07A")
-    solid(m, lambda P: melt([roundbox(P, (.0, -.3, -.1), (.52, .42, .3), .1), roundbox(P, (-.2, .22, -.1), (.26, .4, .22), .06), roundbox(P, (.3, .12, -.1), (.1, .44, .14), .05), roundbox(P, (.12, -.02, -.05), (.1, .2, .16), .05), roundbox(P, (.02, -.62, -.05), (.7, .16, .42), .1)], .06)
-          + .007*np.sin(P[..., 1]*22), (-.85, -.85, -.6), (.85, .7, .5), red, .02)
+    butte(m, -.16, -.1, .8, 1.3, red, -.8, .36); butte(m, .54, -.2, .22, 1.0, red, -.8, .34)
     m.lathe([(.01, -.1), (.92, -.1), (.97, 0), (.86, .08), (.01, .16)], SAND, (0, -.78, 0), scale=(1, 1, .7), bevel=.02, smooth=60)
     cactus(m, .62, -.74, .42, .82); cactus(m, -.64, -.74, .45, .46)
 
@@ -286,7 +285,7 @@ def house(c):
 
 @emoji("🏡")
 def garden_house(c):
-    t = Model(c, -.36, 0, -.8, (8, 0, 0)); tree(t, 0, -.88, 0, 1.06)
+    t = Model(c, -.4, .04, -.8, (8, 0, 0)); tree(t, -.04, -.86, 0, .96)
     m = Model(c, .22, -.04, 0, TOWN, .92); f = cottage(m, 0, -.86, 0, .9)
     bush(m, .62, -.78, f+.05, .16); bush(m, -.76, -.8, f+.1, .13)
 
@@ -310,9 +309,6 @@ def derelict(c):
     for x, h in ((-.72, .16), (-.64, .22), (.7, .2), (.78, .13), (.62, .14)): m.tube([(x, -.84, f+.12), (x+.03, -.84+h, f+.14)], [.025, .006], GRASS)
 
 # ---------------------------------------------------------------- town buildings
-
-def tower(c, wall, cap, w=.62, wings=.0, y=-.02, s=.94):
-    return Model(c, 0, y, 0, TOWN, s)
 
 def winged(c, wall, roof, mid=.56, mid_top=.74, wing_top=.42, d=.7, pane=PANE, awning=SLATE, rows=3, gab=0, s=.91, door_w=.4, pitched=False):
     """Civic building: tall centre with a sign space, window wings either side, glass doors. Returns (model, front z)."""
@@ -401,7 +397,6 @@ def convenience(c):
 @emoji("🏫")
 def school(c):
     m, f = winged(c, WALL, "red", .46, .52, .24, gab=.34)
-    d = Model(c, 0, 0, 0, TOWN, .91)
     m.lathe([(.01, 0), (.28, 0), (.28, .06), (.01, .06)], "gold", (0, .36, f), (90, 0, 0), bevel=.02)
     m.lathe([(.01, .05), (.225, .05), (.225, .075), (.01, .075)], "white", (0, .36, f), (90, 0, 0), bevel=.005)
     m.slab(affinity.translate(union(stroke([(0, 0), (-.15, .06)], .045), stroke([(0, 0), (.02, .17)], .035)), 0, .36), .03, NAVY, z=f+.09, bevel=.01)
@@ -756,9 +751,6 @@ def skyline(m, win, mats, wins, heights, seed=0, layer=1.4):
             lit = lit_windows(x0+.03, -.74, x1-.03, h-.04, nx, ny, .062, .085, lambda a, b: rng.random() < (.55 if row == 0 else .72))
             relief(m, win, g, mats[row], layer*(row+1) + .25*(i % 2), .07, .015, [(lit, wins[row])])
 
-def night_card(c, city=True):
-    return card(c, "#1C2A6C", "#2E4CA0", "#5A7CC8")
-
 HS = [(-.1, .3, .5, .12, .36), (-.42, .1, -.28, .02, None, -.18)]
 
 @emoji("🌃")
@@ -810,7 +802,7 @@ def bridge(m, win, mat, y=0, layer=1.4, deck=-.24):
         for yy in (.44, .22, 0, -.12): relief(m, win, rbox(x-.09, yy+y-.03, x+.09, yy+y+.03, .008), mat, layer+.1, .07)
     cab = union(stroke([(t, .5+y-.62*(1-(t/.4)**2)) for t in np.linspace(-.4, .4, 24)], .035), stroke(spline([(-.4, .5+y), (-.62, .12+y), (-.86, -.1+y)]), .035), stroke(spline([(.4, .5+y), (.62, .12+y), (.86, -.1+y)]), .035))
     relief(m, win, cab, mat, layer+.4, .05)
-    hang = union(*[stroke([(t, deck), (t, .5+y-.62*(1-(t/.4)**2))], .016) for t in np.arange(-.32, .33, .08)], *[stroke([(q*t, deck), (q*t, .5+y-(t-.4)*1.45)], .016) for q in (-1, 1) for t in (.5, .58, .66, .74)])
+    hang = union(*[stroke([(t, deck), (t, .5+y-.62*(1-(t/.4)**2))], .024) for t in np.arange(-.32, .33, .08)], *[stroke([(q*t, deck), (q*t, .5+y-(t-.4)*1.45)], .024) for q in (-1, 1) for t in (.5, .58, .66, .74)])
     relief(m, win, hang, mat, layer+.3, .03, .006); relief(m, win, rbox(-1, deck-.045, 1, deck+.045, .005), mat, layer+.8, .08)
 
 @emoji("🌉")

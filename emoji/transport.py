@@ -183,7 +183,7 @@ def tractor(c):
 
 @emoji("🏎")
 def racing(c):
-    m = Model(c, 0, .0, 0, view(12, 26), .92)
+    m = Model(c, 0, .0, 0, view(12, 26), .86)
     body = poly((-1.0, -.3), (-1.0, -.2), (-.4, .02), (-.1, .12), (.1, .3), (.36, .36), (.9, .06), (.92, -.3), r=.03)
     shell(m, body, .44, "red", lambda X, Y: .45+.55*ramp(X, -1.0, -.1) - .25*ramp(Y, .1, .4), .08)
     shell(m, poly((-.1, -.3), (-.1, -.02), (.1, .06), (.72, .02), (.8, -.3), r=.05), .78, "red", lambda X, Y: 1-.4*ramp(X, .3, .9), .08)
@@ -288,7 +288,7 @@ def autorickshaw(c):
 
 @emoji("🛹")
 def skateboard(c):
-    m = Model(c, 0, .02, 0, view(30, -24, 12), .95)
+    m = Model(c, 0, .02, 0, view(32, -22, 28), .95)
     t = np.linspace(-1, 1, 40)
     prof = np.c_[t, .16*np.clip(np.abs(t)-.62, 0, 1)**1.3*4*.38]
     tp = lambda X, Y: np.sqrt(np.clip(1-np.clip((np.abs(X)-.62)/.4, 0, 1)**2, .0025, 1))
@@ -303,8 +303,7 @@ def roller_skate(c):
     m = Model(c, 0, 0, 0, view(6, 22), .95)
     body = tint("#5CC8D8", "#2A88A4", "#BEF2F6")
     sh = blob((-.84, .02), (-.82, -.22), (.52, -.22), (.6, .1), (.54, .5), (.62, .88), (.1, .92), (.06, .56), (-.06, .3), (-.42, .2))
-    sh = affinity.scale(sh, 1, 1)
-    shell(m, affinity.scale(sh, -1, 1, origin=(0, 0)) if False else sh, .5, body, lambda X, Y: 1-.2*ramp(-X, .3, .9)-.1*ramp(Y, .2, .7), .14)
+    shell(m, sh, .5, body, lambda X, Y: 1-.2*ramp(-X, .3, .9)-.1*ramp(Y, .2, .7), .14)
     shell(m, rbox(-.88, -.34, .62, -.2, .06), .5, WOOD, lambda X, Y: 1-.2*ramp(-X, .3, .9), .05)
     shell(m, rbox(.26, -.42, .62, -.26, .05), .46, WOOD, None, .05)
     for i in range(4):
@@ -648,7 +647,7 @@ def lifebuoy(c):
 
 @emoji("⛵")
 def sailboat(c):
-    m = Model(c, 0, 0, 0, view(8, 18), .96)
+    m = Model(c, 0, .02, 0, view(8, 18), .96)
     shell(m, poly((-.92, -.5), (-.62, -.88), (.6, -.88), (.86, -.5), r=.05), .56, WOOD, bow(.94, .45, .3, -.9, -.5), .06)
     m.tube([(-.04, -.56, 0), (-.04, .9, 0)], .04, BARK)
     big = Polygon(np.r_[[(.05, .84), (.05, -.38)], spline([(.8, -.34), (.68, .1), (.42, .5), (.05, .84)])])
@@ -656,7 +655,7 @@ def sailboat(c):
     for g, off in ((big, 0), (small, -.1)):
         ob = m.slab(g.buffer(-.02).buffer(.02), .1, "red", z=off*0+.02, bevel=.04)
         m.print(ob, [(rbox(-1, y, 1, y+.2, 0), k) for y, k in ((-.6, "#EC4632"), (-.2, "#FFD21E"), (.2, "#FFD21E"))][1:] + [(rbox(-1, .56, 1, .7, 0), "#FFD21E")] if g is big else [(rbox(-1, -.2, 1, .0, 0), "#FFD21E"), (rbox(-1, .2, 1, .32, 0), "#FFD21E")])
-    waterline(m, -.84, -.98, .98, .1)
+    waterline(m, -.78, -.92, .92, .1)
 
 @emoji("🛶")
 def canoe(c):
@@ -834,9 +833,8 @@ def helicopter(c):
     gl2 = lambda P: smax(ellipsoid(P, (-.34, -.12, 0), (.52, .395, .355)), sculpt.slab(rbox(-.2, -.18, .0, .12, .05), 2, .02)(P), .03)
     solid(m, gl2, (-.3, -.3, -.45), (.1, .3, .45), PANE, .02)
     m.tube([(-.14, .3, 0), (-.14, .52, 0)], .045, SLATE); m.ball(-.14, .54, 0, (.09, .06, .09), SLATE)
-    m.slab(rbox(-.96, -.05, .96, .05, .045), .025, SLATE, loc=(-.14, .57, 0), rot=(-90, 0, 0) if False else (90, 0, 14), bevel=.01)
+    m.slab(rbox(-.96, -.05, .96, .05, .045), .025, SLATE, loc=(-.14, .57, 0), rot=(90, 0, 14), bevel=.01)
     shell(m, poly((.78, .1), (.9, .5), (1.04, .5), (1.0, .02), r=.03), .07, "red", None, .03)
-    spin = Model(c, .0, .0, .0, view(8, 24), .95)
     for a in (35, 125): m.slab(rbox(-.2, -.025, .2, .025, .02), .02, SLATE, loc=(.9, .2, .09), rot=(0, 0, a), bevel=.006)
     for q in (-1, 1):
         m.tube([(a, b, q*.3) for a, b in spline([(-.98, -.66), (-.86, -.76), (-.6, -.78), (.34, -.78)])], .038, SLATE)
@@ -855,7 +853,7 @@ def cabin(c, body, band, x=0, y=-.3, s=.8, w=.96, windows=3, W=.6, rot=view(9, 2
 def _cable(c, slope, y, n=2, x=0):
     m = Model(c, x, y, 0, (0, 0, 0))
     k = math.tan(math.radians(slope))
-    m.tube([(-.95-x, -(.95+x)*k*1 if False else (-.95-x)*k, 0), (.95-x, (.95-x)*k, 0)], .03, SLATE)
+    m.tube([(-.95-x, (-.95-x)*k, 0), (.95-x, (.95-x)*k, 0)], .03, SLATE)
     for i in range(n):
         u = (i-(n-1)/2)*.26
         m.lathe([(.01, -.05), (.09, -.05), (.075, 0), (.09, .05), (.01, .05)], "steel", (u, u*k+.07, .02), (90, 0, 0), bevel=.01)
