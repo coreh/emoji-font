@@ -1,8 +1,7 @@
 """Everything on and around a dashboard: tell-tale signs, lights, gauges, thermometers, wheels, windscreens, plugs, fluids, keys, roads."""
-from emoji.symbols import HOOK                              # noqa: F401
-from emojikit.places import SLATE, clear
+from emojikit.places import SLATE
 
-from . import flat, resolve, symbol, when                   # noqa: F401
+from . import resolve, symbol, when
 from .carkit import *
 from .marks import put
 
@@ -128,7 +127,7 @@ def side_lights(c):
 @symbol("warninglight")
 def warning_light(c, mark=None):
     m = Gear(c, 0, -.06, 0, (6, -8, 0), 1)
-    m.box(0, -.66, 0, .56, .2, .4, "slate" if False else SLATE, .06)
+    m.box(0, -.66, 0, .56, .2, .4, SLATE, .06)
     m.lathe([(.44, -.56), (.46, -.3), (.42, .1), (.3, .32), (.004, .4)], shiny("orange", .5), smooth=180, bevel=0)
     for a in (0, 38, 90, 142, 180):
         p = lambda r: (r*math.cos(math.radians(a)), -.04+r*math.sin(math.radians(a)), 0)
@@ -529,7 +528,7 @@ def mast(c):
     m.lathe([(.12, -.9), (.05, .2)], "steel", smooth=60)
     m.lathe([(.26, -.92), (.26, -.84), (.1, -.8)], SLATE, bevel=.02)
     m.ball(0, .26, 0, .19, "red")
-    put_up(c, union(*[waves(0, .26, a, (.44, .7) if False else (.46, .74), 42, .13) for a in (0, 180)]), "royal", 0)
+    put_up(c, union(*[waves(0, .26, a, (.46, .74), 42, .13) for a in (0, 180)]), "royal", 0)
 
 
 @symbol("contact.sensor")
@@ -698,7 +697,7 @@ def exhaust(c, m):
         with c.at(.18, .3, .72):
             put_up(c, FUMES, "slate", 0)
         for x, y, s in ((-.52, .5, .38), (-.28, .1, .28)):
-            Model(c, x, y, .4, TILT, 1).slab(drop(0, 0, s), .24, "white" if False else paint("#2F9BE8"), bevel=.08)
+            Model(c, x, y, .4, TILT, 1).slab(drop(0, 0, s), .24, paint("#2F9BE8"), bevel=.08)
         put_up(c, water(-.92, .92, -.72, .17, .09, 3), "#2F9BE8", .1)
 
 

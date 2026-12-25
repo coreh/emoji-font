@@ -141,7 +141,7 @@
 📰 newspaper
 👃 nose
 🚫 nosign
-📝 square.and.pencil note.text
+📝 square.and.pencil note.text long.text.page.and.pencil
 🖌️ paintbrush paintbrush.pointed
 🎨 paintpalette
 📎 paperclip
@@ -289,3 +289,4 @@ document-new doc.badge.plus document.badge.plus
 😃 smiley
 🚣 figure.outdoor.rowing
 🧍‍♀️ figure.stand.dress
+⛔ wrongwaysign

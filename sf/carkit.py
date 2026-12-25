@@ -85,14 +85,14 @@ def fluid(form, y, amp=.05, n=2.0):
     return form.intersection(Polygon([(x0-.1, y0-.1), *np.c_[t, y+amp*np.sin((t-x0)/(x1-x0)*2*math.pi*n)], (x1+.1, y0-.1)]))
 
 
-def grouped(c, fn, rot=0, x=0, y=0, s=1.0, z=0.0, turn=(0, 0)):
-    """Run fn(c), then turn everything it drew by rot degrees in the picture and move it."""
+def grouped(c, fn, rot=0, x=0, y=0, s=1.0, turned=False):
+    """Run fn(c), then turn everything it drew by rot degrees in the picture and move it; turned makes it face the other way."""
     old = set(c.col.objects)
     fn(c)
 
     def fix(root):
-        root.rotation_euler = (math.radians(turn[0]), math.radians(turn[1]), math.radians(rot))
-        root.location, root.scale = (x, y, z), (s,)*3
+        root.rotation_euler = (0, 0, math.radians(rot))
+        root.location, root.scale = (x, y, 0), (-s if turned else s, s, s)
     _regroup(c, old, fix)
 
 
