@@ -286,3 +286,6 @@ zoom-original 1.magnifyingglass
 user-trash trash
 drive-optical opticaldiscdrive
 document-new doc.badge.plus document.badge.plus
+😃 smiley
+🚣 figure.outdoor.rowing
+🧍‍♀️ figure.stand.dress
