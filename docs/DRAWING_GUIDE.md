@@ -75,3 +75,9 @@ Put anything two drawings could share into the shared kit module named in your b
 - Edit only the files in your brief. If a shared file you do not own needs a change, make it only if it is small and cannot change existing drawings.
 - Commit and push with tools/commit.sh after every finished batch.
 - Never commit anything from reference/ or build/.
+
+## Desktop icons
+
+`icons/` covers the freedesktop.org Icon Naming Specification. `icons/__init__.py` lists the names an emoji already answers (`SAME`);
+the rest are drawn with `@icon("name")`, mostly from an existing object plus a `badge` (`icons/kit.py`). `build_icons.py --draft name ...` to
+look at some, `--render` for the finals, no arguments to assemble the theme in `dist/icons/Nudge`.
