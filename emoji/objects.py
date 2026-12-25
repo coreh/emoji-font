@@ -97,7 +97,7 @@ def low_battery(c): cell(c, .24, "red")
 
 
 def cell(c, level, mat):
-    m = Gear(c, 0, -.04, 0, (16, 0, -14), 1)
+    m = Gear(c, 0, -.02, 0, (16, 0, -14), .95)
     m.lathe([(.18, .74), (.18, .9), (.15, .93), (.02, .93)], "steel", bevel=.02)
     m.lathe([(.44, .7), (.42, .78), (.02, .78)], "steel", bevel=.02)
     m.lathe([(.44, -.9), (.44, -.8)], "steel", bevel=.02)
