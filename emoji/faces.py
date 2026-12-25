@@ -898,7 +898,7 @@ def cat_wry(c):
 
 @emoji("😽")
 def cat_kiss(c):
-    masks.cat_head(c); blush(c, .52, -.04, .15); closed_eyes(c, y=.08, color=masks.CAT_INK); kiss_mouth(c, 0, -.45)
+    masks.cat_head(c); blush(c, .45, -.02, .11); closed_eyes(c, y=.08, color=masks.CAT_INK); kiss_mouth(c, 0, -.45)
 
 @emoji("🙀")
 def cat_scream(c):

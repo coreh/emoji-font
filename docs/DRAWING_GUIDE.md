@@ -24,7 +24,7 @@ Goal: MSN Messenger emoticons remade today, at the fidelity and coverage of Appl
   the meaning (🙍 🙎 🧛 🧟, kisses). Beards, moustaches, glasses and masks stay.
 - Eyes: open pills where possible. Smiling is `happy_eyes` (a gentle arch as wide as the pill), shut is `closed_eyes` (a shallower, symmetrical, slightly pointed arch); `wink` keeps MSN's hooked stroke.
   Never push a lower lid up into the eye.
-- Cat faces are MSN's cat (`masks.cat_head`): solid black ears and flat cap, white face edged in black, black nose, thick short
+- Cat faces are MSN's cat (`masks.cat_head`): solid black ears and flat cap, a white eye patch and raised white muzzle pinched by black cheeks, black nose, thick short
   whiskers, and solid black pill eyes (`masks.cat_eyes`).
 - People without a skin tone are blond. In a pair, one is blond and one brown.
 - Hands: work out whose hand it is. Hands on one's own face show their backs; a raised palm has its thumb towards the body.

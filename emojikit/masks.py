@@ -37,15 +37,16 @@ CAT_INK = "#121217"
 
 
 def cat_head(c, nose=-.14, turn=0.0):
-    """MSN's cat: solid black ears and a flat black cap, a white face edged in black that narrows to the chin, a black nose
+    """MSN's cat: solid black ears and a flat black cap, a white patch round the eyes that narrows between black cheeks to a muzzle, a black nose
     and short thick whiskers. The eyes, and brows up to y = .46, land on the white; open mouths go below y = -.3.
     turn > 0 looks to the left of the picture, as the original does: draw the features that much further left."""
     b, sh = Creature(c, (0, 0, 0)), Shape("x")
     point_ears(sh, (.72, .97), (.24, .5), (.82, .1), depth=.24, r=.05)
-    sh.ell((0, .06, 0), (.84, .57, .5)).ell((0, -.26, .0), (.66, .53, .46), k=.2, both=True)
+    sh.ell((0, .06, 0), (.84, .57, .5)).ell((0, -.26, .0), (.63, .53, .46), k=.2, both=True)
+    sh.ell((-.8*turn, -.39, .36), (.52, .29, .34), k=.09, both=not turn)                          # the muzzle stands out
     sh.hi = np.asarray(sh.hi) + .1                                          # the blend bulges past either shape
-    face = blob((0, .47), (.4, .48), (.65, .41), (.74, .12), (.68, -.2), (.56, -.5), (.32, -.68), (0, -.71),
-                (-.32, -.68), (-.56, -.5), (-.68, -.2), (-.74, .12), (-.65, .41), (-.4, .48))
+    half = [(.42, .48), (.66, .4), (.73, .17), (.63, -.02), (.42, -.12), (.42, -.2), (.55, -.33), (.56, -.46), (.46, -.62), (.26, -.7)]
+    face = blob((0, .47), *half, (0, -.72), *[(-x, y) for x, y in half[::-1]])      # wide round the eyes, black cheeks, muzzle
     if turn:
         face = affinity.translate(affinity.scale(face, 1-.7*turn, 1), -.55*turn, 0)
     b.add(sh, CAT_BLACK, [(drawn(face), "white")])
