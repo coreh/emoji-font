@@ -168,7 +168,7 @@ def badged(c, name, mark, triangle=False):
 
 
 def lane(c, n):
-    m = glyph(c, moved(lettered(n), 0, 0, 1.0), "royal")
+    m = glyph(c, moved(lettered(n), 0, 0, 1.0 if len(n) == 1 else .78), "royal")
     for k in (-1, 1):
         m.slab(rbox(k*.86-.07, -.9, k*.86+.07, .9, .05), .16, paint("slate"), bevel=.05)
 
@@ -228,7 +228,7 @@ def resolve(name):
     for pattern, fn, ok in FAMILIES:
         if (m := pattern.fullmatch(name)) and (ok is None or ok(m)):
             return partial(fn, m=m)
-    if m := re.fullmatch(r"(.+)\.badge\.(.+)", name):
+    if (m := re.fullmatch(r"(.+)\.badge\.(.+)", name)) and not (m[2].split(".")[-1] in ("slash", *SHAPES) and resolve(name.rpartition(".")[0])):
         mark = "checkmark" if m[2] == "check" else m[2]
         if resolve(m[1]) and (mark == "clock" or flat(mark) or resolve(mark)):
             return partial(badged, name=m[1], mark=mark)
