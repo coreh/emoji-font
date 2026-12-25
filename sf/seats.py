@@ -229,8 +229,7 @@ def airbag(c, m):
 
 def bag(c, x, y, s, on):
     if on:
-        Model(c, x, y, .1).ball(0, 0, 0, (s, s, s*.6), "white")
-        Model(c, x, y, .1, TILT).slab(ringed(0, 0, s*.62, s*.1), .1, paint(AIR), z=s*.52, bevel=.03)
+        Gear(c, x, y, .1, TILT, 1).pillow(ell(0, 0, s), "white", s*1.1)
     else:
         m = Model(c, x, y, .1, TILT, s)
         m.slab(ell(0, 0, .8), .2, "white", bevel=.06)
