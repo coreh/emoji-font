@@ -1,5 +1,6 @@
 """Car seats, the people in them, windscreens, and the levers, keys and fittings of a car."""
 from emojikit.figure import person, pose
+from emojikit.palette import shiny
 from emojikit.places import SLATE
 
 from . import resolve, symbol, when

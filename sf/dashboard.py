@@ -1,4 +1,5 @@
 """Everything on and around a dashboard: tell-tale signs, lights, gauges, thermometers, wheels, windscreens, plugs, fluids, keys, roads."""
+from emojikit.palette import shiny
 from emojikit.places import SLATE
 
 from . import resolve, symbol, when
@@ -128,7 +129,7 @@ def side_lights(c):
 def warning_light(c, mark=None):
     m = Gear(c, 0, -.06, 0, (6, -8, 0), 1)
     m.box(0, -.66, 0, .56, .2, .4, SLATE, .06)
-    m.lathe([(.44, -.56), (.46, -.3), (.42, .1), (.3, .32), (.004, .4)], shiny("orange", .5), smooth=180, bevel=0)
+    m.lathe(np.maximum(spline([(.44, -.56), (.47, -.3), (.44, .02), (.3, .28), (.004, .38)]), (.004, -9)), shiny("orange", .5), smooth=180, bevel=0)
     for a in (0, 38, 90, 142, 180):
         p = lambda r: (r*math.cos(math.radians(a)), -.04+r*math.sin(math.radians(a)), 0)
         m.tube([p(.66), p(.9)], .062, "sun")
@@ -287,14 +288,14 @@ def heatwave(c):
 
 @symbol("thermometer.variable.and.figure")
 def body_heat(c):
-    thermo(c, -.52, 0, .96, level=.5, ticks=False)
-    seat(c, "🧍", .4, -.02, .94, .0)
+    thermo(c, -.54, 0, .96, level=.5, ticks=False)
+    seat(c, "🧍", .36, 0, .88, .0)
 
 
 @symbol("thermometer.gauge.open")
 def heat_gauge(c):
     gauge(c, 0, needle=False, ticks=False, color="orange", s=1.06, face=False)
-    thermo(c, 0, 0, .62)
+    thermo(c, .02, -.02, .74)
 
 
 # ---------------------------------------------------------------- gauges
