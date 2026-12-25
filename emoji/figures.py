@@ -20,7 +20,7 @@ def folk(base, zwj=False, right=False):
             for i, mod in enumerate(TONES):
                 bare = base.rstrip("\ufe0f") if mod else base
                 text = {"person": "🧑", "man": "👨", "woman": "👩"}[who]+mod+"\u200d"+base if zwj else bare+mod+sign
-                draw = lambda c, t=f"skin{i}", w=who: fn(c, t, w)
+                draw = framed(lambda c, t=f"skin{i}", w=who: fn(c, t, w))
                 emoji(text)(draw)
                 if right:
                     emoji(text+RIGHT)(mirrored(draw))
@@ -33,7 +33,7 @@ def everyone(base, suffix=""):
     def deco(fn):
         for i, mod in enumerate(TONES):
             text = base if not mod else base.rstrip("\ufe0f")+mod
-            emoji(text+suffix)(lambda c, t=f"skin{i}": fn(c, t))
+            emoji(text+suffix)(framed(lambda c, t=f"skin{i}": fn(c, t)))
         return fn
     return deco
 
@@ -72,9 +72,9 @@ SKIRT = dict(leg=0, legs="indigo", low=-.05, skirt=("indigo", (0, -.42), .175, .
 def standing(c, tone, who):
     person(c, STAND, tone, who, SKIRT if who == "woman" else None)
 
-KNEEL = pose((.28, -.47), (.12, -.02), -78, look=(-62, -6, 0), s=1.08,
-             armL=[(.2, -.27), (-.1, -.46)], armR=[(-.02, -.28), (-.2, -.44)],
-             legL=[(-.36, -.7), (.34, -.8)], legR=[(-.4, -.68), (.34, -.8)], toeL=(1, -.1), toeR=(1, -.1))
+KNEEL = pose((.24, -.53), (.12, -.04), -84, look=(-62, -6, 0), s=1.1,
+             armL=[(.22, -.3), (-.06, -.5, .3)], armR=[(-.0, -.3), (-.2, -.46)],
+             legL=[(-.4, -.73), (.38, -.84)], legR=[(-.44, -.71), (.38, -.84)], toeL=(1, -.03), toeR=(1, -.03))
 
 @folk("🧎", right=True)
 def kneeling(c, tone, who):
@@ -112,7 +112,7 @@ POWER = pose((.2, -.16), (.18, .27), -80, look=SIDE, s=.98,
 
 @folk("🦼", zwj=True, right=True)
 def motorized_wheelchair(c, tone, who):
-    person(c, POWER, tone, who)
+    person(c, POWER, tone, who, **tail(who))
     m = Model(c)
     m.box(.47, .1, -.02, .13, .66, .34, "dark", .05, (0, 0, -7))           # backrest
     m.tube([(.52, .4, 0), (.55, .62, 0)], .035, "steel")
@@ -135,7 +135,7 @@ MANUAL = pose((.16, -.2), (.1, .23), -78, look=SIDE, s=1,
 
 @folk("🦽", zwj=True, right=True)
 def manual_wheelchair(c, tone, who):
-    person(c, MANUAL, tone, who)
+    person(c, MANUAL, tone, who, **tail(who))
     m = Model(c)
     m.box(.12, -.38, 0, .56, .1, .4, "red", .04)
     m.box(.38, -.06, -.02, .08, .5, .36, "red", .03, (0, 0, -6))
@@ -160,7 +160,7 @@ def ballet(c, tone):
 
 FLAMENCO = pose((-.02, -.02), (-.08, .36), -28, s=.94, look=(-40, 4, 8),
                 armL=[(.2, .36, .1), (.24, .66, .12)], armR=[(-.34, .16, .05), (-.52, -.06, .15)],
-                legL=[(.2, -.4, .1), (.3, -.8, .1)], legR=[(-.2, -.36, .2), (-.3, -.76, .3)], toeL=(.6, -.3, .6), toeR=(-1, -.3, .3), palmL=(-1, 0, 0))
+                legL=[(.2, -.4, .1), (.3, -.8, .1)], legR=[(-.14, -.36, -.02), (-.3, -.76, .2)], toeL=(.6, -.3, .6), toeR=(-1, -.3, .3), palmL=(-1, 0, 0))
 
 @everyone("💃")
 def woman_dancing(c, tone):
@@ -211,10 +211,10 @@ def bunnies(c, tones, who):
 for _who, _sign in GENDERS.items():
     _p = {"person": "🧑", "man": "👨", "woman": "👩"}[_who]
     for _i, _a in enumerate(TONES):
-        emoji("👯"+_a+_sign)(lambda c, t=f"skin{_i}", w=_who: bunnies(c, (t, t), w))
+        emoji("👯"+_a+_sign)(framed(lambda c, t=f"skin{_i}", w=_who: bunnies(c, (t, t), w)))
         for _j, _b in enumerate(TONES):
             if _i and _j and _i != _j:
-                emoji(_p+_a+"\u200d🐰\u200d"+_p+_b)(lambda c, t=(f"skin{_i}", f"skin{_j}"), w=_who: bunnies(c, t, w))
+                emoji(_p+_a+"\u200d🐰\u200d"+_p+_b)(framed(lambda c, t=(f"skin{_i}", f"skin{_j}"), w=_who: bunnies(c, t, w)))
 
 
 # ------------------------------------------------------------------ climbing
@@ -253,6 +253,7 @@ FENCE = pose((.04, -.12), (.02, .28), -50, s=.95, look=(-58, 0, 0),
              legL=[(.36, -.38), (.62, -.72)], legR=[(-.34, -.32), (-.42, -.74)], toeL=(.7, -.6, .3), toeR=(-1, .1, .2), handL="flat", handR="fist")
 
 @emoji("🤺")
+@framed
 def fencing(c):
     person(c, FENCE, "white", "person", dict(top="white", sleeve=1.95, legs="white", low=.06, shoes="red", sole="white", gloves="white"),
            hats=[("hood", "white"), ("mask", SUIT)], style="none")
@@ -261,7 +262,7 @@ def fencing(c):
     m.ball(-.63, .34, .24, (.11, .05, .11), "gold", (0, 0, 22))
 
 
-def water(c, y=-.6, rx=.92, ry=.24, key="pool", mat="water"):
+def water(c, y=-.6, rx=.92, ry=.24, key="pool", mat="water", foam=()):
     """An oval of water with ripples running out from the middle."""
     def field(P):
         x, z = P[..., 0], P[..., 2]
@@ -273,6 +274,13 @@ def water(c, y=-.6, rx=.92, ry=.24, key="pool", mat="water"):
     M[:3, :3] = rotation(0, -26, 0)
     M[:3, 3] = np.array((0, y, 0)) - M[:3, :3]@np.array((0, y, 0))
     solid(c, (key, y, rx, ry), field, (-1, y-ry-.1, -.6), (1, y+ry+.1, .6), mat, .018, M)
+    for k, a0, a1 in foam:                                 # curved lines of foam on the surface
+        t = np.linspace(a0, a1, 24)
+        q = np.stack([k*rx*np.cos(t), 0*t + ry*.35 + .0*t, -k*.5*np.sin(t)], -1)
+        r = np.hypot(k*np.cos(t), k*np.sin(t))
+        q[:, 1] += .035*np.cos(r*17)*np.clip(1.15-r, 0, 1) + .02*np.sin(q[:, 0]*7+q[:, 2]*5)
+        q = (q+(0, y, 0))@M[:3, :3].T + M[:3, 3]
+        Model(c).tube([tuple(v) for v in q], list(.004+.024*np.sin(np.linspace(0, np.pi, 24))), "white")
 
 
 HORSE = tint("#9C5A34")
@@ -333,6 +341,7 @@ SKI = pose((.2, .0), (-.08, .28), -66, look=(-56, 0, 0), s=.95, head=(-.2, .54),
            legL=[(-.08, -.24), (.16, -.46, .2)], legR=[(-.2, -.28), (-.06, -.56, -.14)], toeL=(-1, -.6), toeR=(-1, -.6), handL="fist", handR="fist")
 
 @emoji("⛷️")
+@framed
 def skier(c):
     person(c, SKI, "skin0", "man", dict(top="red", sleeve=1.95, legs=DENIM, low=.08, shoes="sun", gloves="sun"), hats=[("helmet", "red"), ("goggles", "dark")], style="none")
     m = Model(c)
@@ -432,7 +441,7 @@ def rowing(c, tone, who):
     solid(c, "blade", lambda P: roundbox((P-(-.06, -.7, .48))@rotation(roll=-40), (0, 0, 0), (.09, .17, .025), .024), (-.4, -1, .3), (.3, -.4, .6), "cheese", .012)
     m.ball(.38, -.18, .45, .001, "cheese")
 
-SWIM = pose((.62, -.5), (.0, -.12), (-.2, -.7, .7), look=(-46, -8, 24), s=1.25, wide=1.15, head=(-.38, -.16, .15),
+SWIM = pose((.72, -.66), (.0, -.16), (-.2, -.7, .7), look=(-46, -8, 24), s=1.25, wide=1.15, head=(-.38, -.16, .15),
             armL=[(.34, .3, .1), (-.02, .56, .15)], armR=[(-.4, -.5, .1), (-.7, -.55, .1)], palmL=(-.3, -1, 0))
 
 @folk("🏊")
@@ -441,7 +450,7 @@ def swimming(c, tone, who):
     person(c, J, tone, who, dict(top={"person": "purple", "man": None, "woman": "blue"}[who], sleeve=0, legs=None),
            hats=[("swim", {"person": "purple", "man": "green", "woman": "pink"}[who]), ("strap", "dark"), ("shades", "dark")], style="none")
     c.depth = .3
-    water(c, -.62, .97, .34, "sea")
+    water(c, -.66, .97, .3, "sea", foam=((.8, 3.4, 4.6), (.62, 4.0, 5.6), (.84, 5.1, 6.1)))
     c.depth = 0
 
 BALL = pose((.14, -.06), (-.04, .3), -66, look=(-60, -6, 0), s=.95, head=(-.14, .58),
@@ -542,10 +551,10 @@ def wrestlers(c, tones, who):
 for _who, _sign in GENDERS.items():
     _p = {"person": "🧑", "man": "👨", "woman": "👩"}[_who]
     for _i, _a in enumerate(TONES):
-        emoji("🤼"+_a+_sign)(lambda c, t=f"skin{_i}", w=_who: wrestlers(c, (t, t), w))
+        emoji("🤼"+_a+_sign)(framed(lambda c, t=f"skin{_i}", w=_who: wrestlers(c, (t, t), w)))
         for _j, _b in enumerate(TONES):
             if _i and _j and _i != _j:
-                emoji(_p+_a+"\u200d🫯\u200d"+_p+_b)(lambda c, t=(f"skin{_i}", f"skin{_j}"), w=_who: wrestlers(c, t, w))
+                emoji(_p+_a+"\u200d🫯\u200d"+_p+_b)(framed(lambda c, t=(f"skin{_i}", f"skin{_j}"), w=_who: wrestlers(c, t, w)))
 
 POLO = pose((.02, -.66), (.0, -.02), -14, look=(-28, 6, 0), s=1.25, wide=1.45, cut=-.72,
             armR=[(-.48, .08, .1), (-.62, .42, .1)], armL=[(.5, .1, .1), (.68, .42, .1)], palmL=(-1, 0, 0), palmR=(1, 0, 0))
@@ -558,7 +567,7 @@ def water_polo(c, tone, who):
     m.ball(0, 0, 0, 1, "sun")
     for rot in ((0, 0, 0), (90, 0, 0), (0, 0, 90)):
         m.ring(0, 0, 0, .98, .05, "orange", rot)
-    water(c, -.72, .92, .24)
+    water(c, -.72, .92, .24, foam=((.45, 3.5, 5.0), (.7, 4.2, 5.9), (.72, 2.9, 3.8)))
 
 THROW = pose((.02, -.06), (.04, .3), 14, look=(4, 4, -6), s=.92, head=(.08, .58),
              armR=[(-.34, .36), (-.54, .6)], armL=[(.4, .38), (.66, .52)],

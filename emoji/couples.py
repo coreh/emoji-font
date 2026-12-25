@@ -17,11 +17,11 @@ def pairs(single, a, b, join, both=False):
     def deco(fn):
         for i, x in enumerate(TONES):
             if single:
-                emoji(single+x)(lambda c, t=(f"skin{i}",)*2: fn(c, t, (a, b)))
+                emoji(single+x)(framed(lambda c, t=(f"skin{i}",)*2: fn(c, t, (a, b))))
             for j, y in enumerate(TONES):
                 if (not i) != (not j) or (single and i == j and not both):
                     continue
-                emoji(SIGN[a]+x+join+SIGN[b]+y)(lambda c, t=(f"skin{i}", f"skin{j}"): fn(c, t, (a, b)))
+                emoji(SIGN[a]+x+join+SIGN[b]+y)(framed(lambda c, t=(f"skin{i}", f"skin{j}"): fn(c, t, (a, b))))
         return fn
     return deco
 
@@ -61,7 +61,7 @@ def lovers_pose(yaw, roll, head, neck=(0, -.36), s=1.18):
                 armL=[(neck[0]+.36, -.8), (neck[0]+.36, -1.3)], armR=[(neck[0]-.36, -.8), (neck[0]-.36, -1.3)], handL="none", handR="none")
 
 COUPLE = lovers_pose(26, -5, (-.45, -.06), (-.47, -.42))
-KISS = lovers_pose(72, -7, (-.35, -.08), (-.5, -.42))
+KISS = lovers_pose(60, -9, (-.37, -.08), (-.5, -.42))
 
 def big_heart(c, x, y, s):
     Model(c, x, y, .5, (6, -14, 0), s).slab(heart(0, 0, 1), .5, "red", bevel=.24)
@@ -109,4 +109,4 @@ def family(c, adults, kids):
 _KID = {"boy": "👦", "girl": "👧"}
 for _adults in (("man", "woman"), ("man", "man"), ("woman", "woman"), ("man",), ("woman",)):
     for _kids in (("boy",), ("girl",), ("girl", "boy"), ("boy", "boy"), ("girl", "girl")):
-        emoji("\u200d".join([SIGN[a] for a in _adults]+[_KID[k] for k in _kids]))(lambda c, a=_adults, k=_kids: family(c, a, k))
+        emoji("\u200d".join([SIGN[a] for a in _adults]+[_KID[k] for k in _kids]))(framed(lambda c, a=_adults, k=_kids: family(c, a, k)))
