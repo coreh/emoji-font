@@ -117,7 +117,7 @@ def neutral(c):
 
 @emoji("😑")
 def expressionless(c):
-    head(c); closed_pills(c, sag=0, at=0); flat_mouth(c)
+    head(c); flat_eyes(c); flat_mouth(c)
 
 @emoji("🙄")                       # MSN 8-)
 def rolling_eyes(c):
@@ -132,15 +132,15 @@ def smirking(c):
 
 @emoji("😌")
 def relieved(c):
-    head(c); closed_pills(c); brows(c, .5, tilt=.02); smile(c, .26, .14, -.42)
+    head(c); closed_eyes(c); brows(c, .5, tilt=.02); smile(c, .26, .14, -.42)
 
 @emoji("😴")
 def sleeping(c):
-    head(c); closed_pills(c, at=-.45); o_mouth(c, .13, .14, -.47); props.zzz(c)
+    head(c); closed_eyes(c); o_mouth(c, .13, .14, -.47); props.zzz(c)
 
 @emoji("🥱")                       # MSN |-)
 def yawning(c):
-    head(c); brows(c, .56, arch=.06, half=.2); closed_pills(c, y=.2, h=.82, sag=.0, at=-.2)
+    head(c); brows(c, .56, arch=.06, half=.2); closed_eyes(c, y=.2)
     m = rbox(-.27, -.62, .27, -.08, .1)
     open_mouth(c, m)
     c.flat(rbox(-1, -.19, 1, 0, .001).intersection(m), WHITE); c.rim(m, MOUTH, .046)
@@ -197,7 +197,7 @@ def grimacing(c):
 @emoji("😭")
 def sobbing(c):
     head(c)
-    closed_pills(c, y=.14, slant=.05, sag=.02, at=-.25); brows(c, .54, tilt=.1); o_mouth(c, .17, .2, -.42, teeth=True)
+    closed_eyes(c, y=.14, slant=.05); brows(c, .54, tilt=.1); o_mouth(c, .17, .2, -.42, teeth=True)
     for s in (-1, 1):                                   # the tears run all the way to the edge of the face
         x = s*.42
         c.puff(union(blob((x-.15, .04), (x, .08), (x+.15, .04), (x+.15, -.3), (x+.16, -.7), (x+.2, -1), (x-.2, -1), (x-.16, -.7), (x-.15, -.3))).intersection(ell(0, 0, .89)), "water", .45)
@@ -288,7 +288,7 @@ def kissing(c):
 def kissing_closed(c):
     head(c)
     with c.turned(12, 0):
-        blush(c); closed_pills(c); brows(c, .52, tilt=.03); kiss_mouth(c, .02, -.44)
+        blush(c); closed_eyes(c); brows(c, .52, tilt=.03); kiss_mouth(c, .02, -.44)
 
 @emoji("😙")
 def kissing_smiling(c):
@@ -356,7 +356,7 @@ def shaking_head(c):
     with c.at(0, 0, .84):
         head(c)
         with c.turned(-20, 0):
-            closed_pills(c); smile(c, .3, .15, -.4)
+            closed_eyes(c); smile(c, .3, .15, -.4)
     motion_arcs(c, .82, 153, 207, w=.045); motion_arcs(c, .82, -27, 27, w=.045)
 
 @emoji("🙂‍↕")
@@ -364,7 +364,7 @@ def nodding(c):
     with c.at(0, 0, .84):
         head(c)
         with c.turned(0, -20):
-            closed_pills(c); smile(c, .3, .15, -.4)
+            closed_eyes(c); smile(c, .3, .15, -.4)
     motion_arcs(c, .82, 63, 117, w=.045); motion_arcs(c, .82, 243, 297, w=.045)
 
 @emoji("🫨")
@@ -383,19 +383,19 @@ def shaking(c):
 
 @emoji("😔")
 def pensive(c):
-    head(c); closed_pills(c, y=.06, slant=.02, sag=.05, at=-.45); brows(c, .5, tilt=.08); frown(c, .19, .06, -.53)
+    head(c); closed_eyes(c, y=.06, slant=.02); brows(c, .5, tilt=.08); frown(c, .19, .06, -.53)
 
 @emoji("😞")
 def disappointed(c):
     head(c)
     with c.turned(0, -9):
-        closed_pills(c, slant=.06, sag=.0, at=-.3); brows(c, .5, tilt=.1, arch=.03); frown(c, .33, .2, -.6)
+        closed_eyes(c, slant=.06); brows(c, .5, tilt=.1, arch=.03); frown(c, .33, .2, -.6)
 
 @emoji("😓")
 def downcast_sweat(c):
     head(c)
     with c.turned(8, -6):
-        closed_pills(c, y=.08, sag=0, at=-.2); brows(c, .46, tilt=.05, arch=.04); frown(c, .28, .15, -.56)
+        closed_eyes(c, y=.08); brows(c, .46, tilt=.05, arch=.04); frown(c, .28, .15, -.56)
     props.tear(c, -.44, .62, .6, .31, 6)
 
 
@@ -457,7 +457,7 @@ def anxious_sweat(c):
 
 @emoji("😥")
 def sad_relieved(c):
-    head(c); closed_pills(c, slant=.04, sag=.04); brows(c, .52, tilt=.1); frown(c, .3, .17, -.6); props.tear(c, -.62, -.36, .64, .28)
+    head(c); closed_eyes(c, slant=.04); brows(c, .52, tilt=.1); frown(c, .3, .17, -.6); props.tear(c, -.62, -.36, .64, .28)
 
 @emoji("😖")
 def confounded(c):
@@ -465,11 +465,11 @@ def confounded(c):
 
 @emoji("😣")
 def persevering(c):
-    head(c); closed_pills(c, y=.1, slant=.04, sag=-.05, at=.05, h=.8); brows(c, .46, tilt=.08); frown(c, .28, .17, -.62)
+    head(c); closed_eyes(c, y=.1, slant=.04); brows(c, .46, tilt=.08); frown(c, .28, .17, -.62)
 
 @emoji("😩")
 def weary(c):
-    head(c); closed_pills(c, y=.14, slant=.08, sag=.0, at=-.3); brows(c, .54, tilt=.13); open_frown(c, .42, -.68, .52, teeth=True)
+    head(c); closed_eyes(c, y=.14, slant=.08); brows(c, .54, tilt=.13); open_frown(c, .42, -.68, .52, teeth=True)
 
 @emoji("😫")
 def tired(c):
@@ -550,7 +550,7 @@ def exhaling(c):
     with c.at(-.06, .06, .93):
         head(c)
         with c.turned(16, -4):
-            closed_pills(c, slant=.03); brows(c, .52, tilt=.1); o_mouth(c, .1, .09, -.44)
+            closed_eyes(c, slant=.03); brows(c, .52, tilt=.1); o_mouth(c, .1, .09, -.44)
     props.smoke(c, [(.36, -.44, .9, .07), (.5, -.54, .9, .13), (.68, -.44, .85, .15), (.66, -.68, .85, .16), (.82, -.58, .8, .13), (.48, -.7, .85, .11)], mist("#EEF3FF", .8))
 
 @emoji("🤥")
@@ -568,7 +568,7 @@ def steaming(c):
         head(c)
         for s in (-1, 1):
             c.line(spline([(s*.6, .5), (s*.4, .46), (s*.15, .26)]), BROW, .078, .5)
-        closed_pills(c, y=.05, slant=-.05, h=.85); frown(c, .26, .12, -.5)
+        closed_eyes(c, y=.05, slant=-.05); frown(c, .26, .12, -.5)
     for k in (-1, 1):
         props.smoke(c, [(k*.13, -.2, .9, .05), (k*.24, -.33, .9, .085), (k*.4, -.48, .85, .14), (k*.63, -.5, .78, .17), (k*.46, -.7, .8, .17), (k*.72, -.72, .68, .16)], mist("#EEF3FF", .8), k=.07)
 
@@ -576,13 +576,13 @@ def steaming(c):
 def sleepy(c):
     head(c)
     with c.turned(-10, 0):
-        closed_pills(c); brows(c, .52, tilt=.06); o_mouth(c, .15, .1, -.52)
+        closed_eyes(c); brows(c, .52, tilt=.06); o_mouth(c, .15, .1, -.52)
     props.Model(c, .42, -.46, .95, (0, 0, 52), .42).lathe([(math.sin(t)*math.sin(t/2)**1.5*.72+1e-3, math.cos(t)) for t in np.linspace(.02, math.pi-.02, 40)],
                                                          "water", bevel=0, smooth=180)
 
 @emoji("🤤")
 def drooling(c):
-    head(c); closed_pills(c); brows(c, .52, tilt=.04)
+    head(c); closed_eyes(c); brows(c, .52, tilt=.04)
     m = blob((-.4, -.28), (0, -.38), (.4, -.28), (.3, -.52), (0, -.62), (-.3, -.52))
     open_mouth(c, m, .4); c.rim(m, MOUTH, .046)
     c.puff(union(capsule((.27, -.46), (.27, -.72), .06, .05), ell(.27, -.8, .085, .1), capsule((.27, -.66), (.27, -.8), .045, .08)), "water", .9)
@@ -603,7 +603,7 @@ def eye_bags(c):
 
 @emoji("😷")
 def medical_mask(c):
-    head(c); closed_pills(c, y=.16); brows(c, .54, tilt=.04); props.face_mask(c, tint("#A8D4F4"))
+    head(c); closed_eyes(c, y=.16); brows(c, .54, tilt=.04); props.face_mask(c, tint("#A8D4F4"))
 
 @emoji("🤒")                       # MSN +o(
 def thermometer_face(c):
@@ -898,7 +898,7 @@ def cat_wry(c):
 
 @emoji("😽")
 def cat_kiss(c):
-    masks.cat_head(c); blush(c, .5, -.1, .22); closed_pills(c, y=.12, lid="#8A8CA8"); kiss_mouth(c, 0, -.45)
+    masks.cat_head(c); blush(c, .5, -.1, .22); closed_eyes(c, y=.12); kiss_mouth(c, 0, -.45)
 
 @emoji("🙀")
 def cat_scream(c):

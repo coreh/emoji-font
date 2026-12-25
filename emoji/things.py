@@ -2,7 +2,7 @@
 from emojikit import props
 from emojikit.gear import *
 from emojikit.gear import T
-from emojikit.palette import LINES
+from emojikit.palette import LINES, shiny, tint
 from . import emoji
 
 DARK = "#484C66"
@@ -1154,7 +1154,7 @@ def chair(c):
 @emoji("🚽")
 def toilet(c):
     m = Gear(c, 0, -0.04, 0, (16, -50, 0), 0.931)
-    k = "white"
+    k = shiny(tint("#E2E8F6"), .7)
     m.box(0, .34, -.56, .84, .9, .34, k, .07); m.box(0, .82, -.56, .92, .12, .42, k, .04)
     m.lathe([(.05, 0), (.04, .05), (.01, .06)], "steel", (-.2, .6, -.39), (90, 0, 0), bevel=.01)
     bowl = lambda r: blob((0, .82*r), (.4*r, .56*r), (.46*r, .1*r), (.36*r, -.36*r), (0, -.42*r), (-.36*r, -.36*r), (-.46*r, .1*r), (-.4*r, .56*r))
@@ -1206,6 +1206,7 @@ def shower(c):
 @emoji("🛁")
 def bathtub(c):
     m = Gear(c, 0, -.08, 0, (20, -18, 0), .94)
+    china = shiny(tint("#E2E8F6"), .7)
 
     def f(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]
@@ -1214,10 +1215,10 @@ def bathtub(c):
         d = (g-k)*.5
         d = smax(smax(d, y-.12, .03), -.68-y, .04)
         return smax(d, -smax((g-k+.13)*.5, -.5-y, .04), .02)*.8
-    m.clay(f, (-1, -.75, -.6), (1, .2, .6), "white", .022)
+    m.clay(f, (-1, -.75, -.6), (1, .2, .6), china, .022)
     a = np.linspace(0, 2*math.pi, 90, endpoint=False)
     se = lambda t, w, h: (np.sign(np.cos(t))*np.abs(np.cos(t))**(2/2.6)*w, .12, np.sign(np.sin(t))*np.abs(np.sin(t))**(2/2.6)*h)
-    m.tube([se(t, .89, .49) for t in a], .06, "white", True)
+    m.tube([se(t, .89, .49) for t in a], .06, china, True)
     m.slab(Polygon([(se(t, .84, .45)[0], se(t, .84, .45)[2]) for t in a]), .06, "water", loc=(0, .02, 0), rot=(-90, 0, 0), bevel=.01)
     rng = np.random.default_rng(5)
     for i in range(26):

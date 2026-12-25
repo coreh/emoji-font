@@ -68,27 +68,16 @@ def happy_eyes(c, sides="both", up=True, y=EY):
 
 
 @part
-def closed_pills(c, sides="both", y=EY, slant=0.0, sag=.05, at=-.35, w=1.0, h=1.0, lid="#C87A0C", dy=(0, 0)):
-    """The MSN eye shut: the pill is still there as a lid in shadow, with the lashes resting low on it.
-
-    at places the lash line (-1 bottom .. 1 top), slant > 0 droops its outer ends, sag bends it down (< 0: up).
-    """
+def closed_eyes(c, sides="both", y=EY, slant=0.0, dy=(0, 0), color=INK):
+    """MSN's shut eye: one short stroke, nearly flat, whose inner end hooks down. slant > 0 droops the outer ends."""
     for s in _side(sides):
-        rx, ry, x, cy = .16*w, .235*h, s*EX, y + dy[s > 0]
-        lash = cy + at*ry
-        line = np.array(spline([(x-s*(rx+.02), lash+slant), (x, lash-sag), (x+s*(rx+.02), lash-slant)]))
-        line = line[np.argsort(line[:, 0])]
-        cover = Polygon([(-2, line[0][1]), *map(tuple, line), (2, line[-1][1]), (2, 2), (-2, 2)]).buffer(0)
-        shut = pill(x, cy, rx, ry).intersection(cover)
-        c.fade(shut, lid, .5, .16, 1.2)
-        c.rim(shut, lid, .022)
-        c.line(line, INK, .066, .35)
+        o = y + dy[s > 0]
+        c.line(spline([(s*.165, o-.035+slant), (s*.235, o+.045+slant*.7), (s*.36, o+.05), (s*.51, o-.005-slant)]), color, .07, .35)
 
 
 @part
 def wink(c, side="right"):
-    s = 1 if side == "right" else -1
-    c.line(spline([(s*.17, EY+.02), (s*.34, EY+.07), (s*.5, EY-.02)]), INK, .07)
+    closed_eyes(c, side)
 
 
 @part

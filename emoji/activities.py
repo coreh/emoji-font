@@ -1,7 +1,7 @@
 """Events, medals, sports, games and crafts."""
 from emojikit.gear import *
 from emojikit.gear import T
-from emojikit.palette import INK, LINES
+from emojikit.palette import INK, LINES, glass
 from emojikit.parts import heart_shape
 from . import emoji
 
@@ -894,6 +894,7 @@ def crystal_ball(c):
         m.ball(.6*math.sin(R(a)), -.79, .6*math.cos(R(a)), .055, "red")
     m.painted_ball(0, .16, 0, .76, "purple", lambda P: np.c_[paint("#A678DC", (np.exp(-((P[:, 0]*1.3+.1*np.sin(P[:, 1]*7))**2+(P[:, 1]+.25)**2*1.6)/.18), "#F2C4FF"),
                    (np.exp(-((P[:, 0]-.45+.2*np.sin(P[:, 1]*5))**2)/.02)*(P[:, 2] > 0)*.5, "#D89AF6"))[:, :3], np.full(len(P), 255)].astype(np.uint8))
+    m.ball(0, .16, 0, .78, glass("#E6D2FF", .04))
     g = Gear(c, 0, 0, .9)
     g.pillow(affinity.translate(spark(.2, .3), -.3, .52), "white", .4); g.pillow(affinity.translate(spark(.13, .3), .22, .3), "white", .4)
 
