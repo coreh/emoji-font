@@ -26,6 +26,20 @@ def rich(body, light=.22):
     return tint(body, light="#" + "".join(f"{round(v*255):02X}" for v in c))
 
 
+SILVER = tint("#B4C2DE", light="#F2F6FF")
+
+
+def placed(x=0.0, y=0.0, s=1.0):
+    """Decorator: draw everything shifted and scaled, to seat a finished composition in the frame."""
+    def deco(fn):
+        def draw(c):
+            with c.at(x, y, s):
+                fn(c)
+        draw.__module__, draw.__name__ = fn.__module__, fn.__name__
+        return draw
+    return deco
+
+
 def rng(seed=1):
     return np.random.default_rng(seed)
 
@@ -84,14 +98,14 @@ def frame(normal, twist=0.0):
     return np.c_[x*math.cos(a)+y*math.sin(a), y*math.cos(a)-x*math.sin(a), n]
 
 
-def sheet(m, P, thick, mat, back=None, pillow=0.0, smooth=50):
+def sheet(m, P, thick, mat, back=None, pillow=0.0, smooth=50, v=None):
     """Closed thick surface through a grid of points (nu, nv, 3); thick may be an (nu, nv) array. `back`: other colour behind.
 
     pillow > 0 thins the sheet towards its long edges, which makes it look puffed."""
     P = np.asarray(P, float)
     nu, nv = P.shape[:2]
     N = _unit(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)))
-    v = np.linspace(-1, 1, nv)
+    v = np.linspace(-1, 1, nv) if v is None else v
     t = thick/2*(1 - pillow + pillow*np.sqrt(np.maximum(1-v**2, 0)))[None, :]
     t = np.broadcast_to(t, (nu, nv))[..., None]
     V = np.r_[(P + N*t).reshape(-1, 3), (P - N*t).reshape(-1, 3)]
@@ -116,7 +130,7 @@ SHAPES = {          # half width along a leaf or petal, 0..1 from base to tip
 
 
 def leaf(m, path, width, mat=LEAF, shape="leaf", fold=.35, cup=0.0, up=(0, 0, 1), thick=.05, back=None,
-         vein=None, sides=0, teeth=0, tooth=.12, ruffle=0.0, waves=5, notch=0.0, nu=44, nv=15):
+         vein=None, sides=0, teeth=0, tooth=.12, ruffle=0.0, waves=5, notch=0.0, nu=44, nv=19):
     """Leaf or petal along a 3D path. fold: V along the midrib; cup: rounded trough; ruffle: wavy edge;
     teeth: saw edge; notch: heart-shaped tip; vein: "#hex" of a printed midrib with `sides` side veins."""
     mat = tint(mat) if mat.startswith("#") else mat
@@ -130,7 +144,7 @@ def leaf(m, path, width, mat=LEAF, shape="leaf", fold=.35, cup=0.0, up=(0, 0, 1)
     w = np.maximum((SHAPES[shape] if isinstance(shape, str) else shape)(u), .02)*width
     if teeth:
         w = w*(1 + tooth*(1 - 2*((u*teeth) % 1)))
-    v = np.linspace(-1, 1, nv)
+    v = np.sin(np.linspace(-np.pi/2, np.pi/2, nv))           # fine towards the edges, which round off there
     V, W = v[None, :, None], w[:, None, None]
     lift = fold*(np.sqrt(v*v+.01)-.1) + cup*v*v
     P = c[:, None] - S[:, None]*V*W + N[:, None]*W*lift[None, :, None]
@@ -139,7 +153,7 @@ def leaf(m, path, width, mat=LEAF, shape="leaf", fold=.35, cup=0.0, up=(0, 0, 1)
     if notch:
         P = P - T[:, None]*(notch*np.maximum(0, 1-np.abs(v)/.55)[None]**1.3*np.clip((u-.55)/.45, 0, 1)[:, None]**2)[..., None]
     P = P[:, ::-1]
-    ob = sheet(m, P, thick, mat, tint(back) if back and back.startswith("#") else back, pillow=.75)
+    ob = sheet(m, P, thick, mat, tint(back) if back and back.startswith("#") else back, pillow=.6, v=v)
     if vein:
         mid = nv//2
         k = slice(1, int(nu*.93))
@@ -148,7 +162,7 @@ def leaf(m, path, width, mat=LEAF, shape="leaf", fold=.35, cup=0.0, up=(0, 0, 1)
             a = int(nu*(.2 + .6*i/max(sides, 1)))
             b = min(nu-2, a+max(3, nu//9))
             for s in (-1, 1):
-                j = mid + int(s*mid*.75)
+                j = mid + int(s*mid*.6)
                 marks.append((stroke([P[a, mid, :2], (P[a, mid, :2]+P[b, j, :2])/2 + (P[b, mid, :2]-P[a, mid, :2])*.12, P[b, j, :2]],
                                      .055*width + .006, .8), vein))
         m.print(ob, marks)
@@ -174,7 +188,12 @@ def sweep(m, path, r, mat, n=36, flat=1.0, section=None, up=(0, 0, 1), ends=(1, 
     if ends[1]:
         cap[len(s)-len(tail):] = np.maximum(np.sin(turn), .02)[::-1]
     u = s/L
-    c = np.stack([np.interp(s, d, path[:, i]) for i in range(3)], -1)
+    if len(path) > 2:
+        from scipy.interpolate import CubicSpline, PchipInterpolator       # a coarse polyline gets its corners rounded
+        keep = np.r_[True, np.diff(d) > 1e-6]
+        c = (CubicSpline if len(path) > 12 else PchipInterpolator)(d[keep], path[keep])(s)
+    else:
+        c = np.stack([np.interp(s, d, path[:, i]) for i in range(3)], -1)
     T = _unit(np.gradient(c, axis=0))
     X = np.empty_like(T)
     x = np.cross(np.array(up, float), T[0])
@@ -322,15 +341,17 @@ def flower(m, petals, l, w, mat, p=(0, 0, 0), shape="petal", tilt=.15, lift=.0, 
 
 # ---------------------------------------------------------------- crockery and glass
 
-def vessel(m, outer, wall=.05, mat="white", raw=False, **kw):
-    """Hollow turned vessel from its outer profile, bottom to rim. Returns the inner profile."""
+def vessel(m, outer, wall=.05, mat="white", raw=False, shape=None, **kw):
+    """Hollow turned vessel from its outer profile, bottom to rim; shape(vertices) may deform it. Returns the inner profile."""
     p = np.maximum(np.array(outer, float) if raw else spline(outer, n=8), (.003, -9))
     t = _unit(np.gradient(p, axis=0))
     q = p + np.c_[-t[:, 1], t[:, 0]]*wall
     q = q[(q[:, 0] > .02) & (q[:, 1] > p[0, 1]+wall*.9)]
     q[:, 1] = np.minimum(q[:, 1], p[-1, 1])
     lip = [((p[-1, 0]+q[-1, 0])/2, p[-1, 1]+wall*.35)]
-    m.lathe(np.r_[p, lip, q[::-1], [(.003, q[0, 1])]], mat, bevel=0, smooth=60, **kw)
+    ob = m.lathe(np.r_[p, lip, q[::-1], [(.003, q[0, 1])]], mat, bevel=0, smooth=60, **kw)
+    if shape:
+        warp(ob, shape)
     return np.r_[[(.003, q[0, 1])], q]
 
 
@@ -383,7 +404,7 @@ def grains(m, field, count, mat, l=.13, r=.035, seed=2):
     for _ in range(count):
         p, n = field(g)
         F = frame(n, g.uniform(0, 180))
-        out.append((np.array(p) + np.array(n)*r*.35, (l/2, r, r), F@_tip(g.uniform(-14, 14))))
+        out.append((np.array(p) - np.array(n)*r*.15, (l/2, r, r*.8), F@_tip(g.uniform(-8, 8))))
     return many(m, out, mat, 10)
 
 

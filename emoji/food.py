@@ -18,6 +18,7 @@ R = math.radians
 # ================================================================ fruit
 
 @emoji("🍇")
+@placed(0, -0.03, 0.97)
 def grapes(c):
     m = Model(c)
     mat = rich("#93308F")
@@ -99,7 +100,7 @@ def half_fruit(m, r, skin, face, depth=.62, rim=.05, bevel=.03):
 
 @emoji("🍋‍🟩")
 def lime(c):
-    m = Model(c, -.5, .8, .2, (-30, -36, 4), .98)
+    m = Model(c, -.17, .74, .2, (-30, -36, 4), .98)
     a0, a1, L = -118, -34, 1.62
 
     def sector(r, inset=0.0):
@@ -222,6 +223,7 @@ def peach(c):
 
 
 @emoji("🍒")
+@placed(0, -0.05, 0.95)
 def cherries(c):
     m = Model(c)
     p = [(.004, .34), (.12, .37), (.34, .34), (.47, .06), (.42, -.24), (.2, -.43), (.004, -.44)]
@@ -307,7 +309,7 @@ def coconut(c):
     m = Model(c, -.05, .06, .2, (-26, -30, 0), 1.0)
     cut = lambda d, P: smax(d, P[..., 2], .04)
     box = (-.95, -.95, -1.0), (.95, .95, .06)
-    clay(m, lambda P: cut(ellipsoid(P, (0, 0, 0), (.88, .88, .95)), P), *box, tint("#85512C"), .026)
+    clay(m, lambda P: smax(cut(ellipsoid(P, (0, 0, 0), (.88, .88, .95)), P), -ellipsoid(P, (0, 0, .04), (.7, .7, .7)), .03), *box, tint("#85512C"), .026)
     white = tint("#F1F3FB")
     clay(m, lambda P: smax(cut(ellipsoid(P, (0, 0, .03), (.81, .81, .85)), P-(0, 0, .035)), -ellipsoid(P, (0, 0, .04), (.55, .55, .5)), .06),
          (-.9, -.9, -.9), (.9, .9, .12), white, .026)
@@ -643,6 +645,7 @@ def brown_mushroom(c):
 
 
 @emoji("🫜")
+@placed(0, 0, 0.95)
 def radish(c):
     m = Model(c, .02, .06, 0, s=.94)
     ob = turned(m, [(.004, .42), (.2, .42), (.42, .2), (.46, -.06), (.3, -.36), (.12, -.52), (.045, -.76), (.004, -.92)], rich("#D01F5C"), loc=(-.3, -.34, 0), rot=(0, 0, -24))
@@ -664,12 +667,12 @@ BREAD = blob((-.62, -.7), (0, -.72), (.62, -.7), (.66, -.3), (.62, .12), (.8, .4
 def bread(c):
     m = Model(c, -.04, -.03, 0, (16, -34, 0), .96)
     m.slab(BREAD, 1.05, rich(CRUST), z=-.1, bevel=.09)
-    m.slab(BREAD.buffer(-.07), .1, tint(CRUMB), z=.42, bevel=.02)
+    m.slab(BREAD.buffer(-.07), .1, rich("#FBDDA2", .45), z=.42, bevel=.02)
 
 
 @emoji("🥐")
 def croissant(c):
-    m = Model(c, .02, .04)
+    m = Model(c, -.05, .05, 0, s=.88)
     p = arc(.2, -.26, .58, .56, 8, 262, 60)[::-1]
     p = np.c_[p, np.zeros(len(p))]
 
@@ -715,10 +718,10 @@ def flatbread(c):
 @emoji("🥨")
 def pretzel(c):
     m = Model(c, 0, .0, 0, (-6, 0, 0), 1.0)
-    h = [(-.66, -.76, .1), (-.42, -.5, .14), (-.12, -.2, .1), (.12, .1, .08), (.2, .44, .0), (.42, .7, 0), (.72, .62, 0), (.82, .22, 0), (.68, -.2, -.02), (.38, -.52, -.08)]
+    h = [(-.68, -.82, .12), (-.5, -.52, .16), (-.2, -.06, .1), (.08, .22, .08), (.22, .52, .0), (.46, .76, 0), (.74, .66, 0), (.85, .22, 0), (.76, -.26, -.02), (.44, -.62, -.06)]
     q = [(-x, y, -z if i in (2, 3) else z) for i, (x, y, z) in enumerate(h)]
-    p = spline(h + [(0, -.62, -.1)] + q[::-1], n=10)
-    sweep(m, p, .145, rich("#B5682A"), n=32, k=300)
+    p = spline(h + [(0, -.74, -.08)] + q[::-1], n=10)
+    sweep(m, p, .135, rich("#B5682A"), n=32, k=300)
     g, out = rng(6), []
     for i in range(34):
         k = p[int((i+.5)/34*(len(p)-1))]
@@ -726,7 +729,7 @@ def pretzel(c):
         S = np.array([-T[1], T[0], 0])
         a = R(g.uniform(-45, 45))
         n = _unit(S*math.sin(a) + np.array([0, 0, math.cos(a)]))
-        out.append((k + n*.14, (.034, .028, .025), frame(n, g.uniform(0, 90))))
+        out.append((k + n*.13, (.036, .028, .025), frame(n, g.uniform(0, 90))))
     many(m, out, "white", 8)
 
 
@@ -891,6 +894,7 @@ def lane(P, a, b):
 
 
 @emoji("🥓")
+@placed(0, -0.01, 0.97)
 def bacon(c):
     m = Model(c)
     for (x0, y0), (x1, y1), z in (((-.86, -.02), (.72, .84), -.1), ((-.76, -.84), (.86, .06), .1)):
@@ -962,7 +966,7 @@ def bread_slice(m, y, mat=CRUST, t=.2, s=1.0):
     """Square sandwich slice lying flat."""
     g = affinity.scale(BREAD, .95*s, .98*s, origin=(0, 0))
     m.slab(g, t, rich(mat), loc=(0, y, 0), rot=(-90, 0, 0), bevel=.05)
-    m.slab(g.buffer(-.06), t+.03, tint(CRUMB), loc=(0, y, 0), rot=(-90, 0, 0), bevel=.03)
+    m.slab(g.buffer(-.06), t+.03, rich("#FBDDA2", .45), loc=(0, y, 0), rot=(-90, 0, 0), bevel=.03)
 
 
 def wavy_square(m, y, r, mat, amp=.04, k=9, thick=.06, droop=.04, seed=0):
@@ -988,6 +992,7 @@ def sandwich(c):
 
 
 @emoji("🌮")
+@placed(0.03, 0, 0.97)
 def taco(c):
     m = Model(c, .0, .1, 0, (26, -26, -16), .98)
     shell = rich("#F6B42A", .3)
@@ -1051,14 +1056,16 @@ def tamale(c):
     m.root.rotation_mode = "QUATERNION"
     m.root.rotation_quaternion = Vector(_unit(np.array([-.72, -.46, .5]))).to_track_quat("Y", "Z")
     husk = tint("#E3BE62", light="#F7E3A0")
-    ob = vessel(m, [(.24, -1.0), (.36, -.9), (.36, -.62), (.3, -.45), (.4, -.25), (.47, .1), (.48, .66)], .05, husk, n=144)
-    ribs = lambda v: v*np.c_[(1+.025*np.sin(26*np.arctan2(v[:, 0], v[:, 2])))*1.2, np.ones(len(v)), (1+.025*np.sin(26*np.arctan2(v[:, 0], v[:, 2])))*.86]
-    warp(ob, ribs)
+
+    def ribs(v):
+        k = 1 + .025*np.sin(26*np.arctan2(v[:, 0], v[:, 2]))
+        return v*np.c_[k*1.2, np.ones(len(v)), k*.86]
+    vessel(m, [(.24, -1.0), (.36, -.9), (.36, -.62), (.3, -.45), (.4, -.25), (.47, .1), (.48, .66)], .05, husk, n=144, shape=ribs)
     m.lathe([(.4, .2), (.42, .62), (.38, .7), (.004, .72)], tint("#F6D98A"), scale=(1.2, 1, .86), bevel=.02)
     filling(m, .28, .72, 18, size=.09, colors=("#B5522A", "#8A3A1E", "#D9742E", "#5DB53A"), squash=.75)
-    sweep_ring(m, .33, .045, tint("#C99A3C"), -.45, 1, scale=(1.2, 1, .9))
+    sweep_ring(m, .33, .045, rich("#A5712A"), -.45, 1, scale=(1.2, 1, .9))
     for s in (-1, 1):
-        leaf(m, curve((0, -.45, .3), (s*.32, -.34, .5), (0, .1, .1)), .09, tint("#C99A3C"), "leaf", fold=.2)
+        leaf(m, curve((0, -.45, .3), (s*.32, -.34, .5), (0, .1, .1)), .09, rich("#A5712A"), "leaf", fold=.2)
 
 
 @emoji("🥙")
@@ -1220,7 +1227,7 @@ def bowl_spoon(c):
     spoon(m, (.0, -.2, .1), (.66, .92, -.25), .13)
 
 
-def spoon(m, a, b, w=.2, mat="steel"):
+def spoon(m, a, b, w=.2, mat=SILVER):
     """Spoon with its bowl at a and the handle's end at b."""
     a, b = np.array(a, float), np.array(b, float)
     d = b-a
@@ -1298,7 +1305,7 @@ def butter(c):
 @emoji("🧂")
 def salt(c):
     m = Model(c, 0, -.02, 0, (14, 0, 0), 1.0)
-    g = glass("#E4EDFA", .1)
+    g = glass("#DCE6F6", .02)
     oct_ = dict(n=8, rot=(0, 22.5, 0), smooth=20)
     p = [(.44, -.94), (.5, -.9), (.5, -.86), (.36, .3), (.34, .36)]
     m.lathe(p, g, bevel=.02, **oct_)
@@ -1385,7 +1392,7 @@ def onigiri(c):
                 a = math.asin(min(e, .98))
                 return np.array([*p, .05+.2*math.cos(a)]), np.array([d[0]*math.sin(a), d[1]*math.sin(a), math.cos(a)])
     import shapely.ops
-    grains(m, pick, 230, RICE, l=.16, r=.04)
+    grains(m, pick, 190, RICE, l=.2, r=.05)
     m.slab(rbox(-.42, -.93, .42, -.1, .03), .68, NORI, bevel=.03)
 
 
@@ -1393,10 +1400,10 @@ def onigiri(c):
 def rice(c):
     m = Model(c, 0, -.1, 0, (20, 0, 0), 1.0)
     bowl(m, .88, .82, CHINA, y=-.68)
-    rice_mound(m, (0, .1, 0), (.8, .6, .8), 260)
+    rice_mound(m, (0, .1, 0), (.8, .6, .8), 220)
 
 
-def rice_mound(m, at, r, n, low=0.0, l=.15, th=.04, seed=2):
+def rice_mound(m, at, r, n, low=0.0, l=.19, th=.048, seed=2):
     m.ball(*at, tuple(k*.98 for k in r), RICE)
     grains(m, mound(at, r, low), n, RICE, l, th, seed)
 
@@ -1406,7 +1413,7 @@ def curry(c):
     m = Model(c, 0, .02, 0, (34, 0, 0), 1.0)
     dish(m, .96, y=-.3, lip=.18, well=.74)
     m.lathe([(.004, -.3), (.74, -.27), (.82, -.2), (.78, -.185), (.004, -.17)], rich("#8E4A16"), bevel=0)
-    rice_mound(m, (-.3, -.2, -.12), (.46, .42, .42), 110, l=.14)
+    rice_mound(m, (-.3, -.2, -.12), (.46, .42, .42), 90, l=.16)
     chunks(m, -.16, .3, [], 1)
     g = rng(6)
     for x, z, s, col in ((.34, -.3, .22, "#F5730F"), (.6, .02, .2, "#F5730F"), (.32, .16, .24, "#F2C868"), (.12, .5, .22, "#F5730F"), (.5, .38, .2, "#F2C868"), (.56, -.24, .15, "#E2331F"), (-.2, .52, .2, "#F2C868")):
@@ -1485,7 +1492,7 @@ def narutomaki(c):
     naruto(Model(c, 0, 0, 0, (-10, 16, 0), 1.0), .93, .34)
 
 
-def fork(m, a, b, w=.2, mat="steel", tines=4):
+def fork(m, a, b, w=.2, mat=SILVER, tines=4):
     """Fork with its tines' tips at a, handle end at b."""
     from emojikit.sculpt import slab as field
     L = float(np.linalg.norm(np.array(b, float)-np.array(a, float)))
@@ -1552,7 +1559,7 @@ def skewer(m, a, b, r=.045):
 @emoji("🍢")
 def oden(c):
     m = Model(c, 0, 0, 0, (0, 0, 45), 1.0)
-    skewer(m, (0, 1.1, 0), (0, -1.28, 0), .06)
+    skewer(m, (0, .6, 0), (0, -1.28, 0), .06)
     m.slab(poly((0, .28), (-.42, 1.0), (.42, 1.0), r=.05), .3, tint("#8F8CA0"), bevel=.07)
     m.ball(0, .02, 0, .34, rich("#D08A3C"))
     m.lathe([(.2, -.42), (.22, -.4), (.22, .4), (.2, .42)], tint("#F8E8C4"), loc=(0, -.55, 0), rot=(0, 0, 90), bevel=.03)
@@ -1576,7 +1583,7 @@ def sushi(c):
         def pick(q):
             a = q.uniform(-1.0, 1.6)
             return np.array([q.uniform(-.66, .66), -.1+.15*math.sin(a) - .0, .15+.15*math.cos(a)]), np.array([0, math.sin(a), math.cos(a)])
-        grains(m, pick, 46, RICE, .17, .05)
+        grains(m, pick, 46, RICE, .19, .05)
         x = np.linspace(-.9, .88, 40)
         ob = sweep(m, np.c_[x, .16-.2*(x/.9)**2, 0*x+.02], lambda u: .36+.03*np.sin(np.pi*u), rich(col), flat=.34, up=(0, 1, 0), n=48)
         m.print(ob, [(stroke([(a-.12, .26), (a+.02, .1), (a+.0, -.16)], .035, .3), stripe) for a in np.arange(-.72, .9, .24)])
@@ -1610,6 +1617,7 @@ def shrimp(c):
 
 
 @emoji("🥮")
+@placed(0, 0.03, 0.97)
 def mooncake(c):
     m = Model(c, 0, -.02, 0, (36, 0, 0), 1.0)
     crust = rich("#CC7420")
@@ -1629,20 +1637,22 @@ def mooncake(c):
 
 @emoji("🥟")
 def dumpling(c):
-    m = Model(c, .0, .0, 0, (0, 0, -36), 1.0)
+    m = Model(c, -.02, -.02, 0, (0, 0, -34), 1.0)
     dough = rich("#EBC287", .4)
 
+    pleats = []
+    for a in np.linspace(14, 166, 7):                        # folds fanning out from the belly to a scalloped edge
+        d = np.array([math.cos(R(a)), math.sin(R(a)), 0])
+        pleats.append((np.array([0, -.3, .1])+d*.24, np.array([0, -.3, 0])+d*(.74, .86, 0)))
+
     def f(P):
-        x, y, z = P[..., 0], P[..., 1], P[..., 2]
-        d = ellipsoid(P, (0, -.14, 0), (.93, .5, .44))
-        crest = .56 - .62*x*x
-        wave = np.sin(x*14.5)
-        rim = smax(np.abs(z-.05*wave) - .08, y-crest-.05*np.cos(x*14.5), .06)
-        rim = smax(smax(rim, -.1-y, .1), np.abs(x)-.95, .05)
-        d = smin(d, rim, .13)
-        up_ = np.clip((y+.22)/.45, 0, 1)*np.clip(z*5, 0, 1)          # pleats run down from the crimped edge
-        return d - .06*(1-np.abs(np.sin(x*(7.6+.5*y)+.5)))**1.0*0 + .075*up_*(1-np.abs(np.sin(x*7.25+.78+.35*(y-.3))))**3
-    clay(m, f, (-1.05, -.72, -.52), (1.05, .72, .6), dough, .02)
+        Q = P*(1, 1, 1.35)
+        d = ellipsoid(P, (0, -.27, 0), (.95, .4, .42))
+        fan = 9.
+        for p0, p1 in pleats:
+            fan = smin(fan, capsule3(Q, p0, p1, .13, .205), .035)
+        return smin(d, fan, .16)
+    clay(m, f, (-1.05, -.75, -.5), (1.05, .85, .5), dough, .02)
 
 
 @emoji("🥠")
@@ -1671,7 +1681,7 @@ def fortune(c):
 
 @emoji("🥡")
 def takeout(c):
-    m = Model(c, -.02, -.12, 0, (20, -28, 0), .98)
+    m = Model(c, -.02, -.09, 0, (20, -28, 0), .96)
     from emojikit.kitchen import _object
     white, inside = tint("#EEF1FA"), tint("#D5DCEE")
     r0, r1, y0, y1 = .46, .66, -.8, .34
@@ -1737,6 +1747,7 @@ def coupe(m, mat=CHINA):
 
 
 @emoji("🍧")
+@placed(0, 0.03, 0.95)
 def shaved_ice(c):
     m = Model(c, 0, 0, 0, (16, 0, 0), 1.0)
     coupe(m, "#CFE0F8")
@@ -1781,22 +1792,22 @@ def ice_cream(c):
 
 @emoji("🍩")
 def donut(c):
-    m = Model(c, 0, 0, 0, (50, 0, -8), 1.02)
-    sweep_ring(m, .53, .39, rich("#DE9438"), flat=.8, y=-.05)
+    m = Model(c, 0, .0, 0, (60, 0, -8), 1.0)
+    sweep_ring(m, .6, .335, rich("#DE9438"), flat=.8, y=-.05)
 
     def f(P):
         a = np.arctan2(P[..., 0], P[..., 2])
         rr = np.hypot(P[..., 0], P[..., 2])
-        d = np.hypot(rr-.53, (P[..., 1]+.05)/.8) - .425
-        edge = -.02 + .05*np.sin(7*a) + .035*np.sin(11*a+1)
-        edge = np.where(rr < .53, .0+.03*np.sin(6*a), edge)
+        d = np.hypot(rr-.6, (P[..., 1]+.05)/.8) - .36
+        edge = .06 + .05*np.sin(7*a) + .035*np.sin(11*a+1)
+        edge = np.where(rr < .6, .0+.03*np.sin(6*a), edge)
         return smax(d, edge-P[..., 1], .05)
-    clay(m, f, (-1, -.15, -1), (1, .4, 1), rich("#5A2C16"), .02)
+    clay(m, f, (-1, -.15, -1), (1, .4, 1), rich("#75401F"), .02)
     g, out = rng(3), {k: [] for k in SPRINKLES}
     for i in range(46):
-        a, b = i*2.4, R(20 + 140*((i*.755) % 1))
+        a, b = i*2.4, R(38 + 110*((i*.755) % 1))
         n = np.array([math.cos(b)*math.sin(a), math.sin(b), math.cos(b)*math.cos(a)])
-        q = np.array([.53*math.sin(a), -.05, .53*math.cos(a)]) + n*(.43, .345, .43)
+        q = np.array([.6*math.sin(a), -.05, .6*math.cos(a)]) + n*(.365, .292, .365)
         out[SPRINKLES[i % 6]].append((q, (.065, .024, .024), frame(n, g.uniform(0, 180))))
     for k, v in out.items():
         many(m, v, rich(k), 10)
@@ -1959,6 +1970,7 @@ def custard(c):
 
 
 @emoji("🍯")
+@placed(0, 0.05, 0.95)
 def honey(c):
     m = Model(c, 0, -.1, 0, (18, 0, 0), 1.0)
     p = [(.4, -.86), (.62, -.8), (.8, -.42), (.8, -.0), (.66, .4), (.6, .5)]
@@ -1985,7 +1997,7 @@ def honey(c):
 
 # ================================================================ drinks
 
-GLASS = glass("#E4EDFA", .07)
+GLASS = glass("#DCE6F6", .01)
 
 
 @emoji("🍼")
@@ -2019,6 +2031,7 @@ def milk(c):
 
 
 @emoji("🫖")
+@placed(0.02, 0, 0.96)
 def teapot(c):
     m = Model(c, -.04, -.06, 0, (16, 0, 0), 1.0)
     pot = rich("#5B93E6", .35)
@@ -2093,14 +2106,14 @@ def stemware(m, bowl_pts, y_foot=-.95, foot=.42, stem_r=.05, mat=None, wall=.035
 def wine(c):
     m = Model(c, 0, 0, 0, (14, 0, 0), 1.0)
     q = stemware(m, [(.05, -.36), (.3, -.26), (.54, .06), (.56, .42), (.46, .92)], foot=.46)
-    liquid(m, q, -1, .4, rich("#B8142E"))
+    liquid(m, q, -1, .4, rich("#BE0A1E", .12))
 
 
 @emoji("🍸")
 def martini(c):
     m = Model(c, 0, 0, 0, (14, 0, 0), 1.0)
     q = stemware(m, [(.05, -.16), (.42, .3), (.9, .86)], foot=.48)
-    liquid(m, q, -1, .58, tint("#A9D8E0", light="#E2F8F4"))
+    liquid(m, q, -1, .58, rich("#A9C43A", .3))
     d = _unit(np.array([.62, .92, 0]))
     a = np.array([-.18, .16, .1])
     sweep(m, [a, a + d*1.0], .026, rich("#C98246"))
@@ -2113,7 +2126,7 @@ def martini(c):
 def tropical(c):
     m = Model(c, .02, -.04, 0, (14, 0, 0), .96)
     q = stemware(m, [(.06, -.6), (.34, -.5), (.54, -.2), (.5, .12), (.44, .34), (.52, .62)], foot=.42, stem_r=.075)
-    ob = liquid(m, q, -1, .46, rich("#FFB31C"))
+    ob = liquid(m, q, -1, .46, rich("#FFA800"))
     im = picture(lambda X, Y: (.89, .2+.25*np.clip((Y+.5)/.6, 0, 1), .14, np.clip(1-(Y+.45)/.6, 0, 1)**1.2*.95), -.6, -.62, .6, .5)
     m.print(ob, [im])
     straw(m, (.02, .1, 0), (.3, .92, -.05), (.76, 1.02, 0), rich("#3D8FE6"), .045)
@@ -2132,11 +2145,11 @@ def citrus(m, x, y, z, r, skin, flesh, thick=.1, rot=(0, 0, 0)):
 
 def beer_mug(m):
     """Mug of beer with a foam head; about 1.7 tall, handle to the right."""
-    g = glass("#E4EDFA", .08)
+    g = glass("#DCE6F6", .01)
     q = tumbler(m, .52, .52, -.9, .56, g, .06, .12)
     m.lathe([(.55, -.92), (.56, -.88), (.55, -.8)], g, bevel=.01)
     sweep(m, spline([(.5, .34, 0), (.8, .38, 0), (.9, .16, 0), (.9, -.36, 0), (.78, -.58, 0), (.5, -.56, 0)]), .085, tint("#D5E0F2", light="#FFFFFF"))
-    beer = liquid(m, q, -.8, .5, rich("#F5A00F"))
+    beer = liquid(m, q, -.8, .5, rich("#F08C00", .15))
     m.print(beer, [picture(lambda X, Y: (1, .84, .2, np.clip((Y+.3)/.9, 0, 1)*.55), -.5, -.9, .5, .6)])
     for x in (-.3, 0, .3):                                   # flutes of the glass
         a = math.asin(x/.53)
@@ -2175,7 +2188,7 @@ def clink(c):
     for s in (-1, 1):
         m = Model(c, s*.44, -.02, .1*s, (12, 0, s*13), 1.0)
         q = stemware(m, [(.045, -.3), (.2, -.16), (.29, .2), (.28, .56), (.23, .9)], foot=.32, stem_r=.035, wall=.03)
-        liquid(m, q, -1, .52, rich("#FFCB2E"))
+        liquid(m, q, -1, .52, rich("#FFBE14", .15))
         g = rng(3+s)
         many(m, [((g.uniform(-.16, .16), g.uniform(0, .45), .24), g.uniform(.014, .026), None) for _ in range(9)], tint("#FFF6C8"), 8)
     m = Model(c, 0, .82, .3)
@@ -2190,7 +2203,7 @@ def whisky(c):
     q = tumbler(m, .7, .8, -.72, .72, None, .06, .16)
     ice(m, -.22, .06, .3, .44, (20, 32, 8))
     ice(m, .3, .02, .1, .42, (-14, -28, -12))
-    liquid(m, q, -1, .1, rich("#E08212"))
+    liquid(m, q, -1, .1, rich("#E07C00", .15))
 
 
 @emoji("🫗")
@@ -2211,6 +2224,7 @@ def pour(c):
 
 
 @emoji("🥤")
+@placed(0, 0.05, 0.95)
 def soda(c):
     m = Model(c, 0, -.08, 0, (14, 0, 0), .96)
     m.lathe([(.4, -.98), (.42, -.96), (.6, .44), (.004, .45)], tint("#F1F3FB"), bevel=.015)
@@ -2221,10 +2235,11 @@ def soda(c):
 
 
 @emoji("🧋")
+@placed(0, 0.05, 0.95)
 def boba(c):
     m = Model(c, 0, -.1, 0, (14, 0, 0), .96)
-    q = tumbler(m, .42, .58, -.98, .48, glass("#F0EAE8", .08), .035, .06)
-    tea = liquid(m, q, -1, .34, rich("#D09A66"))
+    q = tumbler(m, .42, .58, -.98, .48, glass("#F0EAE8", .02), .035, .06)
+    tea = liquid(m, q, -1, .34, rich("#C07E44"))
     g, out = rng(5), []
     for i in range(26):
         y = -.84 + .5*(i/26)**1.2 + g.uniform(-.02, .03)
@@ -2273,7 +2288,7 @@ def ice_cube(c):
     def f(P):
         d = roundbox(P, (0, 0, 0), (.6, .6, .6), .14)
         return smax(d, .1-np.linalg.norm(P-np.array([.1, .72, .05]), axis=-1)+.0, .2) + .008*np.sin(6*P[..., 0]+2)*np.sin(7*P[..., 1])*np.sin(5*P[..., 2]+1)
-    clay(m, f, (-.7,)*3, (.7,)*3, glass("#8FD0F8", .5), .026)
+    clay(m, f, (-.7,)*3, (.7,)*3, glass("#6FBEF2", .5), .026)
     m.box(0, 0, 0, .84, .84, .84, tint("#D8F2FF", "#7CC0EE", "#FFFFFF", "#6AB2E4"), .2, (8, 14, 6))
     for x, y, z, r in ((.28, .3, .5, .05), (-.3, -.2, .5, .06), (.5, -.1, .2, .05), (-.12, .3, .5, .035)):
         m.ball(x, y, z, r, "white")
@@ -2292,7 +2307,7 @@ def chopsticks_(c):
             sweep(m, [a+(b-a)*t, a+(b-a)*(t+.014)], .088, rich("#F2B829"), n=28, ends=(0, 0))
 
 
-def knife(m, a, b, w=.12, mat="steel", handle=None):
+def knife(m, a, b, w=.12, mat=SILVER, handle=None):
     """Table knife with its tip at a and handle end at b."""
     a, b = np.array(a, float), np.array(b, float)
     d = _unit(b-a)
@@ -2327,8 +2342,8 @@ def spoon_(c):
     m = Model(c)
     a = np.array([-.5, .5, 0])
     d = _unit(np.array([1, -1, 0.]))
-    clay(m, lambda P: _spoon(P, d), (-.5, -.5, -.3), (.5, .5, .2), "steel", .018, loc=tuple(a))
-    sweep(m, spline([a+d*.4+(0, 0, -.04), a+d*.66+(0, 0, .03), a+d*1.2+(0, 0, .05), a+d*1.86+(0, 0, 0)]), [.1, .07, .08, .13, .15], "steel", flat=.45)
+    clay(m, lambda P: _spoon(P, d), (-.5, -.5, -.3), (.5, .5, .2), SILVER, .018, loc=tuple(a))
+    sweep(m, spline([a+d*.4+(0, 0, -.04), a+d*.66+(0, 0, .03), a+d*1.2+(0, 0, .05), a+d*1.86+(0, 0, 0)]), [.1, .07, .08, .13, .15], SILVER, flat=.45)
 
 
 def _spoon(P, d):
@@ -2341,7 +2356,7 @@ def _spoon(P, d):
 
 @emoji("🔪")
 def kitchen_knife(c):
-    m = Model(c, 0, 0, 0, (0, 0, -46), 1.02)
+    m = Model(c, 0, .04, 0, (0, 0, -46), .95)
     edge = spline([(.4, .2), (.8, .13), (1.05, -.02), (1.2, -.22), (1.0, -.235), (.5, -.24)], n=8)
     blade = Polygon(np.r_[[(-.28, -.24), (-.28, .2)], edge]).buffer(0)
     ob = m.slab(blade, .07, tint("#BECAE2", light="#EEF3FF"), bevel=.02)
@@ -2357,7 +2372,7 @@ def kitchen_knife(c):
 def jar(c):
     m = Model(c, 0, 0, 0, (14, 0, 0), 1.0)
     p = [(.44, -.93), (.56, -.9), (.6, -.8), (.6, .34), (.54, .5), (.46, .56), (.46, .66)]
-    vessel(m, p, .05, glass("#DCE8FA", .1), raw=True)
+    vessel(m, p, .05, glass("#DCE6F6", .03), raw=True)
     m.lathe([(.49, .58), (.52, .6), (.52, .84), (.49, .87), (.004, .88)], rich("#F2B829"), bevel=.015)
     for y in (.64, .72, .8):
         m.ring(0, y, 0, .52, .018, rich("#F2B829"))

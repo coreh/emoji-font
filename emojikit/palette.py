@@ -92,5 +92,5 @@ def glass(color="#E2EDFA", alpha=.05):
     """See-through material: clear face-on, denser and coloured towards the rim."""
     name = f"glass{color[1:]}_{round(alpha*100)}"
     base = tint(color)
-    GLASSES[name], RAMPS[name], LINES[name] = alpha, RAMPS[base], RAMPS[base][0]
+    GLASSES[name], RAMPS[name], LINES[name] = alpha, RAMPS[base], LINES[base]
     return name

@@ -178,11 +178,13 @@ def material(name):
     link(color, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = GLOW.get(name, .24)
     if name in GLASSES:
-        b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 1, .08
+        cycles = bpy.context.scene.cycles                  # see-through pixels are sampled at random: smooth them out
+        cycles.samples, cycles.use_adaptive_sampling = max(cycles.samples, 160), False
+        b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = .6, .1
         face, mr = add("ShaderNodeLayerWeight"), add("ShaderNodeMapRange")
         mr.interpolation_type = "SMOOTHSTEP"
-        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .6, 1
-        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.85, GLASSES[name]+.45)
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .5, .96
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.92, GLASSES[name]+.7)
         link(face.outputs["Facing"], mr.inputs["Value"])
         link(mr.outputs[0], b.inputs["Alpha"])
     return m

@@ -19,18 +19,20 @@ R = math.radians
 # ================================================================ flowers
 
 @emoji("💐")
+@placed(0, -0.04, 0.94)
 def bouquet(c):
     m = Model(c, 0, 0, 0)
     tie = np.array([.5, -.56, 0])
-    heads = [(-.62, .16, .1, 62, "#F2B51E", "r"), (-.42, .66, -.1, 30, "#D9366E", "r"), (.24, .7, -.05, -10, "#F2B51E", "r"),
-             (.0, .1, .35, 24, "#E0559E", "r"), (.62, .3, .1, -34, "#9A4FD0", "r")]
+    heads = [(-.62, .16, .1, 62, "#FFD02A", "r"), (-.42, .66, -.1, 30, "#F0467E", "r"), (.24, .7, -.05, -10, "#FFD02A", "r"),
+             (.0, .1, .35, 24, "#FF7EB6", "r"), (.62, .3, .1, -34, "#A868E8", "r")]
     for x, y, z, a, *_ in heads:
         stem(m, [(x, y, z), tuple((np.array([x, y, z])+tie)/2 + (.02, -.06, 0)), tuple(tie)], .036, "#4FAE38")
     for q, col in (((-.86, -.24, 0), "#3E9A3A"), ((-.46, -.5, .1), "#4FAE38"), ((.92, .06, 0), "#3E9A3A"), ((.76, .72, -.2), "#4FAE38"), ((-.12, .98, -.3), "#3E9A3A"), ((-.94, .56, -.25), "#3E9A3A")):
         leaf(m, curve(tie+(-.05, .1, -.05), q, (0, .04, .06)), .13, col, "blade", vein="#2F8432")
     for x, y, z, a, col, _ in heads:
+        petal = tint(col, "#F2A416", "#FFF08A", "#C27C10") if col == "#FFD02A" else rich(col)
         k = Model(c, x+.0, y, z, (34, 0, a), .62)
-        bloom(k, .46, .72, rich(col), y=-.3, layers=((.24, 2, 1.06), (.55, 3, 1.0), (1, 4, .9)), span=130)
+        bloom(k, .46, .72, petal, y=-.3, layers=((.24, 2, 1.06), (.55, 3, 1.0), (1, 4, .9)), span=130)
         calyx(k, (0, -.27, 0), k=5, l=.4, w=.11, mat="#4FAE38", droop=-.4, rise=-.1)
     for i, a in enumerate((118, 130, 142, 154, 166)):
         d = np.array([math.sin(R(a)), math.cos(R(a)), 0])
@@ -142,7 +144,7 @@ def hibiscus(c):
         a = R(54+72*i)
         d = np.array([math.cos(a), math.sin(a), 0])
         s = np.array([-d[1], d[0]])
-        ob = leaf(m, curve(d*.02+(0, 0, .0), d*.9+(0, 0, .02+.07*(i % 2)), (0, 0, .12)), .4, pink, "petal", fold=.06, cup=.04, ruffle=.035, waves=4, thick=.08)
+        ob = leaf(m, curve(d*.02+(0, 0, .0), d*.86+(0, 0, .02+.07*(i % 2)), (0, 0, .12)), .4, pink, "petal", fold=.06, cup=.04, ruffle=.035, waves=4, thick=.08)
         m.print(ob, [(stroke([d[:2]*.12+s*k*.02, d[:2]*.36+s*k*.12, d[:2]*.62+s*k*.2], .035, .9), "#C41850") for k in (-1, 0, 1)])
     m.ball(0, 0, .12, (.17, .17, .08), rich("#A81244"))
     d = np.array([-.42, .56, .6])
@@ -173,7 +175,7 @@ def blossom(c):
     for i in range(8):
         a = R(90+45*i)
         d = np.array([math.cos(a), math.sin(a), 0])
-        leaf(m, curve(d*.15+(0, 0, .02*(i % 2)), d*.94+(0, 0, .04+.03*(i % 2)), (0, 0, .05)), .3, rich("#FFD934", .4), "petal", fold=.2, cup=.05, thick=.09, notch=.06, vein="#F2B414")
+        leaf(m, curve(d*.15+(0, 0, .02*(i % 2)), d*.94+(0, 0, .04+.03*(i % 2)), (0, 0, .05)), .27, rich("#FFD934", .4), "petal", fold=.2, cup=.05, thick=.09, notch=.06, vein="#F2B414")
     m.ball(0, 0, .08, (.3, .3, .17), rich("#F08A14"))
     many(m, [((.27*math.sqrt((i+.5)/44)*math.cos(i*2.4), .27*math.sqrt((i+.5)/44)*math.sin(i*2.4), .08+.17*math.sqrt(1-.8*(i+.5)/44)), .03, None) for i in range(44)], rich("#FFB22E"), 8)
 
@@ -274,6 +276,7 @@ def palm(c):
 
 
 @emoji("🌵")
+@placed(0, -0.01, 0.97)
 def cactus(c):
     m = Model(c)
     g = rich("#3E9A3C")
@@ -331,6 +334,7 @@ def rice_ear(c):
 
 
 @emoji("🌿")
+@placed(0, -0.02, 0.96)
 def herb(c):
     m = Model(c)
     p = spline([(-.42, -.96, 0), (-.18, -.4, 0), (.12, .16, 0), (.5, .7, 0)])
