@@ -21,11 +21,26 @@ A full render takes about two hours on four cores. `render.py --missing` continu
 file's emoji and `--draft` makes quick small versions. `--blend 😀` also saves the scene, and `--library` writes
 `build/library.blend`: every shared part, prop and hand pose as Blender assets.
 
+## Desktop icons
+
+`dist/NudgeIcons.tar.xz` is a freedesktop.org icon theme in the same style: every name of the
+[Icon Naming Specification](https://specifications.freedesktop.org/icon-naming-spec/latest/) plus the flags, from 16 to 256 px.
+Names an emoji already answers borrow its picture; the others are drawn in `icons/`.
+
+![icons](docs/icons.png)
+
+    mkdir -p ~/.local/share/icons && tar xf dist/NudgeIcons.tar.xz -C ~/.local/share/icons     # then pick "Nudge" in the icon settings
+
+    .venv/bin/python build_icons.py --render     # after the emoji: draws what they do not cover -> build/icons
+    .venv/bin/python build_icons.py              # -> dist/icons/Nudge
+    .venv/bin/python tools/check_icons.py
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `emoji/` | The drawings: one short function per emoji |
+| `icons/` | The desktop icons, and the table of names that borrow an emoji |
 | `emojikit/parts.py` | Face parts: eyes, brows, mouths, tongue, blush, hearts, stars |
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |
 | `emojikit/hand.py` | Hand poses for the rigged `models/hand.blend` |
