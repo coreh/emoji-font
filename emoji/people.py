@@ -8,7 +8,7 @@ from emojikit.people import _chain, _hair, _sculpt
 from emojikit.props import halo
 from emojikit.wardrobe import *
 from . import emoji
-from .hands import TONES, toned
+from .hands import TONES
 
 SHIRT = {"n": "purple", "m": "green", "w": "blue"}
 STYLE = {"n": "medium", "m": "short", "w": "long"}
@@ -20,6 +20,14 @@ MALE, FEMALE, ZWJ = "\u2642", "\u2640", "\u200d"
 def _all(base, tail, fn, who, tones=TONES):
     for i, mod in enumerate(tones):
         emoji(base+mod+tail)(lambda c, t=f"skin{i}": fn(c, t, who))
+
+
+def toned(ch):
+    def deco(fn):
+        for i, mod in enumerate(TONES):
+            emoji(ch+mod)(lambda c, t=f"skin{i}": fn(c, t))
+        return fn
+    return deco
 
 
 def gendered(ch, tones=TONES):
@@ -39,6 +47,16 @@ def role(item):
             _all(ch, ZWJ+item, fn, who)
         return fn
     return deco
+
+
+def ink(tone):
+    """Line colour for a mouth that shows on this skin."""
+    return {"skin4": "#421C0C", "skin5": "#1C0B08"}.get(tone, MOUTH)
+
+
+def scowl(c, tone, w, depth, y):
+    t = np.linspace(-1, 1, 40)
+    c.line(np.c_[w*t, y + depth*(1 - np.abs(t)**2.3)], ink(tone), .07)
 
 
 def pale(tone):
@@ -130,15 +148,15 @@ def upset(c, tone, who):
 def frowning(c, tone, who):
     upset(c, tone, who)
     with c.at(0, .16, .52):
-        frown(c, .34, .19, -.4)
+        scowl(c, tone, .34, .19, -.4)
 
 @gendered("🙎")
 def pouting(c, tone, who):
     upset(c, tone, who)
     with c.at(0, .16, .52):
-        frown(c, .26, .13, -.42)
+        scowl(c, tone, .26, .13, -.42)
         for k in (-1, 1):
-            c.line([(k*.14, .2), (k*.52, .36)], "#6A1A0C", .13)
+            c.line([(k*.14, .2), (k*.52, .36)], ink(tone) if tone[-1] in "45" else "#6A1A0C", .13)
 
 @gendered("🙅")
 def no_good(c, tone, who):
@@ -284,7 +302,7 @@ def teacher(c, tone, who):
     chalkboard(c, 0, .22, -.7, 1.8, 1.3)
     with c.at(0, -.13, .86):
         m = bust(c, tone, style=STYLE[who], shirt=SHIRT[who], arms=[[(k*.55, -.62, 0), (k*.72, -.85, .2), (k*.5, -.84, .4)] for k in (-1, 1)])
-        glasses(m)
+        glasses(m, INKY if tone != "skin5" else "gold")
         book(c, 0, -.72, .5, (-8, 0, 0), .6)
         for k in (-1, 1):
             c.hand(tone, "fist", k*.33, -.8, .5, (0, 0, k*78), .24, mirror=k > 0)
@@ -704,7 +722,7 @@ def vampire(c, tone, who):
     for y, r in ((-.4, .1), (-.5, .085)):
         m.ball(0, y, m.chest(0, y)+.03, (r, .07, .05), "white")
     m.stud(0, -.37, .045, "red", .09)
-    fangs(m, .06)
+    fangs(m, .06, ink(tone))
 
 @gendered("🧝")
 def elf(c, tone, who):
@@ -902,6 +920,16 @@ def bigfoot(c):
 
 
 # ---------------------------------------------------------------- symbols
+
+@emoji("🫂")                       # MSN ({) and (}): the two sides of the hug
+def hug(c):
+    with c.at(.37, .06, .68):
+        c.depth = -.45
+        bust(c, "skin0", shirt="blue", hair="hairdark")
+    c.depth = 0
+    with c.at(-.37, -.02, .68):
+        bust(c, "skin0", shirt="green", hair="blond", arms=[[(.5, -.62, 0), (.8, -.74, .2), (1.2, -.6, .2)]])
+        hand_at(c, 1, "skin0", (1.18, -.6, .2), "flat", turn=-66, s=.36, turned=True)
 
 SHADE = tint("#7E93C4", "#4B5F96", "#C0CEEC", "#36477A")
 

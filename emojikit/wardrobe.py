@@ -367,14 +367,16 @@ def eye_mask(m, mat="red", pointy=False, y=.24):
         m.mask(e, "white", .05, edge=.02)
 
 
-def fangs(m, y=.0):
+def fangs(m, y=.0, ink=None):
     """A thin smile with two pointed teeth."""
     c = m.c
     from .palette import MOUTH
     t = np.linspace(-1, 1, 24)
     for k in (-1, 1):
-        c.flat(poly((k*.055, y-.08), (k*.155, y-.05), (k*.1, y-.2), r=.008), "#FFFFFF")
-    c.line(np.c_[.23*t, y - .09*(1-t*t)], MOUTH, .04)
+        tooth = poly((k*.055, y-.08), (k*.155, y-.05), (k*.1, y-.21), r=.008)
+        c.flat(tooth.buffer(.016), ink or MOUTH)
+        c.flat(tooth, "#FFFFFF")
+    c.line(np.c_[.23*t, y - .09*(1-t*t)], ink or MOUTH, .04)
 
 
 # ---------------------------------------------------------------- on the torso
