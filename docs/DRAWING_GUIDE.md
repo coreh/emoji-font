@@ -20,7 +20,15 @@ Goal: MSN Messenger emoticons remade today, at the fidelity and coverage of Appl
 - A plain "#RRGGBB" material is for paint (`c.flat`, `c.line`, `m.print`) and tiny details: it has no outline or shading ramp.
 - Outlines, crease lines, occlusion and drop shadow are automatic. Do not draw them. No painted highlights or shadows either.
 - Faces belong to smileys, animals and things that are faces in Apple's set. Animals use the MSN eye (`eyes(c, ...)`) or a
-  small simplified version of it; people are faceless unless the expression is the meaning.
+  small simplified version of it. People Apple draws as just a head are a head with a simple smiling face; busts and figures are
+  faceless unless the expression is the meaning.
+- Eyes: open pills where possible. Smiling is `happy_eyes` (the top half of a pill), shut is `closed_eyes` (MSN's wink stroke).
+  Never push a lower lid up into the eye.
+- People without a skin tone are blond. In a pair, one is blond and one brown.
+- Hands: work out whose hand it is. Hands on one's own face show their backs; a raised palm has its thumb towards the body.
+  Nothing cuts into a head.
+- Ripe fruit, glazed crockery and the like use `shiny(...)`, clear things `glass(...)`, vapour `mist(...)`. The rest is matte.
+- Religious and cultural subjects: check form and proportions against a real example; no costume details, no caricature.
 - Objects are modelled in 3D and usually shown at a slight three-quarter tilt (`Model(c, rot=(20, -25, 0))`).
 
 ## Coordinates
