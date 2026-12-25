@@ -478,11 +478,18 @@ def flat_shoe(c):
 
 @emoji("👠")
 def high_heel(c):
-    m = Gear(c, -.02, .0, 0, (24, -38, 0), 1.06)
+    m = Gear(c, -.02, .06, 0, (22, -36, 0), 1.0)
     up = Polygon([tuple(p) for p in spline([(-.72, .84), (-.82, .5), (-.74, .16), (-.4, -.02), (-.02, -.38), (.26, -.72), (.5, -.86), (.88, -.88), (.96, -.8), (.8, -.6), (.44, -.36), (.16, -.02), (-.1, .22), (-.42, .42), (-.6, .8)], closed=True)]).buffer(0)
     top = blob((-.86, 0), (-.7, .17), (-.2, .16), (.35, .27), (.72, .2), (.97, 0), (.72, -.2), (.35, -.27), (-.2, -.16), (-.7, -.17))
-    m.carve("red", front=up, top=top, r=.1, holes=[((-.3, .5, 0), (.5, .56, .155)), ((-.06, .2, 0), (.4, .4, .16)), ((.2, -.1, 0), (.32, .3, .19))])
-    m.carve("cream", front=affinity.translate(up, -.02, -.1), top=top.buffer(-.05), r=.05)
+    body, plan = field2(up), field2(top)
+    scoop, inner = field2(affinity.translate(up, .09, .15).intersection(rbox(-2, -2, .42, 2, .01)).buffer(-.02).buffer(.02)), field2(top.buffer(-.045))
+
+    def f(P):
+        x, y, z = P[..., 0], P[..., 1], P[..., 2]
+        return smax(smax(body(x, y), plan(x, z), .1), -smax(scoop(x, y), inner(x, z), .06), .025)
+    m.clay(f, (-.95, -.95, -.32), (1.0, .95, .32), "red", .018)
+    line = np.array(spline([(-.5, .5), (-.36, .28), (-.02, .06), (.2, -.19), (.4, -.4)]))
+    m.surface([[(x, y+.02, w*k) for (x, y), w in zip(line, np.interp(line[:, 0], [-.5, -.2, .1, .4], [.1, .115, .16, .2]))] for k in (1, .5, 0, -.5, -1)], "cream", .02)
     m.carve("dark", front=blob((-.8, .24), (-.74, -.2), (-.68, -.9), (-.58, -.9), (-.5, -.3), (-.36, .02), (-.5, .16)), depth=.24, r=.06)
 
 

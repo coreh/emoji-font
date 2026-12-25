@@ -32,6 +32,14 @@ class Gear(Model):
         super().__init__(c, x, y, z, rot, s)
         self.root.rotation_mode = "YXZ"
 
+    def pose(self, *turns):
+        """Orient the group by successive (axis, degrees) turns, the last one outermost."""
+        M = Matrix.Identity(3)
+        for axis, deg in turns:
+            M = Matrix.Rotation(R(deg), 3, axis)@M
+        self.root.rotation_euler = M.to_euler("YXZ")
+        return self
+
     def _link(self, data, mats, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), bevel=0):
         ob = super()._link(data, mats, loc, rot, scale, bevel)
         ob.rotation_mode = "YXZ"
@@ -380,3 +388,137 @@ def flat_box(m, x, y, z, w, h, d, mat, marks=None, r=.05, bevel=.02, rot=(0, 0, 
     if marks:
         m.print(ob, marks, (-w/2, -h/2, w/2, h/2))
     return ob
+
+
+# ---------------------------------------------------------------- paper, books, screens
+
+def lines_of_print(w, h, n=7, top=.14, side=.12, color="#98A4C6", weight=.05, title=None):
+    """Marks for a page of size w x h centred on the origin."""
+    gap = (h*(1-top)-side*h*.6)/n
+    y0 = h/2-h*top
+    out = stripes(-w/2+w*side, y0-(gap*1.3 if title else 0), w/2-w*side, n-(1 if title else 0), gap, weight, color=color)
+    if title:
+        out.append((rbox(-w/2+w*side, y0-weight*1.1, w*.12, y0+weight*1.1, weight*.5), title))
+    return out
+
+
+def sheet(m, w, h, marks=(), x=0, y=0, z=0, curl=None, mat="white", bend=.0, thick=.02, amount=.42, rot=(0, 0, 0), r=.1):
+    """Printed sheet of paper. curl: corner that lifts and folds over ("tr", "br", "bl", "tl") or edge ("b")."""
+    n = 48
+    U, V = np.meshgrid(np.linspace(-.5, .5, n)*w, np.linspace(-.5, .5, n)*h)
+    P = np.dstack([U, V, bend*(1-(2*U/w)**2)])
+    if curl:
+        if curl == "b":
+            d, at = np.array((0., -1.)), h*(.5-amount*.5)
+        else:
+            d = np.array(((1. if "r" in curl else -1.)*h, (1. if "t" in curl else -1.)*w))/math.hypot(w, h)
+            at = (w*abs(d[0])+h*abs(d[1]))/2 - amount*math.hypot(w, h)*.42
+        t = U*d[0]+V*d[1]-at
+        a = np.clip(t/r, 0, math.pi*.94)
+        over = np.maximum(t-r*math.pi*.94, 0)
+        along = np.where(t > 0, r*np.sin(a)-over*math.cos(.06*math.pi), t)
+        P[..., 0] += (along-t)*d[0]
+        P[..., 1] += (along-t)*d[1]
+        P[..., 2] += np.where(t > 0, r*(1-np.cos(a))-over*math.sin(.06*math.pi)*.4, 0)
+    image = picture([(rbox(-w/2, -h/2, w/2, h/2, .0005), "#FFFFFF"), *marks], (-w/2, -h/2, w/2, h/2)) if marks else None
+    ob = m.surface(P, mat, thick, image, loc=(x, y, z), rot=rot)
+    return ob
+
+
+def book(m, mat, w=1.16, h=1.6, d=.34, marks=(), x=0, y=0, z=0, spine=None, rot=(0, 0, 0)):
+    """Closed book standing upright, spine on the left. Marks print on the cover, centred on it."""
+    e = turned_matrix(rot)
+    at = lambda a, b, q: tuple(Vector((x, y, z)) + e@Vector((a, b, q)))
+    put = lambda a, b, q, A, B, C, k, bev: m.box(*at(a, b, q), A, B, C, k, bev, rot)
+    put(.02, 0, 0, w-.1, h-.1, d-.02, "white", .02)
+    for q in np.linspace(-d*.3, d*.3, 4):
+        put(.024, 0, q, w-.1, h-.096, .016, "steel", .004)
+    put(0, 0, -d/2, w, h, .06, mat, .025)
+    ob = m.slab(rbox(-w/2, -h/2, w/2, h/2, .035), .06, mat, loc=at(0, 0, d/2), rot=rot, bevel=.022)
+    s = m.carve(spine or mat, front=rbox(-.09, -h/2, .09, h/2, .02), top=ell(0, 0, .075, d/2+.03), r=.03, loc=at(-w/2+.02, 0, 0), rot=rot)
+    if marks:
+        m.print(ob, marks, (-w/2, -h/2, w/2, h/2))
+    return ob
+
+
+def spiral(m, xs, y, z, r=.075, mat="steel", w=.018, vertical=False):
+    """Binding rings through the top (or left) edge of a pad."""
+    for q in xs:
+        p = [(q+.02*math.sin(t), y+r*math.cos(t), z+r*1.2*math.sin(t)) for t in np.linspace(0, 2*math.pi, 28, endpoint=False)]
+        if vertical:
+            p = [(b, a, k) for a, b, k in p]
+        m.tube(p, w, mat, True)
+
+
+def letter(m, w=1.7, h=1.16, mat="paper", seal=None, z=0):
+    """Closed envelope."""
+    m.box(0, 0, z, w, h, .1, mat, .03)
+    for k in (-1, 1):
+        m.tube([(k*w*.48, -h*.46, z+.052), (k*w*.1, .0, z+.052)], .012, "steel")
+    m.slab(poly((-w*.483, h*.483), (w*.483, h*.483), (w*.055, -h*.1), (-w*.055, -h*.1), r=.05), .05, mat, z=z+.075, bevel=.02)
+    if seal:
+        m.slab(heart(0, -.06, .19), .1, seal, z=z+.12, bevel=.045)
+
+
+def coin(m, x, y, z, r, mark=None, mat="gold", rot=(0, 0, 0), depth=.14):
+    """Coin facing the viewer with a raised rim and mark."""
+    e = turned_matrix(rot)
+    m.lathe([(r*.98, -depth/2), (r, -depth/2+.02), (r, depth/2-.02), (r*.96, depth/2), (r*.86, depth/2), (r*.82, depth/2-.03), (.01, depth/2-.03)],
+            mat, (x, y, z), (rot[0]+90, rot[1], rot[2]), bevel=.008, n=96)
+    if mark is not None:
+        m.slab(affinity.scale(mark, r, r, origin=(0, 0)), .05, mat, loc=tuple(Vector((x, y, z))+e@Vector((0, 0, depth/2-.01))), rot=rot, bevel=.02)
+
+
+def keys(rows, x0, y0, x1, y1, gap=.02):
+    """Outlines of a keyboard's keys: rows of relative widths, top row first."""
+    out = []
+    h = (y1-y0)/len(rows)
+    for j, row in enumerate(rows):
+        k = (x1-x0)/sum(row)
+        x = x0
+        for w in row:
+            out.append(rbox(x+gap/2, y1-(j+1)*h+gap/2, x+w*k-gap/2, y1-j*h-gap/2, .012))
+            x += w*k
+    return union(*out)
+
+
+def padlock(m, x=0, y=0, z=0, s=1.0, mat="gold", open=False, hole=True):
+    """Padlock body with its shackle; y is the middle of the body."""
+    g = Vector((x, y, z))
+    q = lambda a, b, d=0: tuple(g + Vector((a, b, d))*s)
+    m.carve(mat, front=rbox(-.62, -.46, .62, .46, .12), side=rbox(-.24, -.46, .24, .46, .1), r=.07) if s == 1 and not (x or y or z) else \
+        m.box(*g, 1.24*s, .92*s, .48*s, mat, .1*s)
+    up = .16 if open else 0
+    arch = [(-.4, .3)] + [(.4*math.cos(t), .66+.4*math.sin(t)) for t in np.linspace(math.pi, 0, 24)] + [(.4, .62 if open else .3)]
+    m.tube([q(a, b+up) for a, b in arch], .095*s, "steel")
+    if hole:
+        m.slab(affinity.scale(union(ell(0, .06, .12), poly((-.05, .04), (.05, .04), (.09, -.22), (-.09, -.22), r=.015)), s, s, origin=(0, 0)), .03, "coffee", loc=q(0, 0, .245), bevel=.008)
+
+
+def key_(m, x=0, y=0, z=0, s=1.0, mat="gold", rot=0):
+    """Flat door key, bow up, bit down."""
+    bow_ = ell(0, .5, .42, .42).difference(ell(0, .66, .12))
+    blade = union(rbox(-.13, -.92, .13, .2, .02), poly((.1, -.1), (.24, -.16), (.24, -.3), (.12, -.36), (.25, -.44), (.25, -.56), (.12, -.62), (.22, -.7), (.22, -.8), (.0, -.96), (-.13, -.86), (-.1, -.1)))
+    g = affinity.scale(union(bow_, blade).buffer(-.012).buffer(.024).buffer(-.012), s, s, origin=(0, 0))
+    m.slab(g, .14*s, mat, loc=(x, y, z), rot=(0, 0, rot), bevel=.045*s)
+    r = turned_matrix((0, 0, rot))
+    m.slab(affinity.scale(rbox(-.025, -.8, .025, .12, .02), s, s, origin=(0, 0)), .03*s, "crust" if mat == "gold" else mat, loc=tuple(Vector((x, y, z+.07*s))), rot=(0, 0, rot), bevel=.01*s)
+
+
+def arrow_solid(m, x, y, z, s, up=True, mat="red", rot=0):
+    g = poly((-.16, .42), (.16, .42), (.16, .02), (.42, .02), (0, -.44), (-.42, .02), (-.16, .02), r=.035)
+    m.slab(affinity.scale(g, s, -s if up else s, origin=(0, 0)), .2*s, mat, loc=(x, y, z), rot=(0, 0, rot), bevel=.06*s)
+
+
+def pencil(m, y0=-1.0, y1=1.0, r=.17):
+    """Hexagonal pencil along y, point at y0."""
+    a = np.radians(np.arange(0, 360, 60)+30)
+    ring = lambda q, y, w=0: np.c_[q*np.sin(a), np.full(6, y), q*np.cos(a)]
+
+    m.loft([ring(r, y0+.42), ring(r, y1-.36)], "sun", sharp=30, bevel=.012)
+    m.lathe([(.045, y0+.13), (r*.98, y0+.43)], "cream", bevel=0, smooth=80)
+    m.lathe([(.004, y0), (.05, y0+.14)], "dark", bevel=0, smooth=80)
+    m.lathe([(r*1.02, y1-.37), (r*1.02, y1-.2)], "steel", bevel=.01)
+    for y in (y1-.33, y1-.24):
+        m.ring(0, y, 0, r*1.02, .016, "steel")
+    m.lathe([(r*.98, y1-.2), (r*.98, y1-.05), (r*.8, y1), (.02, y1)], "pink", bevel=.02)
