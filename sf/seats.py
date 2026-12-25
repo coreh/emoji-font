@@ -167,7 +167,6 @@ def flows(way, x=-.46, y=.46, k=1.0):
          "upper.angled.and.dottedline.and.lower.angled": [P(45, -.2, .26, .52), P(-45, -.2, -.26, .52), *[moved(ell(u, v, .075), x, y, k) for u, v in ((.12, .42), (.3, .18), (.3, -.12), (.14, -.38))]],
          "upper.angled.and.middle": [P(45, -.2, .28, .54), P(0, .12, -.12, .7)],
          "upper.angled.and.middle.and.lower.angled": [P(45, -.24, .34, .5), P(0, .16, 0, .62), P(-45, -.24, -.34, .5)]}
-    S["windshield"] = S[U]
     return union(*S[way])
 
 
@@ -197,6 +196,9 @@ def aired(c, m):
     sit(c, q, x=.04, y=-.04)
     if m[2] == "indirect":
         side_by(c, q, arrow(spline([(-.92, .3), (-.66, .36), (-.4, .68), (-.12, .74)]), .14, .42, .3))
+    elif m[2] == "windshield":
+        mini_screen(c, -q*.56, .62, .44)
+        side_by(c, q, pointing(90, -.56, .08, .5))
     else:
         side_by(c, q, flows(m[2], -.5, .46, 1.0))
 
