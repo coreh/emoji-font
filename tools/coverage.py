@@ -19,7 +19,7 @@ for line in f.read_text().splitlines():
     elif line.startswith("# subgroup:"):
         sub = line[11:].strip()
     elif "; fully-qualified" in line or "; component" in line:
-        k = "-".join(c.lower() for c in line.split(";")[0].split() if c != "FE0F")
+        k = "-".join(f"{int(c, 16):x}" for c in line.split(";")[0].split() if c != "FE0F")
         total[group] += 1
         done[group] += k in REGISTRY
         if k not in REGISTRY:
