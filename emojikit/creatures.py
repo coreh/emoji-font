@@ -249,6 +249,25 @@ class Creature:
         nrm /= np.linalg.norm(nrm, axis=1)[:, None]
         self.parts.append(((u*r)@R_.T + np.array(p, float), np.array(f), nrm@R_.T, np.zeros(len(f), int), [mat]))
 
+    def quills(self, points, dirs, length, r, mat, sides=6):
+        """Thin cones standing on points: hedgehog spines, hairs, thorns. length may be one number or one per point."""
+        p, d = np.array(points, float), np.array(dirs, float)
+        d /= np.linalg.norm(d, axis=1)[:, None]
+        length = np.broadcast_to(length, len(p))
+        u = np.cross(d, (.3, .5, .81))
+        u /= np.linalg.norm(u, axis=1)[:, None]
+        w = np.cross(d, u)
+        a = np.linspace(0, 2*math.pi, sides, endpoint=False)
+        ring = u[:, None]*np.cos(a)[None, :, None] + w[:, None]*np.sin(a)[None, :, None]
+        tip = p + d*length[:, None]
+        v = np.concatenate([p[:, None] + ring*r, tip[:, None] + ring*r*.12, tip[:, None] + d[:, None]*r*.1], 1)
+        n = np.concatenate([ring, ring, d[:, None]], 1)
+        i = np.arange(sides)
+        j = (i+1) % sides
+        f = np.r_[np.c_[i, j, j+sides], np.c_[i, j+sides, i+sides], np.c_[i+sides, j+sides, np.full(sides, 2*sides)]]
+        f = (f[None] + (np.arange(len(p))*(2*sides+1))[:, None, None]).reshape(-1, 3)
+        self.parts.append((v.reshape(-1, 3), f, n.reshape(-1, 3), np.zeros(len(f), int), [mat]))
+
     def wrap(self, shape, region, mat, t=.02, marks=()):
         """A layer of thickness t over part of a shape: blankets, straps, vests, hoods."""
         s = Shape()
@@ -640,3 +659,14 @@ def monkey_head(c, coat="#A5673A", skin="#F6CF9E"):
     b.add(sh, tint(coat), [(drawn(mask), skin), (inner, skin)])
     b.done(fit=False, y=-.02)
     return b
+
+
+def tufts(n, r0, r1, turn=0, swirl=.35, soft=.03):
+    """Flame-edged ring as a 2D outline: n curved locks between radii r0 and r1, for manes and ruffs."""
+    w = 2*math.pi/n
+    pts = []
+    for i in range(n):
+        a = math.radians(turn+90) + i*w
+        for u, r in ((0, r0), (.3, r0+(r1-r0)*.55), (.5+swirl, r1), (.8+swirl*.3, r0+(r1-r0)*.35)):
+            pts.append((r*math.cos(a+u*w), r*math.sin(a+u*w)))
+    return Polygon(pts).buffer(-soft).buffer(2*soft).buffer(-soft)
