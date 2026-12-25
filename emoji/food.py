@@ -2197,7 +2197,7 @@ def whisky(c):
     m = Model(c, 0, .0, 0, (18, 0, 0), 1.0)
     q = tumbler(m, .7, .8, -.72, .72, None, .06, .26)
     ice(m, .1, -.04, .12, .52, (18, 30, 9))
-    liquid(m, q, -1, -.02, glass("#EE9A1C", .74))            # clear amber, darkest where the glass curves away
+    liquid(m, q, -1, -.02, tint("#A65F00", "#643100", "#E29C1C", "#5E2A00"))
 
 
 @emoji("🫗")

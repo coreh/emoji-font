@@ -141,9 +141,24 @@ def _reflections(t, strength, clear):
         level.inputs[1].default_value = (1, 0, 1)
         link(ref.outputs[0], level.inputs[0])
         link(level.outputs[0], unit.inputs[0])
+        split, away, fade = add("ShaderNodeSeparateXYZ"), add("ShaderNodeMath"), add("ShaderNodeMapRange")
+        away.operation = "ABSOLUTE"                                    # they die out where round glass turns up or down
+        link(ref.outputs[0], split.inputs[0])
+        link(split.outputs[1], away.inputs[0])
+        link(away.outputs[0], fade.inputs["Value"])
+        for key, v in (("From Min", .5), ("From Max", .8), ("To Min", 1), ("To Max", 0)):
+            fade.inputs[key].default_value = v
+        dot_, total = total, None
         spot((-.8, 0, .6), .982, .994, .75, unit.outputs[0])
         spot((-.93, 0, .36), .994, .999, .5, unit.outputs[0])
         spot((.95, 0, .3), .99, .998, .5, unit.outputs[0])
+        streaks, both_ = add("ShaderNodeMath"), add("ShaderNodeMath")
+        streaks.operation, both_.operation = "MULTIPLY", "MAXIMUM"
+        link(total, streaks.inputs[0])
+        link(fade.outputs[0], streaks.inputs[1])
+        link(streaks.outputs[0], both_.inputs[0])
+        link(dot_, both_.inputs[1])
+        total = both_.outputs[0]
     else:
         spot(LIGHT, .84, 1, 1, ref.outputs[0])
         spot((.72, -.42, .3), .8, 1, .2, ref.outputs[0])
