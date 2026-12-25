@@ -27,14 +27,14 @@ def main():
     blank = [".notdef", "space", "vs16", "zwj"]
     # Sequence parts that have no drawing of their own yet still need a glyph to ligate from.
     parts = sorted({cp for v in seqs.values() for cp in v if len(v) > 1} - {*singles, VS16, ZWJ})
-    assert not parts, f"draw these first, they are parts of sequences: {[hex(p) for p in parts]}"
+    blank += [f"part{cp:x}" for cp in parts]
     glyphs = [name(k) for k in pngs]
 
     fb = FontBuilder(UPEM, isTTF=True)
     fb.setupGlyphOrder(blank + glyphs)
-    cmap = {0x20: "space", VS16: "vs16", ZWJ: "zwj", **singles}
+    cmap = {0x20: "space", VS16: "vs16", ZWJ: "zwj", **{cp: f"part{cp:x}" for cp in parts}, **singles}
     fb.setupCharacterMap(cmap)
-    fb.setupHorizontalMetrics({g: (0 if g in ("vs16", "zwj") else UPEM//4 if g == "space" else ADVANCE, 0)
+    fb.setupHorizontalMetrics({g: (0 if g in ("vs16", "zwj") or g.startswith("part") else UPEM//4 if g == "space" else ADVANCE, 0)
                                for g in blank + glyphs})
     fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT)
     fb.setupNameTable({"familyName": FAMILY, "styleName": "Regular", "version": "Version 0.1",

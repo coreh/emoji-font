@@ -6,3 +6,4 @@ pillow
 fonttools
 uharfbuzz
 OpenEXR
+cairosvg

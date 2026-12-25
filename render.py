@@ -3,6 +3,9 @@
 
   render.py                 everything
   render.py 😀 1f44d         just these
+  render.py --draft 😀       quick, small, into build/draft
+  render.py --missing        only what has no finished render yet
+  render.py --module food    everything drawn in emoji/food.py
   render.py --blend 😀       also save build/blend/<codepoints>.blend
   render.py --library       write build/library.blend with every shared part as an asset
 
@@ -13,7 +16,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-SIZE = int(os.environ.get("EMOJI_SIZE", 384))
+SIZE = int(os.environ.get("EMOJI_SIZE", 256))
+
+
+def slot():
+    """Machine-wide limit: at most one render per core, however many processes ask."""
+    import fcntl, random, time
+    d = ROOT/"build/slots"
+    d.mkdir(parents=True, exist_ok=True)
+    while True:
+        for i in range(os.cpu_count()):
+            f = open(d/str(i), "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return f
+            except BlockingIOError:
+                f.close()
+        time.sleep(.2 + random.random()*.3)
 
 
 def setup():
@@ -26,9 +45,9 @@ def setup():
     s.collection.objects.link(cam)
     s.camera = cam
     s.render.engine = "CYCLES"
-    s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = int(os.environ.get("EMOJI_SAMPLES", 32)), True, True
+    s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = int(os.environ.get("EMOJI_SAMPLES", 24)), True, True
     s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces = 4, 2, 2
-    s.cycles.transparent_max_bounces = 8
+    s.cycles.transparent_max_bounces = 16
     s.render.threads_mode, s.render.threads = "FIXED", 1
     s.render.resolution_x = s.render.resolution_y = SIZE
     s.render.film_transparent = True
@@ -36,34 +55,47 @@ def setup():
     return s
 
 
-def work(keys, blend):
+def work(keys, blend, out_dir="png"):
+    import traceback
+    bad = 0
+    for k in keys:
+        with slot():
+            try:
+                draw(k, blend, ROOT/"build"/out_dir)
+            except Exception:
+                bad = 1
+                print(f"FAILED {k} {''.join(chr(int(c, 16)) for c in k.split('-'))}", file=sys.stderr)
+                traceback.print_exc(limit=-4)
+    sys.exit(bad)
+
+
+def draw(k, blend, out_dir):
     import bpy
     from emoji import REGISTRY
     from emojikit.canvas import Canvas, outline, studio
     from emojikit import hand, lines
-    for k in keys:
-        over = ROOT/"overrides"/f"{k}.blend"
-        if over.exists():
-            bpy.ops.wm.open_mainfile(filepath=str(over))
-            s = bpy.context.scene
-            hand.reskin(s)
-        else:
-            s = setup()
-            studio(s)
-            c = Canvas(k)
-            REGISTRY[k](c)
-            c.finish()
-        outline(s)
-        if blend:
-            (ROOT/"build/blend").mkdir(parents=True, exist_ok=True)
-            bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/f"build/blend/{k}.blend"))
-        png = ROOT/f"build/png/{k}.png"
-        out = s.render.image_settings
-        out.file_format, out.color_mode, out.color_depth = "PNG", "RGBA", "16"
-        s.render.filepath = str(png)
-        bpy.ops.render.render(write_still=True)
-        exr = lines.render_normals(s, png.with_suffix(".exr"))
-        lines.finish(png, exr, s.camera.data.ortho_scale)
+    over = ROOT/"overrides"/f"{k}.blend"
+    if over.exists():
+        bpy.ops.wm.open_mainfile(filepath=str(over))
+        s = bpy.context.scene
+        hand.reskin(s)
+    else:
+        s = setup()
+        studio(s)
+        c = Canvas(k)
+        REGISTRY[k](c)
+        c.finish()
+    outline(s)
+    if blend:
+        (ROOT/"build/blend").mkdir(parents=True, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/f"build/blend/{k}.blend"))
+    png = out_dir/f"{k}.png"
+    out = s.render.image_settings
+    out.file_format, out.color_mode, out.color_depth = "PNG", "RGBA", "16"
+    s.render.filepath = str(png)
+    bpy.ops.render.render(write_still=True)
+    exr = lines.render_normals(s, png.with_suffix(".exr"))
+    lines.finish(png, exr, s.camera.data.ortho_scale)
 
 
 def library():
@@ -97,6 +129,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("emoji", nargs="*")
     ap.add_argument("--blend", action="store_true")
+    ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--missing", action="store_true")
+    ap.add_argument("--module")
     ap.add_argument("--library", action="store_true")
     ap.add_argument("-j", type=int, default=os.cpu_count())
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
@@ -107,12 +142,19 @@ def main():
     keys = [e if e in REGISTRY else key(e) for e in a.emoji] or list(REGISTRY)
     if unknown := [k for k in keys if k not in REGISTRY]:
         sys.exit(f"not drawn yet: {unknown}")
+    if a.module:
+        keys = [k for k in keys if REGISTRY[k].__module__ == f"emoji.{a.module}"]
+    out = "draft" if a.draft else "png"
+    if a.missing:
+        keys = [k for k in keys if not (ROOT/"build"/out/f"{k}.png").exists()]
     if a.worker:
-        return work(keys, a.blend)
-    (ROOT/"build/png").mkdir(parents=True, exist_ok=True)
-    jobs = [subprocess.Popen([sys.executable, __file__, "--worker", *(["--blend"] if a.blend else []), *keys[i::a.j]],
+        return work(keys, a.blend, out)
+    (ROOT/"build"/out).mkdir(parents=True, exist_ok=True)
+    if a.draft:
+        os.environ |= {"EMOJI_SIZE": "160", "EMOJI_SAMPLES": "10"}
+    jobs = [subprocess.Popen([sys.executable, __file__, "--worker", *(["--blend"] if a.blend else []), *(["--draft"] if a.draft else []), *keys[i::a.j]],
                              stdout=subprocess.DEVNULL) for i in range(min(a.j, len(keys)))]
-    sys.exit(max(j.wait() for j in jobs))
+    sys.exit(max([j.wait() for j in jobs], default=0))
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from .mesh import inflate, triangulate
-from .palette import LINES, RAMPS, TOP_TINT
+from .palette import GLASSES, LINES, RAMPS, TOP_TINT, tint
 from .shapes import ell, stroke
 
 N, EXT = 300, 1.2                      # height map of everything placed so far
@@ -107,6 +107,7 @@ def outline(scene, width=.0075):
 
 
 def material(name):
+    """Material by palette name; a plain "#RRGGBB" is flat paint without shading ramp or outline."""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     m = bpy.data.materials.new(name)
@@ -175,6 +176,13 @@ def material(name):
     link(color, b.inputs["Base Color"])
     link(color, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = GLOW.get(name, .24)
+    if name in GLASSES:
+        b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 1, .08
+        face, mr = add("ShaderNodeLayerWeight"), add("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .45, 1
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.8, GLASSES[name]+.55)
+        link(face.outputs["Facing"], mr.inputs["Value"])
+        link(mr.outputs[0], b.inputs["Alpha"])
     return m
 
 
@@ -187,6 +195,19 @@ class Texture:
         self.size = [max(4, math.ceil((b-a)*self.PPU)) for a, b in ((self.x0, self.x1), (self.y0, self.y1))]
         self.rgb = np.zeros((self.size[1], self.size[0], 3))
         self.a = np.zeros((self.size[1], self.size[0]))
+
+    def picture(self, image, x0, y0, x1, y1):
+        """Place an RGBA array (rows top to bottom) over the given rectangle."""
+        w, h = (max(1, round((b-a)*self.PPU)) for a, b in ((x0, x1), (y0, y1)))
+        im = np.asarray(Image.fromarray(image).convert("RGBA").resize((w, h), Image.LANCZOS))[::-1]/255
+        canvas = np.zeros((self.size[1], self.size[0], 4))
+        ox, oy = round((x0-self.x0)*self.PPU), round((y0-self.y0)*self.PPU)
+        sx, sy = slice(max(ox, 0), min(ox+w, self.size[0])), slice(max(oy, 0), min(oy+h, self.size[1]))
+        canvas[sy, sx] = im[sy.start-oy:sy.stop-oy, sx.start-ox:sx.stop-ox]
+        a = canvas[..., 3]
+        out = a + self.a*(1-a)
+        k = np.divide(a, out, out=np.zeros_like(a), where=out > 0)[..., None]
+        self.rgb, self.a = canvas[..., :3]*k + self.rgb*(1-k), out
 
     def _over(self, color, a):
         c = np.array([int(color[i:i+2], 16)/255 for i in (1, 3, 5)])
@@ -222,7 +243,8 @@ class Texture:
         r = np.clip((np.hypot((X+self.x0-x)/rx, (Y+self.y0-y)/ry) - .15)/.85, 0, 1)
         self._over(color, alpha*(1 - r*r*(3-2*r))*(1 if inside is None else self._mask(inside)))
 
-    def apply(self, ob):
+    def apply(self, ob, local=False):
+        """Project onto ob from the front, in world space or (local) in its own coordinates."""
         im = bpy.data.images.new("face", *self.size, alpha=True)
         im.alpha_mode = "CHANNEL_PACKED"
         im.pixels.foreach_set(np.dstack([self.rgb, self.a]).astype(np.float32).ravel())
@@ -243,7 +265,9 @@ class Texture:
             link(base.links[0].from_socket, mix.inputs[6])
         else:
             mix.inputs[6].default_value = base.default_value
-        link(geo.outputs["Position"], mp.inputs[0])
+        if local:
+            geo = add("ShaderNodeTexCoord")
+        link(geo.outputs["Object" if local else "Position"], mp.inputs[0])
         link(mp.outputs[0], tex.inputs[0])
         link(tex.outputs["Color"], mix.inputs[7])
         link(tex.outputs["Alpha"], mix.inputs[0])

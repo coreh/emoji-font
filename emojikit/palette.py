@@ -66,3 +66,31 @@ THROAT = "#74180E"   # inside of open mouths
 TONGUE = "#F2704C"
 WHITE = "#FFFFFF"
 BLUSH = "#F25A2A"
+
+
+def tint(body, shadow=None, light=None, line=None):
+    """Shaded material from any hex colour, with a warm-shifted ramp in the MSN manner. Returns its name."""
+    import colorsys
+    name = "tint" + "_".join(c[1:] for c in (body, shadow, light, line) if c)
+    if name not in RAMPS:
+        r, g, b = (int(body[i:i+2], 16)/255 for i in (1, 3, 5))
+        h, l, s = colorsys.rgb_to_hls(r, g, b)
+
+        def tone(dl, ds, dh=0.0):
+            c = colorsys.hls_to_rgb((h+dh) % 1, min(max(l*dl if dl < 1 else l+(1-l)*(dl-1), 0), 1), min(max(s*ds, 0), 1))
+            return "#" + "".join(f"{round(v*255):02X}" for v in c)
+        dh = -.03 if .08 < h < .2 else 0               # yellows fall towards orange, not olive
+        RAMPS[name] = (shadow or tone(.62, 1.05, dh), body, light or tone(1.5, 1))
+        LINES[name] = line or tone(.42, 1.1, dh)
+    return name
+
+
+GLASSES = {}
+
+
+def glass(color="#E2EDFA", alpha=.05):
+    """See-through material: clear face-on, denser and coloured towards the rim."""
+    name = f"glass{color[1:]}_{round(alpha*100)}"
+    base = tint(color)
+    GLASSES[name], RAMPS[name], LINES[name] = alpha, RAMPS[base], RAMPS[base][0]
+    return name

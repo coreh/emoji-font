@@ -38,11 +38,11 @@ def shrugging(c, tone):
         for k in (-1, 1):
             hand_at(c, k, tone, (k*.76, -.44, .34), turn=k*-22, s=.33)
 
-@toned("🙍")                       # the frown is the meaning, so this one has a face
+@toned("🙍")                       # the frown is the meaning, so this one has a mouth
 def frowning(c, tone):
-    bust(c, tone, shirt="purple", style="long")
-    with c.at(0, .14, .52):
-        eyes(c, (0, 1), w=1.1, h=1.1); brows(c, .55, tilt=.09); frown(c, .3, .17, -.5)
+    bust(c, tone, shirt="purple", style="long", hair="blond" if tone in ("skin0", "skin1", "skin2") else None)
+    with c.at(0, .16, .52):
+        frown(c, .34, .19, -.4)
 
 @emoji("🫂")                       # MSN ({) and (}): the two sides of the hug
 def hug(c):

@@ -9,7 +9,7 @@ import numpy as np
 from mathutils import Euler, Vector
 
 from . import sculpt
-from .palette import LINES
+from .palette import GLASSES, LINES, glass, tint
 from .shapes import *
 
 R = math.radians
@@ -38,7 +38,22 @@ class Model:
         if bevel:
             b = ob.modifiers.new("bevel", "BEVEL")
             b.width, b.segments, b.limit_method, b.angle_limit = bevel, 3, "ANGLE", R(35)
+        ob.visible_shadow = not (isinstance(mats, str) and mats in GLASSES)      # glass lets the light in
         self.c.col.objects.link(ob)
+        return ob
+
+    def print(self, ob, marks, bounds=None):
+        """Print onto a part's front, in the part's own coordinates (they move and tilt with it).
+
+        marks: list of (shapely geometry, "#RRGGBB") or (RGBA array, (x0, y0, x1, y1)), bottom first.
+        """
+        from .canvas import Texture
+        boxes = [g.bounds if isinstance(c, str) else c for g, c in marks]
+        t = Texture(bounds or (min(b[0] for b in boxes)-.02, min(b[1] for b in boxes)-.02,
+                               max(b[2] for b in boxes)+.02, max(b[3] for b in boxes)+.02))
+        for g, c in marks:
+            t.fill(g, c) if isinstance(c, str) else t.picture(g, *c)
+        t.apply(ob, local=True)
         return ob
 
     def lathe(self, profile, mats, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), bevel=.012, band=None, n=72, smooth=35):
@@ -95,7 +110,7 @@ class Model:
         return self.tube(pts, r, mat, True)
 
     def slab(self, g, depth, mat, z=0, bevel=.025, loc=(0, 0, 0), rot=(0, 0, 0)):
-        """Extruded 2D outline with rounded edges."""
+        """Extruded 2D outline with rounded edges. Returns the (last) object."""
         for p in getattr(g, "geoms", [g]):
             x0, y0, x1, y1 = p.bounds
             step = min(.016, max(x1-x0, y1-y0)/40)
@@ -106,7 +121,8 @@ class Model:
             me.from_pydata(v.tolist(), [], f.tolist())
             me.shade_smooth()
             me.normals_split_custom_set_from_vertices(n)
-            self._link(me, mat, (loc[0], loc[1], loc[2]+z), rot)
+            ob = self._link(me, mat, (loc[0], loc[1], loc[2]+z), rot)
+        return ob
 
 
 # ---------------------------------------------------------------- worn on heads
