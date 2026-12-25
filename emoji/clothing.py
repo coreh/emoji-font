@@ -29,7 +29,7 @@ def buttons(c, pts, r=.032, mat="#6E7AA0"):
 # ---------------------------------------------------------------- eyewear
 
 def spectacles(c, lens, frame="dark", shape=None, w=.055):
-    m = Gear(c, -.04, -.02, 0, (10, -20, 0), 1)
+    m = Gear(c, -0.09, -.02, 0, (10, -20, 0), 0.98)
     g = shape or blob((-.3, .24), (0, .31), (.32, .25), (.36, -.02), (.2, -.3), (-.1, -.32), (-.3, -.12))
     for k in (-1, 1):
         q = affinity.scale(g, k, 1, origin=(0, 0))
@@ -385,7 +385,7 @@ def shopping_bag(m, mat, marks, handle, x, z, s=1.0):
 
 @emoji("🛍️")
 def shopping_bags(c):
-    m = Gear(c, 0, -.02, 0, (14, -26, 0), .98)
+    m = Gear(c, -0.06, -.02, 0, (14, -26, 0), 0.931)
     stripes_ = [(rbox(-.5, y-.045, .5, y+.045, .001), "#EC8A1C") for y in np.linspace(-.54, .54, 6)]
     shopping_bag(m, "sun", stripes_, "orange", .42, -.5, 1.0)
     dots = [(union(*[ell(x+(.11 if j % 2 else 0), y, .035) for j, y in enumerate(np.linspace(-.5, .5, 8)) for x in np.linspace(-.44, .33, 4)]), "#FFFFFF")]

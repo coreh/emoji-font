@@ -190,7 +190,7 @@ def money_bag(c):
 
 @emoji("🪎")
 def treasure_chest(c):
-    m = Gear(c, 0, -.12, 0, (20, -26, 0), .98)
+    m = Gear(c, 0, -0.08, 0, (20, -26, 0), 0.931)
     k = T("#B06A34")
     m.box(0, -.38, 0, 1.6, .74, .96, k, .04)
     for y in (-.24, -.5):
@@ -253,7 +253,7 @@ def wing(m, k, x, y, z, s=1.0, rot=0):
 def money_with_wings(c):
     m = Gear(c, 0, -.24, 0, (28, -26, 14), .84)
     g = Gear(c, 0, 0, -.5)
-    wing(g, -1, -.3, -.06, 0, 1.14); wing(g, 1, .28, .06, 0, 1.14)
+    wing(g, -1, -.3, -.06, 0, 1.0); wing(g, 1, .28, .06, 0, 1.0)
     cash(m, "#9ACB8E", "#2E6B3C", "#D4EFC8", "#3E9A52", "$", 1.5, .9, .3)
 
 
@@ -326,7 +326,7 @@ def inbox(c):
 
 @emoji("📨")
 def incoming_envelope(c):
-    tray(c, -.34)
+    tray(c, -.29)
     g = Gear(c, .02, .36, -.08, (0, -14, 14), .8)
     letter(g, 1.6, 1.08, seal="red")
 
@@ -351,7 +351,7 @@ def package(c):
 
 
 def mailbox(c, open, flag_up, mail=False):
-    m = Gear(c, .1 if open else 0, .04, 0, (12, -46, 0), .94 if open else 1)
+    m = Gear(c, .12 if open else 0, .08, 0, (12, -46, 0), .9 if open else .96)
     m.box(-.0, -.8, .0, .22, .7, .22, "crust", .03)
     prof = Polygon(np.r_[[(-.4, -.44), (.4, -.44)], arc(0, .3, .4, .4, 0, 180)])
     k = "blue"
@@ -394,7 +394,7 @@ def postbox(c):
 
 @emoji("🗳️")
 def ballot_box(c):
-    m = Gear(c, 0, -.2, 0, (26, -32, 0), .96)
+    m = Gear(c, 0, -0.16, 0, (26, -32, 0), 0.931)
     m.box(0, -.2, 0, 1.36, .94, 1.0, "blue", .04); m.box(0, .3, 0, 1.46, .14, 1.1, "blue", .04)
     m.box(0, .375, 0, .84, .012, .12, "dark", .003)
     ob = m.slab(rbox(-.3, 0, .3, .72, .02), .035, "white", loc=(0, .16, 0), rot=(0, 8, 4), bevel=.01)
@@ -671,7 +671,7 @@ def scissors(c):
 
 @emoji("🗃️")
 def card_file_box(c):
-    m = Gear(c, 0, -.08, 0, (24, -30, 0), .98)
+    m = Gear(c, -0.05, -0.12, 0, (24, -30, 0), 0.902)
     k = "blue"
     m.box(0, -.36, 0, 1.5, .8, 1.0, k, .05)
     m.box(0, .02, 0, 1.4, .1, .9, "dark", .02)

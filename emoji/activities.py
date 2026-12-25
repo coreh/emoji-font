@@ -183,7 +183,7 @@ def tanabata(c):
 
 @emoji("🎍")
 def kadomatsu(c):
-    m = Gear(c, 0, -.02, 0, (12, 0, 0))
+    m = Gear(c, 0, .04, 0, (12, 0, 0), .92)
     for x, z, top, r in ((-.22, .02, .56, .17), (.22, .02, .4, .17), (0, -.12, .86, .18)):
         def f(P, x=x, z=z, top=top, r=r):
             d = np.hypot(P[..., 0]-x, P[..., 2]-z)
@@ -509,7 +509,7 @@ def oval_ball(c, mat, L=.98, r=.6, stripes=True):
 
 
 emoji("🏈")(lambda c: oval_ball(c, T("#A2512A"), .98, .66))
-emoji("🏉")(lambda c: oval_ball(c, T("#D9954A"), .95, .66, False))
+emoji("🏉")(lambda c: oval_ball(c, T("#D9954A"), 1.08, .74, False))
 
 
 @emoji("🥏")
@@ -850,13 +850,13 @@ def yo_yo(c):
 
 @emoji("🪁")
 def kite(c):
-    m = Gear(c, .06, .02, 0, (0, -14, -24), 1.06)
+    m = Gear(c, 0.04, 0.08, 0, (0, -14, -24), 1.007)
     top, bot, l, r_ = (0, .96), (0, -.62), (-.6, .34), (.6, .34)
     o = (0, .34)
     for tri, k in (((top, l, o), "blue"), ((top, r_, o), "indigo"), ((bot, l, o), "purple"), ((bot, r_, o), "blue")):
         m.slab(Polygon(tri).buffer(.004), .05, k, bevel=.012)
     m.tube([(0, .94, .04), (0, -.6, .04)], .022, "crust"); m.tube([(-.58, .34, .04), (.58, .34, .04)], .022, "crust")
-    p = spline([(0, -.6), (-.12, -.78), (.12, -.92), (-.02, -1.06), (.3, -1.14)], n=16)
+    p = spline([(0, -.6), (-.12, -.78), (.12, -.88), (-.02, -.98), (.26, -1.06)], n=16)
     m.band([(a, b, .05*math.sin(i*.4)) for i, (a, b) in enumerate(p)], .09, "red", .02, up=(.5, .4, .7))
     g = Gear(c)
     g.tube([(-.13, .3, .1), (-.5, -.1, .2), (-.94, -.5, .2)], .012, "steel")
@@ -927,7 +927,7 @@ def game_controller(c):
 
 @emoji("🕹️")
 def joystick(c):
-    m = Gear(c, 0, -.01, 0, (24, -26, 0), .97)
+    m = Gear(c, 0, 0.03, 0, (24, -26, 0), 0.912)
     m.box(0, -.72, 0, 1.36, .34, 1.2, T("#4A4E68"), .07)
     m.box(0, -.51, 0, 1.14, .12, .98, "dark", .04)
     m.lathe([(.32, -.46), (.28, -.36), (.16, -.28), (.09, -.22), (.02, -.2)], "dark", bevel=0, smooth=60)
@@ -954,7 +954,7 @@ def slot_machine(c):
 
 @emoji("🎲")
 def die(c):
-    m = Gear(c, 0, 0, 0, (28, -36, 0), 1.07)
+    m = Gear(c, 0, 0, 0, (28, -36, 0), 1.156)
     m.box(0, 0, 0, 1.16, 1.16, 1.16, "white", .13)
     pips = {1: [(0, 0)], 5: [(-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0)], 3: [(-1, 1), (0, 0), (1, -1)]}
     q, r = .32, .115
