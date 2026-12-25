@@ -68,16 +68,18 @@ def happy_eyes(c, sides="both", up=True, y=EY):
 
 @part
 def closed_eyes(c, sides="both", y=EY, slant=0.0, dy=(0, 0), color=INK):
-    """MSN's shut eye: a short, shallow, even arch, lower than happy_eyes. slant > 0 droops the outer ends."""
+    """Both eyes shut: short, shallow, even arches, lower than happy_eyes. slant > 0 tips the outer ends down, as a whole."""
     for s in _side(sides):
-        a = np.array(arc(s*EX, y+dy[s > 0]-.03, .175, .105, 12, 168))
-        a[:, 1] -= slant*(a[:, 0]*s-EX)/.175
-        c.line(a, color, .07, .35)
+        x, o = s*EX, y + dy[s > 0] + .02
+        a = affinity.rotate(LineString(arc(x, o-.05, .17, .11, 8, 172)), -s*math.degrees(math.atan2(slant, .25)), origin=(x, o))
+        c.line(np.array(a.coords), color, .07, .35)
 
 
 @part
 def wink(c, side="right"):
-    closed_eyes(c, side)
+    """MSN's wink: one short stroke, nearly flat, whose inner end hooks down."""
+    s = 1 if side == "right" else -1
+    c.line(spline([(s*.165, EY-.035), (s*.235, EY+.045), (s*.36, EY+.05), (s*.51, EY-.005)]), INK, .07, .35)
 
 
 @part
