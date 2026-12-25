@@ -208,7 +208,7 @@ def cross_eyes(c, r=.125, y=EY+.04, w=.066):
 
 
 @part
-def spiral_eyes(c, r=.23, y=EY+.06, turns=2.3, w=.044):
+def spiral_eyes(c, r=.24, y=EY+.06, turns=1.8, w=.056):
     for s in (-1, 1):
         t = np.linspace(.12, 1, 90)
         a = s*t*turns*2*math.pi + (math.pi if s < 0 else 0)
@@ -248,6 +248,18 @@ def open_frown(c, w=.3, y=-.66, h=.36, teeth=False, color=MOUTH):
         band = m.difference(affinity.translate(m, 0, -h*.3)).intersection(rbox(-2, y+h*.42, 2, 2, .001))
         c.flat(band.buffer(-.01).buffer(.01), WHITE)
     c.rim(m, color, .046)
+
+
+@part
+def gritted_teeth(c, w=.47, y0=-.62, y1=-.24):
+    """Two rows of clenched teeth in a wide rounded box."""
+    m = rbox(-w, y0, w, y1, .1)
+    c.flat(m, WHITE)
+    c.fade(m, "#7A86B4", .45, .1, 2)
+    c.line([(.02-w, (y0+y1)/2), (w-.02, (y0+y1)/2)], "#A88C70", .018)
+    for x in (-.28, -.09, .09, .28):
+        c.flat(stroke([(x*w/.47, y1+.04), (x*w/.47, y0-.04)], .018).intersection(m), "#A88C70")
+    c.rim(m, MOUTH, .046)
 
 
 @part
