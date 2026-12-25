@@ -89,6 +89,15 @@ for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E
                 m.ball(k*.47, .06, .06, .05, "gold")
 
 
+# The bare hair components: a head wearing just that hair.
+for _item, _kw in (("🦰", dict(hair=tint("#E8642A", "#A83610", "#FFA468", "#7E2608"), style="short")), ("🦱", dict(style="curly")),
+                   ("🦳", dict(hair="fur", style="short")), ("🦲", dict(style=None))):
+    @emoji(_item)
+    def swatch(c, kw=_kw):
+        with c.at(0, -.42, 1.5):
+            head_only(c, **kw)
+
+
 @toned("👶")
 def baby(c, tone):
     with bottom_fit(c, 1.24):
