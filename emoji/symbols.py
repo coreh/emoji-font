@@ -105,8 +105,8 @@ def tap(c):
     m.ball(.28, .87, 0, .14, "red")
     # glass of water under the spout
     y = -.94
-    m.lathe([(.27, 0), (.35, .62), (.31, .62), (.24, .05)], glass("#CFE4FA", .12), (-.25, y, 0), bevel=.01)
-    m.lathe([(.235, .05), (.295, .44), (.01, .44)], "water", (-.25, y, 0), bevel=.01)
+    m.lathe([(.27, 0), (.35, .62), (.31, .62), (.24, .05)], glass("#E6F0FC", .1), (-.25, y, 0), bevel=.01)
+    m.lathe([(.235, .05), (.275, .32), (.01, .32)], "water", (-.25, y, 0), bevel=.01)
     m.ball(-.25, -.27, 0, (.055, .075, .055), "water")
 
 
@@ -161,7 +161,7 @@ def warning(c):
 
 @emoji("🚸")
 def children(c):
-    m, ob, z = plate(c, "yellow", rotated(rbox(-.67, -.67, .67, .67, .13), 45), tilt=(-6, 8, 0), s=1)
+    m, ob, z = plate(c, "yellow", rotated(rbox(-.71, -.71, .71, .71, .13), 45), tilt=(-6, 8, 0), s=1)
     m.slab(union(walker(-.24, .06, .78), walker(.27, -.09, .56)), .06, tint(DARK), z=z+.02, bevel=.025)
 
 
@@ -182,8 +182,8 @@ def litterer():
 
 
 def tap_mark():
-    return union(stroke([(.5, .14), (-.06, .14), (-.2, .02), (-.2, -.06)], .2), stroke([(.14, .14), (.14, .38)], .12), stroke([(-.08, .4), (.36, .4)], .12),
-                 poly((-.38, -.16), (-.02, -.16), (-.07, -.54), (-.33, -.54), r=.02))
+    return union(stroke([(.5, .14), (-.06, .14), (-.2, .04), (-.2, .0)], .2), stroke([(.14, .14), (.14, .38)], .12), stroke([(-.08, .4), (.36, .4)], .12),
+                 poly((-.4, -.2), (0, -.2), (-.07, -.54), (-.33, -.54), r=.02))
 
 
 for _c, _g in (("🚫", None), ("🚳", bicycle), ("🚭", cigarette), ("🚯", litterer), ("🚱", tap_mark), ("🚷", lambda: walker(0, 0, .92)),
@@ -263,7 +263,7 @@ def atom():
     return union(ell(0, 0, .13), *[rotated(ell(0, 0, .67, .27).difference(ell(0, 0, .58, .18)), a) for a in (0, 60, 120)])
 
 
-for _c, _g in (("🛐", kneeling), ("⚛", atom), ("🕉", om), ("✡", lambda: sixpoint(.64, .13)), ("☸", wheel), ("☯", yinyang), ("✝", lambda: cross((.42, .22))),
+for _c, _g in (("🛐", kneeling), ("⚛", atom), ("🕉", om), ("✡", lambda: sixpoint(.64, .13)), ("☸", wheel), ("☯", lambda: mirrored(yinyang())), ("✝", lambda: cross((.42, .22))),
                ("☦", lambda: union(cross((.24, .42), (.44, .14)), rotated(rbox(-.27, -.4, .27, -.23, .03), -24, (0, -.31)))), ("☪", crescent_star), ("☮", peace), ("🕎", menorah),
                ("🔯", lambda: union(sixpoint(.65, .11), ell(0, 0, .13))), ("🪯", khanda)):
     button(_c, _g, "purple")
@@ -401,14 +401,14 @@ button("📴", lambda: union(handset(-.32, 0, 1.2).difference(rbox(-.2, -.24, .8
 
 def brightness(c, high):
     m = Model(c, 0, 0, 0, (-8, 10, 0))
-    m.ring(0, 0, 0, .36 if high else .33, .115, "sun", rot=(90, 0, 0))
+    m.ring(0, 0, 0, .36 if high else .33, .115, paint("#FFBE08"), rot=(90, 0, 0))
     m.ball(0, 0, -.04, (.32, .32, .06), "bulb")
     for a in np.arange(8)*math.pi/4:
         x, y = math.cos(a), math.sin(a)
         if high:
-            m.tube([(x*.68, y*.68, 0), (x*.86, y*.86, 0)], .085, "gold")
+            m.tube([(x*.68, y*.68, 0), (x*.86, y*.86, 0)], .085, paint("gold"))
         else:
-            m.ball(x*.68, y*.68, 0, .1, "gold")
+            m.ball(x*.68, y*.68, 0, .1, paint("gold"))
 
 
 emoji("🔅")(lambda c: brightness(c, False))
@@ -451,13 +451,14 @@ def wire(ch, path, r=.12, color="indigo", closed=False):
 
 def loop(n):
     """A string running left to right through n loops, passing over itself."""
-    a, b, R_, k = (.46, .55, .44, .2) if n == 1 else (.3, .355, .3, .17)
-    t = np.linspace(-1.2*math.pi, (2*n-.8)*math.pi, 50*n)
+    a, b, R_, k = (.46, .55, .44, .2) if n == 1 else (.34, .34, .3, .17)
+    over = .2 if n == 1 else .1
+    t = np.linspace(-(1+over)*math.pi, (2*n-1+over)*math.pi, 50*n)
     return np.c_[a*(t/math.pi-n+1) - b*np.sin(t), -R_*np.cos(t), -k*np.sin(t)].tolist()
 
 
 wire("➰", lambda: loop(1), .13)
-wire("➿", lambda: loop(2), .11)
+wire("➿", lambda: loop(2), .095)
 wire("♾", lambda: [(.78*math.cos(t)*k, 1.02*math.sin(t)*math.cos(t)*k, .14*math.sin(t)) for t in np.linspace(0, 2*math.pi, 120, endpoint=False) for k in [1.06/(1+.35*math.sin(t)**2)]], .13, closed=True)
 wire("〰", lambda: [(x, .15*math.sin(x*2*math.pi/.82), 0) for x in np.linspace(-.82, .82, 80)], .115)
 
@@ -519,11 +520,11 @@ def fleur(c):
     side = swoosh([(.08, -.14), (.22, .16), (.5, .4), (.76, .28), (.76, .0), (.6, -.06)], [.1, .22, .3, .3, .2, .12])
     foot = swoosh([(.06, -.26), (.2, -.46), (.4, -.56), (.5, -.44)], [.14, .2, .16, .1])
     for k in (-1, 1):
-        m.slab(mirrored(side, k), .22, "gold", bevel=.09)
-        m.slab(mirrored(foot, k), .18, "gold", bevel=.07)
-    m.slab(blob((0, .94), (.2, .56), (.23, .3), (.1, -.14), (-.1, -.14), (-.23, .3), (-.2, .56)), .32, "gold", bevel=.13)
-    m.slab(blob((0, -.92), (.15, -.6), (.1, -.24), (-.1, -.24), (-.15, -.6)), .28, "gold", bevel=.1)
-    m.slab(rbox(-.36, -.28, .36, -.08, .08), .38, "gold", bevel=.08)
+        m.slab(mirrored(side, k), .22, paint("gold"), bevel=.09)
+        m.slab(mirrored(foot, k), .18, paint("gold"), bevel=.07)
+    m.slab(blob((0, .94), (.2, .56), (.23, .3), (.1, -.14), (-.1, -.14), (-.23, .3), (-.2, .56)), .32, paint("gold"), bevel=.13)
+    m.slab(blob((0, -.92), (.15, -.6), (.1, -.24), (-.1, -.24), (-.15, -.6)), .28, paint("gold"), bevel=.1)
+    m.slab(rbox(-.36, -.28, .36, -.08, .08), .38, paint("gold"), bevel=.08)
 
 
 @emoji("🔱")
@@ -531,12 +532,12 @@ def trident(c):
     m = Model(c, 0, 0, 0, (-6, 10, 0))
     p = spline([(0, -.38), (.42, -.24), (.62, .1), (.6, .52)], n=10)
     for k in (-1, 1):
-        m.tube([(x*k, y, 0) for x, y in p], .095, "gold")
-        m.slab(moved(poly((0, .36), (.21, -.12), (0, -.04), (-.21, -.12), r=.015), k*.6, .56), .16, "gold", bevel=.06)
-    m.tube([(0, -.86, 0), (0, .5, 0)], .1, "gold")
-    m.slab(moved(poly((0, .42), (.24, -.12), (0, -.03), (-.24, -.12), r=.015), 0, .52), .18, "gold", bevel=.07)
-    m.ball(0, -.38, 0, (.19, .15, .19), "gold")
-    m.ball(0, -.84, 0, .13, "gold")
+        m.tube([(x*k, y, 0) for x, y in p], .095, paint("gold"))
+        m.slab(moved(poly((0, .36), (.21, -.12), (0, -.04), (-.21, -.12), r=.015), k*.6, .56), .16, paint("gold"), bevel=.06)
+    m.tube([(0, -.86, 0), (0, .5, 0)], .1, paint("gold"))
+    m.slab(moved(poly((0, .42), (.24, -.12), (0, -.03), (-.24, -.12), r=.015), 0, .52), .18, paint("gold"), bevel=.07)
+    m.ball(0, -.38, 0, (.19, .15, .19), paint("gold"))
+    m.ball(0, -.84, 0, .13, paint("gold"))
 
 
 @emoji("📛")
@@ -565,9 +566,9 @@ def splat(c):
     for a, L, r in arms:
         x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
         g += [stroke([(0, 0), (x*L, y*L)], r*1.5), ell(x*L, y*L, r)]
-    c.puff(union(*g).buffer(.12).buffer(-.17).buffer(.05), "purple", .6)
+    c.puff(union(*g).buffer(.12).buffer(-.17).buffer(.05), paint("purple"), .6)
     for x, y, r in ((.76, .74, .13), (-.86, -.34, .09), (.26, -.88, .1)):
-        c.puff(ell(x, y, r), "purple", .9)
+        c.puff(ell(x, y, r), paint("purple"), .9)
 
 
 # ---------------------------------------------------------------- keycaps, letters, Japanese buttons
@@ -586,6 +587,7 @@ button("🔡", lambda: union(text("a", -.33, .3, .4), text("b", .33, .37, .54), 
 button("🔢", lambda: four("1234", .52), "slate")
 button("🔣", lambda: four("〒♪&%", .54).buffer(.014), "slate")
 button("🔤", lambda: text("abc", 0, .03, .66, 1.4), "slate")
+DENSE = "指割無禁営満得祝秘"          # thinned a little so the gaps stay open when small
 for _c, _t, _k, _h, _w in (("🅰", "A", "red", .96, 1.2), ("🆎", "AB", "red", .8, 1.36), ("🅱", "B", "red", .96, 1.2), ("🅾", "O", "red", .96, 1.2), ("🆑", "CL", "red", .8, 1.3),
                            ("🆒", "COOL", "slate", .68, 1.46), ("🆓", "FREE", "slate", .68, 1.42), ("ℹ", "i", "slate", 1.06, 1), ("🆔", "ID", "purple", .84, 1.2),
                            ("🆕", "NEW", "slate", .7, 1.44), ("🆖", "NG", "slate", .78, 1.34), ("🆗", "OK", "slate", .78, 1.34), ("🅿", "P", "royal", 1.0, 1.2),
@@ -593,21 +595,21 @@ for _c, _t, _k, _h, _w in (("🅰", "A", "red", .96, 1.2), ("🆎", "AB", "red",
                            ("🈂", "サ", "royal", .98, 1.2), *[(a, b, k, 1.14, 1.14) for a, b, k in (("🈷", "月", "orange"), ("🈶", "有", "orange"), ("🈯", "指", "green"),
                             ("🈹", "割", "red"), ("🈚", "無", "orange"), ("🈲", "禁", "red"), ("🈸", "申", "orange"), ("🈴", "合", "red"), ("🈳", "空", "royal"),
                             ("🈺", "営", "orange"), ("🈵", "満", "red"))]):
-    button(_c, lambda t=_t, h=_h, w=_w: text(t, 0, 0, h, w), _k)
+    button(_c, lambda t=_t, h=_h, w=_w: text(t, 0, 0, h, w, bold=-.013 if t in DENSE else 0), _k)
 for _c, _t, _k, _h in (("Ⓜ", "M", "royal", .8), ("🉐", "得", "red", 1.08), ("🉑", "可", "orange", 1.04), ("㊗", "祝", "red", 1.08), ("㊙", "秘", "red", 1.08)):
-    button(_c, lambda t=_t, h=_h: text(t, 0, 0, h, 1.12), _k, shape=disc(.87))
+    button(_c, lambda t=_t, h=_h: text(t, 0, 0, h, 1.12, bold=-.013 if t in DENSE else 0), _k, shape=disc(.87))
 
 
 # ---------------------------------------------------------------- geometric shapes
 
-SHADE = {**{k: paint(k) for k in ("red", "orange")}, "yellow": paint("#FFC60A"), **{k: paint(k) for k in ("green", "blue", "purple", "brown")}, "black": "dark", "white": "white"}
+SHADE = {**{k: paint(k) for k in ("red", "orange")}, "yellow": paint("#FFC60A"), "green": paint("green"), "blue": paint("#2C63D2"), **{k: paint(k) for k in ("purple", "brown")}, "black": "dark", "white": "white"}
 for _s, _n in (("🔴🟠🟡🟢🔵🟣🟤⚫⚪", "round"), ("🟥🟧🟨🟩🟦🟪🟫⬛⬜", "square")):
     for _c, _k in zip(_s, SHADE.values()):
         if _n == "round":
             emoji(_c)(lambda c, k=_k: c.puff(ell(0, 0, .91), k, .7))
         else:
             emoji(_c)(lambda c, k=_k: Model(c, 0, 0, 0, (-7, 9, 0)).slab(rbox(-.88, -.88, .88, .88, .12), .26, k, bevel=.09))
-for _s, _r in (("◼◻", .7), ("◾◽", .54), ("▪▫", .4)):
+for _s, _r in (("◼◻", .74), ("◾◽", .58), ("▪▫", .44)):
     for _c, _k in zip(_s, ("dark", "white")):
         emoji(_c)(lambda c, k=_k, r=_r: Model(c, 0, 0, 0, (-7, 9, 0)).slab(rbox(-r, -r, r, r, .1), .24, k, bevel=.08))
 for _s, _r in (("🔶🔷", .97), ("🔸🔹", .66)):
@@ -670,8 +672,8 @@ def skull():
 
 
 emoji("🏴")(lambda c: flag(c, picture([(FIELD, DARK)]), pole=True))
-emoji("🏳")(lambda c: flag(c, picture([(FIELD, PALE)]), pole=True))
-emoji("🏴\u200d☠")(lambda c: flag(c, picture([(FIELD, DARK)] + [(moved(g, 0, .02, 1.2), k) for g, k in skull()]), pole=True))
+emoji("🏳")(lambda c: flag(c, picture([(FIELD, "#CDD5EA")]), pole=True))
+emoji("🏴\u200d☠")(lambda c: flag(c, picture([(FIELD, DARK)] + [(moved(g, 0, .05, 1.1), k) for g, k in skull()]), pole=True))
 emoji("🏳\u200d🌈")(lambda c: flag(c, picture(stripes("#EC4632", "#F98F2C", "#FFD72E", "#4FA55A", "#4C7FE0", "#8E56CC"))))
 emoji("🏳\u200d⚧")(lambda c: flag(c, picture(stripes("#7CC6F6", "#F7A3B8", PALE, "#F7A3B8", "#7CC6F6"))))
 

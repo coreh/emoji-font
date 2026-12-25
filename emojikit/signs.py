@@ -12,7 +12,7 @@ from .shapes import *
 # Sign colours, in the set's palette but deeper: faces towards the camera render lighter, and white marks need contrast.
 SIGN = {"blue": "#3F7BDC", "royal": "#1F4AC4", "slate": "#6379B0", "red": "#CE1C12", "orange": "#F06C00", "green": "#268A3C",
         "purple": "#7A3CC2", "grey": "#8C98B8", "yellow": "#FFCF24", "dark": "#2A2A34", "pink": "#F47E94", "white": "#E9EDF8",
-        "indigo": "#444AA8", "brown": "#7E4522"}
+        "indigo": "#444AA8", "brown": "#7E4522", "gold": "#F0A60C"}
 
 
 def _mix(a, b, k):
