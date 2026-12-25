@@ -670,3 +670,37 @@ def tufts(n, r0, r1, turn=0, swirl=.35, soft=.03):
         for u, r in ((0, r0), (.3, r0+(r1-r0)*.55), (.5+swirl, r1), (.8+swirl*.3, r0+(r1-r0)*.35)):
             pts.append((r*math.cos(a+u*w), r*math.sin(a+u*w)))
     return Polygon(pts).buffer(-soft).buffer(2*soft).buffer(-soft)
+
+
+def ridge(pts, radii, n=8):
+    """Points, radii, tangents and left-hand normals along a limb lying in the picture plane: for spines, bellies and rings."""
+    p, r = curve(pts, radii, n)
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]
+    return p, r, t, np.c_[-t[:, 1], t[:, 0], np.zeros(len(t))]
+
+
+def near_line(p, r):
+    """Region around a chain of points; r is one radius or one per point."""
+    from scipy.spatial import cKDTree
+    tree, r = cKDTree(p), np.broadcast_to(r, len(p))
+
+    def g(P):
+        d, i = tree.query(P)
+        return d - r[i]
+    return g
+
+
+def rings(p, period, width):
+    """Bands around a limb given by its centre points."""
+    from scipy.spatial import cKDTree
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    t = np.gradient(p, axis=0)
+    t /= np.linalg.norm(t, axis=1)[:, None]
+    tree = cKDTree(p)
+
+    def g(P):
+        _, i = tree.query(P)
+        u = s[i] + ((P-p[i])*t[i]).sum(-1)
+        return np.abs((u/period) % 1 - .5)*period - width/2
+    return g

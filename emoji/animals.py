@@ -436,7 +436,7 @@ def _sheep(c, ram):
     if ram:
         t = np.linspace(-.7, 6.6, 26)
         r = np.linspace(.2, .07, 26)
-        q.on_head(b, [(.13 + r_*math.sin(k), -.0 + r_*math.cos(k), .24 + .025*(k+.9)) for k, r_ in zip(t, r)], np.linspace(.085, .035, 26), tint("#D9A860"))
+        q.on_head(b, [(.13 + r_*math.sin(k), -.0 + r_*math.cos(k), .3 + .016*(k+.9)) for k, r_ in zip(t, r)], np.linspace(.085, .035, 26), tint("#D9A860"))
     else:
         _side_ears(b, q, face, (.06, .04, .15), .2, (.04, .055, .02), .08, tint("#C89AA8"))
     q.eye(b, (-.13, .04, .12), .055, style="msn")
@@ -1032,10 +1032,10 @@ def wolf(c):
     b, sh = _profile(c)
     grey, pale, dark = tint("#8E96B4"), tint("#EDEFF8"), tint("#565C78")
     sh.ell((0, .22, 0), (.36, .33, .3)).cap((-.18, .12, 0), (-.72, -.04, 0), .22, .12, k=.12)
-    sh.cap((.1, .05, 0), (.4, -.45, 0), .34, .42, k=.12)
-    fur(sh, [(.36, .28, .1, -8), (.52, .06, .12, -22), (.64, -.2, .14, -36), (.62, -.46, .12, -56), (.4, -.62, .15, -78), (.14, -.56, .16, -100), (-.06, -.3, .14, -118)],
-        .32, .2, k=.1)
-    b.add(sh, grey, [(oval((-.5, -.12, 0), (.42, .13, .4), (0, 0, 14)), pale), (oval((.06, -.34, 0), (.3, .4, .3), (0, 0, 25)), pale)])
+    ruff = poly((-.22, .3), (.12, .5), (.4, .46), (.62, .3), (.56, .2), (.82, .0), (.7, -.08), (.9, -.36), (.72, -.36), (.78, -.7), (.56, -.58), (.44, -.86), (.3, -.62),
+                (.1, -.78), (.06, -.5), (-.12, -.56), (-.1, -.28), (-.26, -.24), (-.2, -.02), r=.025)
+    sh.plate(ruff, .62, bevel=.26, k=.12)
+    b.add(sh, grey, [(oval((-.5, -.12, 0), (.42, .13, .4), (0, 0, 14)), pale), (oval((-.02, -.36, 0), (.22, .42, .5), (0, 0, 14)), pale)])
     q = type("H", (), dict(h=Frame()))
     _long_ears(b, q, grey, dark, (.06, .4, .16), .42, (.1, 1, .16), .13)
     b.ball((-.83, .0, 0), (.08, .07, .08), "dark")
@@ -1426,7 +1426,7 @@ BEAK = tint("#F59A24")
 LEG = tint("#F0902A")
 
 
-def _bird_legs(b, x, y, z=.12, mat=LEG, r=.035, toes=.17, dx=(0, .12), lean=0):
+def _bird_legs(b, x, y, z=.12, mat=LEG, r=.035, toes=.17, dx=(-.03, .25), lean=0):
     for s, d in zip((1, -1), dx):
         f = Shape("z", .02)
         q = (x+d-lean, .04, z*s)
@@ -1450,7 +1450,7 @@ def _beak(b, h, at, tip, r, mat=BEAK, hook=0.0, split=None, flat=1.0):
     return s
 
 
-def _feathers(b, tips, root, mat, width=.1, depth=.05, z=0.0, tilt=0.0, marks=(), f=None, both_=False, step=.016):
+def _feathers(b, tips, root, mat, width=.1, depth=.05, z=0.0, tilt=0.0, marks=(), f=None, both_=False, step=.016, flame=0.0):
     """Fan of long feathers from one point to each tip, overlapping."""
     s = Shape("z", .012)
     if f:
@@ -1460,6 +1460,9 @@ def _feathers(b, tips, root, mat, width=.1, depth=.05, z=0.0, tilt=0.0, marks=()
         d = q - p
         l, ang = np.linalg.norm(d), math.degrees(math.atan2(d[1], d[0]))
         g = blob((0, width*.35), (l*.45, width*.5), (l*.85, width*.42), (l, 0), (l*.85, -width*.42), (l*.45, -width*.5), (0, -width*.35))
+        if flame:                                        # a licking tongue of fire instead
+            e = flame if isinstance(flame, float) else flame[i]
+            g = blob((0, width*.35), (l*.4, width*.55), (l*.7, width*(.45+e)), (l, width*e*2.2), (l*.84, width*(e-.35)), (l*.45, -width*.55), (0, -width*.35))
         s.plate(affinity.translate(affinity.rotate(g, ang, origin=(0, 0)), *p), depth, (0, 0, z + tilt*i), both=both_)
     b.add(s, mat, marks, step)
     return s
@@ -1709,7 +1712,7 @@ def duck(c):
     green, brown, grey, blue = tint("#2F8F5B"), tint("#8A4A30"), tint("#E3E3EC"), tint("#3C62C8")
     sh = _waterbird(b, None, (), h, (.52, .33, .31), ((-.28, .56), (-.38, .82)), (.22, .15, .15), .21, .54, (.68, .2))
     b.add(sh, grey, [(oval((-.3, .5, 0), (.28, .36, .4)), brown), (lambda P: np.abs(P[..., 1]+.25*P[..., 0]-.74)-.035, "white"),
-                     (lambda P: np.maximum(.775-(P[..., 1]+.25*P[..., 0]), P[..., 0]-0), green), (oval((.72, .72, 0), (.2, .14, .3)), tint("#4A3A38"))])
+                     (lambda P: np.maximum(.775-(P[..., 1]+.25*P[..., 0]), P[..., 0]+.12), green), (oval((.72, .72, 0), (.2, .14, .3)), tint("#4A3A38"))])
     _wing_fold(b, sh, (.2, .56), (.74, .4), tint("#B79C86"), 6, .27, ((.12, blue), (.3, tint("#6E4A3A"))))
     bill = Shape("z", .03)
     bill.f = h
@@ -1921,15 +1924,16 @@ def parrot(c):
 @emoji("🪽")
 def wing(c):
     b = Creature(c, (0, 0, 0))
+    wide = np.array((1.3, 1))
     pale = tint("#DCE8FA")
     rows = [([(.52, 1.0), (.6, .72), (.58, .44), (.5, .18), (.38, -.06), (.24, -.28), (.08, -.48), (-.1, -.64)], [(-.1, .56), (-.18, .44), (-.24, .3), (-.3, .16), (-.34, .02), (-.36, -.12), (-.38, -.26), (-.4, -.38)], .27, 0, "white"),
             ([(.36, .84), (.36, .6), (.28, .36), (.16, .14), (.02, -.06), (-.12, -.24)], [(-.14, .5), (-.2, .38), (-.26, .24), (-.32, .1), (-.36, -.04), (-.38, -.18)], .24, .1, pale),
             ([(.18, .7), (.14, .48), (.04, .28), (-.08, .1)], [(-.2, .44), (-.26, .32), (-.32, .18), (-.36, .04)], .22, .2, "white")]
     for tips, roots, w, z, m in rows:
-        for i, (t, r) in enumerate(zip(tips, roots)):
+        for i, (t, r) in enumerate(zip(tips*wide, roots*wide)):
             _feathers(b, [(*t, 0)], (*r, 0), m, w, .09, z - .018*i)
     s = Shape(k=.05)
-    s.tube([(-.42, -.46, .16), (-.44, -.1, .2), (-.34, .3, .24), (-.08, .62, .22), (.24, .84, .16), (.5, .98, .1)], (.09, .13, .14, .13, .1, .06))
+    s.tube([(-.54, -.46, .16), (-.57, -.1, .2), (-.44, .3, .24), (-.1, .62, .22), (.31, .84, .16), (.65, .98, .1)], (.09, .13, .14, .13, .1, .06))
     b.add(s, "white")
     b.done()
 
@@ -1963,20 +1967,19 @@ def phoenix(c):
     sh.ell((0, .02, 0), (.15, .145, .14))
     sh.f = Frame()
 
-    def flames(tips, root, mats, w, z):
-        for (m, k, dz) in mats:
-            s = Shape("z", .02)
-            for i, t in enumerate(tips):
-                p, q = np.array((*root, z+dz+i*.008)), np.array((*t, z+dz+i*.008))
-                d = q-p
-                n = np.array((-d[1], d[0], 0))*.14*(-1)**i
-                s.tube([p, p+d*.4*k+n, p+d*.75*k-n*.7, p+d*k+n*.5], (w*.7*k, w*k, w*.62*k, .012), wide=.4)
-            b.add(s, m)
-    three = ((red, 1, 0), (orange, .8, .07), (sun, .58, .13))
-    flames([(-.16, 1.18), (.08, 1.16), (.3, 1.04)], (-.1, .16), ((red, 1, 0), (orange, .78, .07)), .15, -.24)
-    b.add(sh, red, [(oval((-.2, .02, .0), (.2, .2, .3), (0, 0, -34)), orange)])
-    flames([(.72, -.34), (.7, -.62), (.5, -.84), (.24, -.92)], (.16, -.12), three, .14, -.04)
-    flames([(.4, 1.12), (.7, 1.0), (.92, .76), (.94, .46), (.74, .22)], (-.12, .08), three, .17, .2)
+    def heat(root, a, b_):
+        dist = lambda P: np.linalg.norm(P[..., :2]-np.array(root), axis=-1)
+        return [(lambda P: a - dist(P), orange), (lambda P: b_ - dist(P), sun)]
+    far = [(-.22, 1.02, 0), (-.04, 1.12, 0), (.16, 1.1, 0), (.34, .96, 0)]
+    _feathers(b, far, (-.12, .14, 0), red, .24, .06, -.24, .012, heat((-.12, .14), .66, .84), flame=.35)
+    tail = [(.5, -.3, 0), (.72, -.44, 0), (.7, -.7, 0), (.46, -.86, 0), (.22, -.84, 0)]
+    _feathers(b, tail, (.14, -.1, 0), red, .22, .07, -.06, .014, heat((.14, -.1), .4, .62), flame=(.4, .4, .4, -.4, -.4))
+    b.add(sh, red, [(oval((-.26, .0, .0), (.2, .2, .3), (0, 0, -34)), orange)])
+    near = [(.3, 1.04, 0), (.56, 1.02, 0), (.78, .9, 0), (.92, .7, 0), (.92, .46, 0), (.78, .26, 0), (.58, .12, 0)]
+    _feathers(b, near, (-.16, .04, 0), red, .25, .07, .2, .014, heat((-.16, .04), .72, .92), flame=.35)
+    cov = Shape("z", .02)
+    cov.plate(blob((-.26, .1), (-.08, .38), (.16, .6), (.34, .66), (.36, .46), (.28, .22), (.1, .0), (-.1, -.08)), .1, (0, 0, .32), bevel=.045)
+    b.add(cov, "flame")
     crest = Shape("z", .02)
     crest.f = h
     for dx, dy in ((.1, .3), (.24, .22), (.3, .08)):
@@ -1985,4 +1988,1135 @@ def phoenix(c):
     _beak(b, h, (-.1, .0, 0), (-.3, -.03, 0), .06, "gold", .07)
     sh.f = h
     b.eye(sh, (-.075, .045, .11), .034)
+    b.done()
+
+# ---------------------------------------------------------------- frogs, reptiles, dragons, dinosaurs
+
+@emoji("🐊")
+def crocodile(c):
+    b, sh = Creature(c, (12, 26, 0)), Shape("z")
+    green, pale, dark = tint("#5E9A4E"), tint("#DDE8A8"), tint("#3C6E3A")
+    body = [(-.5, .34, 0), (-.1, .38, 0), (.35, .34, 0), (.8, .2, 0), (1.15, .16, .0), (1.4, .3, -.05)]
+    sh.tube(body, (.19, .27, .25, .16, .1, .03), wide=1.15)
+    sh.ell((-.62, .4, 0), (.22, .17, .2), k=.08).cap((-.72, .38, 0), (-1.42, .4, 0), .13, .095, k=.08, wide=1.25).ell((-1.44, .43, 0), (.09, .08, .1), k=.04)
+    sh.ell((-.62, .54, .1), (.085, .08, .065), both=True, k=.04)
+    for x, d in ((-.26, -.12), (.42, -.1)):
+        sh.cap((x, .28, .22), (x+.04, .16, .36), .1, .075, both=True).cap((x+.04, .16, .36), (x+.02, .05, .36), .07, .06, k=.03, both=True)
+        for a in (-26, 4, 34):
+            t = math.radians(a)
+            sh.cap((x, .045, .36), (x-.17*math.cos(t), .035, .36+.17*math.sin(t)), .05, .03, k=.02, both=True)
+    b.add(sh, green, [(both(near_line(curve(body, .1)[0]-(0, .26, 0), .17), above(-.62, 0)), pale)])
+    jaw = Shape("z", .04)
+    jaw.f = Frame((-.56, .3, 0), (0, 0, 11))
+    jaw.cap((0, 0, 0), (-.84, -.02, 0), .1, .06, wide=1.45)
+    b.add(jaw, green, [(lambda P: .015 - jaw.f.local(P)[..., 1] if False else -(Frame((-.56, .3, 0), (0, 0, 11)).local(P)[..., 1] - .03), tint("#E8707A"))])
+    p, r, t, n = ridge(body, (.19, .27, .25, .16, .1, .03), 6)
+    top = p + np.array((0, 1, 0))*r[:, None]*.9
+    b.quills(np.concatenate([top[1:-3] + (0, -.02, z) for z in (.07, -.07)]), np.tile((.45, 1, 0), (2*len(top[1:-3]), 1)), .12, .06, dark)
+    teeth, dirs = [], []
+    for s in (1, -1):
+        for i, x in enumerate(np.linspace(-1.42, -.86, 6)):
+            teeth.append((x, .33, .105*s)); dirs.append((0, -1, .12*s))
+        q = Frame((-.56, .3, 0), (0, 0, 11))
+        for x in np.linspace(-.78, -.36, 4):
+            teeth.append(q((x, .04, .1*s))); dirs.append((0, 1, .1*s))
+    b.quills(teeth, dirs, .1, .034, "white")
+    b.eye(sh, (-.66, .57, .15), .055, style="msn")
+    for s in (1, -1):
+        b.ball(sh.snap((-1.46, .52, .05*s))[0], (.022, .02, .02), INK)
+    b.done()
+
+
+@emoji("🐢")
+def turtle(c):
+    b, sh = Creature(c, (10, 26, 0)), Shape("z")
+    green, pale, shell_, line = tint("#7CBF5A"), tint("#E6EDA6"), tint("#4E8E4A"), tint("#A9C96A")
+    h = Frame((-.88, .82, 0), (0, 16, 0))
+    sh.ell((0, .34, 0), (.6, .16, .46)).tube([(-.4, .38, 0), (-.7, .48, 0), h.o], (.15, .13, .13))
+    for x, dx in ((-.36, -.1), (.36, .1)):
+        for s in (1, -1):
+            d = dx + (.08 if s < 0 else 0)
+            sh.cap((x, .32, .3*s), (x+d, .09, .38*s), .15, .115, k=.05).ell((x+d-.03, .06, .38*s), (.14, .07, .11), k=.03)
+    sh.cap((.56, .3, 0), (.84, .2, 0), .08, .015)
+    sh.f = h
+    sh.ell((0, .02, 0), (.21, .18, .18)).ell((-.1, -.05, 0), (.13, .1, .13), k=.05)
+    sh.f = Frame()
+    b.add(sh, green, [(oval((-.6, .3, 0), (.24, .26, .16)), pale)])
+    dome = Shape()
+    dome.ell((.02, .42, 0), (.7, .56, .6)).cut.box((0, .06, 0), (2, .3, 2), .02, k=.04)
+    seeds = []
+    for y, n, off in ((.95, 1, 0), (.8, 6, 0), (.54, 10, .3)):
+        for a in np.arange(n)*2*math.pi/n + off:
+            k = 0 if n == 1 else math.sqrt(max(0, 1-((y-.42)/.56)**2))
+            seeds.append((.02 + .7*k*math.cos(a), y, .6*k*math.sin(a)))
+    b.add(dome, shell_, [(both(lambda P, g=cells(np.array(seeds), .05): -g(P), above(.46)), line)])
+    rim = Shape()
+    a = np.linspace(0, 2*math.pi, 33)
+    rim.tube([(.02+.71*math.cos(t), .4, .61*math.sin(t)) for t in a], .07, n=2)
+    b.add(rim, tint("#8A6A3E"))
+    sh.f = h
+    b.eye(sh, (-.1, .06, .15), .055, style="msn")
+    b.tube([sh.snap(p)[0] for p in ((-.22, -.06, .04), (-.16, -.08, .11), (-.04, -.05, .17))], .011, INK, step=.01)
+    b.done()
+
+
+@emoji("🦎")
+def lizard(c):
+    b, sh = Creature(c, (0, 0, 0)), Shape("z", .05)
+    green, spot, pale = tint("#58BC4A"), tint("#2C8C86"), tint("#F2DA4A")
+    body = [(.46, .74, 0), (.3, .44, 0), (.06, .22, 0), (-.02, -.08, 0), (.08, -.36, 0), (-.04, -.66, 0), (-.4, -.86, 0), (-.82, -.8, 0)]
+    r = (.16, .12, .17, .17, .12, .085, .055, .015)
+    sh.tube(body, r)
+    h = Frame((.5, .78, 0), (0, 0, -32))
+    sh.f = h
+    sh.ell((0, .0, 0), (.17, .16, .13)).ell((0, .16, -.01), (.12, .13, .1), k=.08).ell((.13, .02, .07), (.06, .07, .07), both=False, k=.03).ell((-.13, .02, .07), (.06, .07, .07), k=.03)
+    sh.f = Frame()
+    legs = [[(.22, .36), (.52, .3), (.62, .06)], [(.12, .32), (-.2, .46), (-.34, .7)], [(.08, -.2), (.4, -.24), (.56, -.48)], [(-.02, -.18), (-.34, -.1), (-.52, -.34)]]
+    for g in legs:
+        q = [(*p, .0) for p in g]
+        sh.tube(q, (.075, .06, .045), k=.05)
+        e = np.array(q[-1]) - np.array(q[-2])
+        a0 = math.atan2(e[1], e[0])
+        for a in (-55, -18, 18, 55):
+            t = a0 + math.radians(a)
+            p = np.array(q[-1]) + np.array((math.cos(t), math.sin(t), 0))*.15
+            sh.cap(q[-1], p, .032, .024, k=.02).ell(p, .036, k=.01)
+    p, rr, t, n = ridge(body, r, 6)
+    b.add(sh, green, [(spots([p[i] + n[i]*rr[i]*.45*k + (0, 0, rr[i]*.8) for i, k in zip(range(3, len(p)-9, 3), (0, 1, -1)*9)], .062), spot),
+                      (spots([p[i] + n[i]*rr[i]*.5*k + (0, 0, rr[i]*.75) for i, k in zip(range(4, len(p)-12, 3), (1, -1, 0)*9)], .035), pale)])
+    for s in (1, -1):
+        q = h((.15*s, .03, .12))
+        b.ball(q, (.052, .052, .04), "white")
+        b.ball(q + (0, .0, .026), (.032, .036, .022), INK)
+    b.done()
+
+
+@emoji("🐍")
+def snake(c):
+    b, sh = Creature(c, (16, 0, 0)), Shape("z", .02)
+    green, pale, dark = tint("#7DBB3C"), tint("#F0ECA2"), tint("#4C8A2C")
+    pts = []
+    for t in np.linspace(0, 2*math.pi*2.55, 44):                       # coils, widest at the bottom
+        k = t/(2*math.pi)
+        R_ = .74 - .15*k
+        pts.append((R_*math.cos(t+.35) + .04, .17 + .2*k, R_*.62*math.sin(t+.35)))
+    end = pts[-1]
+    pts += [(end[0]-.16, end[1]+.1, .2), (-.24, .92, .26), (-.12, 1.14, .26), (-.14, 1.36, .28), (-.36, 1.46, .32)]
+    tail = [(1.08, .42, -.1), (1.0, .22, .0)]
+    q = tail + pts
+    r = np.r_[np.linspace(.02, .15, 5), np.full(29, .185), np.linspace(.18, .125, 10)]
+    p, rr = curve(q, r, 4)
+    sh.tube(q, r, n=4)
+    h = Frame((-.42, 1.48, .34), (0, 26, 4))
+    head = Shape("z", .05)
+    head.f = h
+    head.ell((0, .02, 0), (.2, .13, .17)).ell((-.16, -.02, 0), (.15, .09, .13), k=.06)
+    k = len(p) - 26
+    belly = near_line(p[k:]*(1, 1, 1) + np.array((-.13, -.06, .04)), .085)
+    saddles = near_line(p[8:-14:7] + np.array((0, .13, .1)), .1)
+    b.add(sh, green, [(both(saddles), dark), (belly, pale)])
+    b.add(head, green, [(both(oval((-.1, -.1, 0), (.3, .07, .3), frame=h)), pale)])
+    tg = [h((-.28, -.03, 0)), h((-.42, -.04, 0)), h((-.5, -.02, 0))]
+    b.tube(tg, .018, "red", step=.01)
+    for s in (1, -1):
+        b.tube([tg[-1], h((-.58, .0, .05*s)), h((-.64, .03, .07*s))], (.016, .014, .01), "red", step=.01)
+    b.eye(head, (-.08, .08, .13), .05, style="msn")
+    b.done()
+
+
+@emoji("🐲")
+def dragon_face(c):
+    b, sh = _front(c), _face()
+    green, dark, gold_, pale = tint("#4FAE4C"), tint("#2C7A3A"), tint("#FFD23A"), tint("#F7A58E")
+    ruff = Shape("x", .02)
+    for x, y, a, l, r in ((.42, .5, 40, .34, .13), (.52, .3, 18, .4, .14), (.54, .06, 0, .4, .14), (.5, -.18, -18, .38, .13), (.42, -.4, -38, .36, .12)):
+        t = math.radians(a)
+        ruff.tube([(x, y, -.12), (x+l*.55*math.cos(t), y+l*.55*math.sin(t)-.02, -.08), (x+l*math.cos(t), y+l*math.sin(t)+.08, -.1)], (r, r*.8, .015), both=True)
+    b.add(ruff, gold_)
+    horn = Shape("x", .02)
+    horn.tube([(.2, .5, -.02), (.32, .72, 0), (.4, .9, .02), (.58, 1.0, .02)], (.085, .075, .055, .018), both=True)
+    horn.tube([(.32, .72, 0), (.48, .74, .02), (.6, .8, .02)], (.05, .042, .015), both=True)
+    b.add(horn, "cream")
+    sh.ell((0, .16, 0), (.5, .48, .4)).ell((0, -.2, .22), (.42, .3, .36), k=.1).ell((.17, -.1, .5), (.14, .12, .14), k=.06, both=True)
+    sh.cap((.16, .4, .34), (.42, .5, .2), .09, .06, k=.05, both=True)
+    sh.cut.ell((.17, -.09, .66), (.055, .05, .08), k=.02, both=True)
+    b.add(sh, green, [(either(oval((.17, -.09, .62), (.065, .06, .1)), oval((-.17, -.09, .62), (.065, .06, .1))), tint("#7A2424")), (oval((0, .56, .3), (.1, .2, .3)), gold_),
+                      (oval((0, .22, .4), (.06, .1, .2)), dark)])
+    jaw = Shape("x", .04)
+    jaw.ell((0, -.6, .1), (.34, .26, .3))
+    b.add(jaw, green)
+    mouth_ = Shape("x")
+    mouth_.ell((0, -.5, .24), (.3, .2, .24))
+    b.add(mouth_, tint("#9A2020"))
+    tongue_ = Shape("x")
+    tongue_.ell((0, -.6, .36), (.17, .1, .18))
+    b.add(tongue_, "red")
+    b.quills([(.26, -.4, .42), (-.26, -.4, .42), (.12, -.42, .52), (-.12, -.42, .52)], [(0, -1, .1)]*4, [.18, .18, .1, .1], .05, "white")
+    b.quills([(.2, -.68, .36), (-.2, -.68, .36)], [(0, 1, .1)]*2, .13, .04, "white")
+    wh = Shape("x")
+    wh.tube([(.32, -.2, .42), (.56, -.42, .4), (.8, -.4, .3), (.88, -.18, .24), (.76, -.1, .24)], (.045, .045, .04, .032, .018), both=True)
+    b.add(wh, gold_)
+    beard = Shape("x", .02)
+    for x, l in ((0, .2), (.12, .16)):
+        beard.cap((x, -.8, .14), (x*1.3, -.82-l, .18), .08, .02, both=True)
+    b.add(beard, gold_)
+    b.done()
+    p = b.to_canvas([(.22, .22, 0), (0, 0, 0), (1, 0, 0)])
+    face_eyes(c, p[0, 0]-p[1, 0], p[0, 1], .62*(p[2, 0]-p[1, 0]), look=(0, -.5))
+
+
+@emoji("🐉")
+def dragon(c):
+    b, sh = Creature(c, (0, 0, 0)), Shape("z", .05)
+    green, pale, gold_ = tint("#4FAE4C"), tint("#F6E48A"), tint("#F59A2A")
+    body = [(-.46, .5, .1), (-.2, .78, .02), (.2, .9, 0), (.62, .72, 0), (.7, .34, 0), (.4, .06, .04), (-.05, .02, .08), (-.48, -.12, .04), (-.6, -.48, 0), (-.28, -.8, 0), (.24, -.78, 0), (.62, -.58, 0), (.92, -.66, 0)]
+    r = (.13, .145, .155, .16, .16, .155, .15, .145, .135, .115, .09, .06, .015)
+    p, rr, t, n = ridge(body, r, 8)
+    sh.tube(body, r)
+    out = n*np.sign((n[:, 1] + n[:, 0]*.2))[:, None]
+    # The back stays on the outside of the first loop and carries on along the same side.
+    side = n
+    legs = [[(.56, .5), (.86, .3), (.8, .12)], [(-.08, .8), (-.02, .52), (-.16, .4)], [(-.5, -.2), (-.86, -.1), (-.9, -.32)], [(-.2, -.74), (.0, -.48), (.16, -.42)]]
+    for g in legs:
+        q = [(*v, .1) for v in g]
+        sh.tube(q, (.09, .07, .05), k=.05)
+    b.add(sh, green, [(near_line(p - side*rr[:, None]*.75 + (0, 0, .06), rr*.62), pale)])
+    claws = Shape("z", .01)
+    for g in legs:
+        e = np.array(g[-1]) - np.array(g[-2])
+        a0 = math.atan2(e[1], e[0])
+        for a in (-50, 0, 50):
+            tt = a0 + math.radians(a)
+            claws.cap((*g[-1], .1), (g[-1][0]+.12*math.cos(tt), g[-1][1]+.12*math.sin(tt), .1), .036, .012)
+    b.add(claws, pale)
+    i = np.arange(5, len(p)-5, 3)
+    fins = Shape("z", .01)
+    for j in i:
+        a = p[j] + side[j]*rr[j]*.8
+        fins.cap(a, a + (side[j]*.8 + t[j]*.7)*rr[j]*1.15 + (0, 0, 0), rr[j]*.42, .012)
+    fins.tube([p[-1], p[-1]+(.05, .12, 0), p[-1]+(.14, .16, 0)], (.05, .05, .01)).tube([p[-1], p[-1]+(.06, -.06, 0), p[-1]+(.12, -.16, 0)], (.05, .05, .01))
+    b.add(fins, gold_)
+    h = Frame((-.56, .42, .16), (0, 24, 24))
+    head = Shape("z", .05)
+    head.f = h
+    head.ell((0, .02, 0), (.21, .17, .17)).cap((-.12, .0, 0), (-.36, .0, 0), .12, .085, k=.06).ell((-.38, .05, 0), (.07, .06, .09), k=.03)
+    head.cap((-.02, -.1, 0), (-.28, -.18, 0), .075, .05, k=.03)
+    b.add(head, green, [(oval((-.16, -.075, 0), (.3, .035, .3), (0, 0, 8), frame=h), tint("#B02A24"))])
+    m = Shape("z", .02)
+    m.f = h
+    for x, y, dx, dy in ((.12, .1, .3, .12), (.14, .0, .34, -.04), (.1, -.1, .26, -.18)):
+        m.tube([(x, y, .08), (x+dx*.6, y+dy*.8, .1), (x+dx, y+dy*.6+.06, .08)], (.09, .07, .012), both=True)
+    b.add(m, gold_)
+    hr = Shape("z", .01)
+    hr.f = h
+    hr.tube([(.02, .14, .08), (.12, .3, .12), (.28, .36, .13)], (.045, .038, .012), both=True)
+    b.add(hr, "cream")
+    w = Shape("z", .01)
+    w.f = h
+    w.tube([(-.36, .02, .08), (-.52, -.1, .13), (-.5, -.3, .14), (-.36, -.36, .14)], (.026, .025, .022, .01), both=True)
+    b.add(w, gold_, step=.012)
+    b.quills([h((-.34, -.05, .06)), h((-.24, -.05, .08))], [(0, -1, .1)]*2, .08, .026, "white")
+    b.eye(head, (-.08, .09, .14), .058, style="msn")
+    b.done()
+
+
+@emoji("🦕")
+def sauropod(c):
+    b = Creature(c, VIEW)
+    blue, dark, pale = tint("#5C93D0"), tint("#3A64A8"), tint("#CFE4F6")
+    q = Quadruped(length=.95, leg=.34, chest=.27, hip=.3, belly=.32, wide=.9, head=.17, neck=(-.3, .98), neck_r=(.23, .12), head_rot=(0, 20, 0), snout=(-.2, -.07), snout_r=(.12, .095),
+                  leg_r=(.16, .125, .12), foot=(.13, .06), gap=.18, bend=.02, stance=(-.03, .1, .03, -.08))
+    q.tail([(-.1, -.06, 0), (.24, -.18, 0), (.56, -.36, 0), (.92, -.38, 0)], (.2, .14, .08, .02), k=.1)
+    o = q.neck0*.5+q.head*.5
+    b.add(q.sh, blue, [(oval((0, .3, 0), (.6, .16, .3)), pale), (spots([(-.1, .84, .16), (.14, .88, .14), (.34, .8, .17), (.02, .7, .26), (.24, .72, .26), (o[0]+.06, o[1]+.05, .1), (o[0]+.0, o[1]+.3, .1), (o[0]+.12, o[1]-.2, .13), (.6, .52, .12)],
+                                                                                    [.07, .08, .07, .05, .05, .045, .04, .055, .05]), dark), (below(.06), pale)])
+    q.eye(b, (-.07, .05, .13), .055, style="msn")
+    q.sh.f = q.h
+    b.tube([q.sh.snap(p)[0] for p in ((-.31, -.1, .03), (-.24, -.13, .08), (-.14, -.1, .13))], .011, INK, step=.01)
+    q.sh.f = Frame()
+    b.done()
+
+
+@emoji("🦖")
+def trex(c):
+    b, sh = Creature(c, VIEW), Shape("z")
+    green, pale, dark = tint("#74B23C"), tint("#EDEBA8"), tint("#47802C")
+    h = Frame((-.38, 1.32, 0), (0, 22, 0))
+    sh.cap((.12, .72, 0), (-.16, 1.0, 0), .34, .24, wide=.85).cap((-.16, 1.0, 0), (-.28, 1.22, 0), .23, .2)
+    sh.tube([(.24, .66, 0), (.62, .46, 0), (.98, .4, 0), (1.3, .56, 0)], (.26, .17, .1, .02), k=.1)
+    for z, dx in ((.22, -.03), (-.22, .1)):
+        sh.cap((.12+dx, .62, z), (-.06+dx, .38, z*1.1), .23, .13, k=.05).cap((-.06+dx, .38, z*1.1), (.12+dx, .18, z*1.1), .11, .08, k=.03).cap((.12+dx, .18, z*1.1), (.04+dx, .06, z*1.1), .08, .075, k=.03)
+        for a in (-26, 0, 26):
+            t = math.radians(a)
+            sh.cap((.02+dx, .05, z*1.1), (.02+dx-.2*math.cos(t), .04, z*1.1+.2*math.sin(t)), .06, .04, k=.02)
+        sh.cap((-.26, .96, z*.95), (-.46, .84, z*1.0), .07, .05, k=.04).cap((-.46, .84, z), (-.52, .93, z), .045, .02, k=.02).cap((-.46, .84, z), (-.56, .84, z), .045, .02, k=.02)
+    sh.f = h
+    sh.ell((0, .04, 0), (.27, .24, .22)).cap((-.12, .05, 0), (-.46, .02, 0), .19, .15, k=.08)
+    sh.f = Frame()
+    st = lambda P: np.maximum(np.abs(((P[..., 0]*.8+P[..., 1]*.0)/.2) % 1 - .5)*.2 - .1*np.clip((P[..., 1] - (1.02 - .62*np.clip(P[..., 0]+.1, 0, 2)))/.3, 0, .45), 0-P[..., 0]-.05)
+    b.add(sh, green, [(oval((-.2, .74, 0), (.22, .4, .2), (0, 0, 30)), pale), (st, dark)])
+    jaw = Shape("z", .04)
+    j = jaw.f = Frame(h((-.04, -.14, 0)), (0, 22, 14))
+    jaw.cap((0, 0, 0), (-.36, -.02, 0), .12, .085, wide=1.15)
+    b.add(jaw, green, [(lambda P: .02 - j.local(P)[..., 1], tint("#E0605E"))])
+    T, D = [], []
+    for s in (1, -1):
+        for x in (-.52, -.42, -.32, -.22):
+            T.append(h((x, -.09, .11*s))); D.append((0, -1, .1*s))
+        for x in (-.36, -.26, -.16):
+            T.append(j((x, .05, .08*s))); D.append((0, 1, .1*s))
+    b.quills(T, D, .1, .034, "white")
+    sh.f = h
+    b.eye(sh, (-.08, .14, .18), .06, style="msn")
+    for s in (1, -1):
+        b.ball(sh.snap((-.56, .12, .05*s))[0], (.02, .018, .02), INK)
+    b.done()
+
+
+# ---------------------------------------------------------------- whales, seals, sharks
+
+def _fin(sh, g, at=(0, 0, 0), rot=(0, 0, 0), depth=.08, both=False, k=.05, dome=0.0):
+    sh.plate(g, depth, at, rot, both=both, k=k, dome=dome)
+
+
+def _flukes(sh, at, rot=(0, 0, 0), s=1.0, depth=.08):
+    """Whale tail: two lobes; its stem points along -x."""
+    g = blob((-.02, .05), (.08, .16), (.2, .42), (.36, .46), (.3, .2), (.24, 0), (.3, -.2), (.36, -.46), (.2, -.42), (.08, -.16), (-.02, -.05))
+    sh.plate(affinity.scale(g, s, s, origin=(0, 0)), depth, at, rot, k=.05)
+
+
+@emoji("🐳")
+def spouting_whale(c):
+    b, sh = Creature(c, (8, 24, 0)), Shape("z", .08)
+    blue, pale = tint("#4E9BE0"), tint("#E4F2FC")
+    sh.ell((-.2, .46, 0), (.68, .5, .54)).tube([(.1, .4, 0), (.6, .34, 0), (.88, .62, 0), (.94, .84, 0)], (.42, .22, .11, .08), k=.12)
+    _flukes(sh, (.92, .86, 0), (74, 0, 62), .92, .1)
+    b.add(sh, blue, [(oval((-.24, -.0, 0), (.86, .36, .8)), pale)])
+    f = Shape("z", .02)
+    f.plate(blob((-.05, .08), (.14, .06), (.4, -.12), (.46, -.24), (.24, -.2), (-.02, -.1)), .09, (-.14, .26, .5), (0, -30, -6), both=False)
+    b.add(f, blue)
+    w = Shape("z", .03)
+    w.tube([(-.2, .94, 0), (-.2, 1.2, 0)], (.05, .055)).tube([(-.2, 1.16, 0), (-.28, 1.42, 0), (-.46, 1.46, 0), (-.56, 1.3, 0)], (.055, .06, .065, .05)).tube([(-.2, 1.16, 0), (-.12, 1.42, 0), (.06, 1.46, 0), (.16, 1.3, 0)], (.055, .06, .065, .05))
+    w.ell((-.2, 1.56, 0), (.06, .08, .06)).ell((-.6, 1.18, 0), .04).ell((.2, 1.18, 0), .04)
+    b.add(w, "water")
+    b.eye(sh, (-.6, .44, .4), .075, style="msn")
+    b.tube([sh.snap(p)[0] for p in ((-.86, .34, .14), (-.76, .29, .3), (-.6, .28, .42))], .014, INK, step=.01)
+    b.done()
+
+
+@emoji("🐋")
+def whale(c):
+    b, sh = Creature(c, (6, 22, 0)), Shape("z", .08)
+    blue, pale = tint("#6C93C8"), tint("#E6EEF8")
+    path = [(-.86, .42, 0), (-.5, .2, 0), (-.05, .02, 0), (.4, .06, 0), (.7, .36, 0), (.78, .74, 0)]
+    sh.tube(path, (.14, .3, .37, .28, .15, .075), wide=1.0)
+    _flukes(sh, (.78, .76, 0), (66, 0, 82), .95, .09)
+    sh.cap((.34, .3, 0), (.5, .42, 0), .08, .02, k=.05, wide=.5)
+    p, r, t, n = ridge(path, (.14, .3, .37, .28, .15, .075))
+    belly = near_line(p[:26] - n[:26]*r[:26, None]*(-1 if n[5, 1] < 0 else 1)*.92, r[:26]*.78)
+    f = lambda P: np.abs(((P[..., 0]*.42 + P[..., 1]*.9 + .1*np.abs(P[..., 2]))/.085) % 1 - .5)*.085 - .011
+    b.add(sh, blue, [(belly, pale), (both(belly, f), tint("#A9BCDA"))])
+    fn = Shape("z", .02)
+    fn.plate(blob((-.08, .06), (.08, .08), (.3, -.2), (.42, -.52), (.3, -.52), (.06, -.26)), .08, (-.24, -.02, .33), (0, -28, 0)).plate(blob((-.08, .06), (.08, .08), (.3, -.2), (.42, -.52), (.3, -.52), (.06, -.26)), .08, (-.3, -.06, -.3), (0, 24, -14))
+    b.add(fn, blue)
+    b.eye(sh, (-.52, .22, .28), .058, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-.98, .38, .06), (-.8, .24, .2), (-.62, .14, .28), (-.46, .14, .3))], .014, tint("#3E5E92"), step=.01)
+    b.done()
+
+
+def _leaper(c, body, marks, path, radii, beak=None, dorsal=None, view=(4, 20, 0)):
+    """Dolphin, orca, shark: arched body with dorsal fin, flippers and tail."""
+    b, sh = Creature(c, view), Shape("z", .08)
+    sh.tube(path, radii, wide=.95)
+    return b, sh
+
+
+FLIPPER = ((-.08, .06), (.08, .07), (.24, -.12), (.3, -.36), (.2, -.36), (.02, -.18))
+
+
+@emoji("🐬")
+def dolphin(c):
+    b, sh = Creature(c, (4, 22, 0)), Shape("z", .06)
+    blue, pale = tint("#4AA6E4"), tint("#EAF6FE")
+    path = [(-.62, .4, 0), (-.34, .5, 0), (.08, .42, 0), (.42, .12, 0), (.52, -.3, 0), (.3, -.66, 0)]
+    rr = (.23, .27, .28, .22, .13, .07)
+    sh.tube(path, rr)
+    sh.cap((-.72, .3, 0), (-1.02, .16, 0), .1, .065, k=.07)
+    sh.plate(blob((-.16, -.06), (.02, .2), (.24, .34), (.2, .14), (.22, -.1)), .08, (.16, .66, 0), (0, 0, -28), k=.07)
+    _flukes(sh, (.31, -.64, 0), (62, 0, -124), .84, .08)
+    p, r, t, n = ridge(path, rr)
+    b.add(sh, blue, [(near_line(np.r_[[(-1.0, .02, 0), (-.8, .12, 0)], p[:34] + n[:34]*r[:34, None]*(-1 if n[8, 1] > 0 else 1)*.95], np.r_[.12, .16, r[:34]*.72]), pale)])
+    f = Shape("z", .02)
+    f.plate(blob(*FLIPPER), .08, (-.24, .28, .22), (0, -26, 4)).plate(blob(*FLIPPER), .08, (-.28, .26, -.22), (0, 20, -18))
+    b.add(f, blue)
+    b.eye(sh, (-.6, .42, .22), .062, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-1.02, .15, .05), (-.86, .2, .1), (-.7, .22, .2))], .013, INK, step=.01)
+    b.done()
+
+
+@emoji("🫍")
+def orca(c):
+    b, sh = Creature(c, (4, 22, 0)), Shape("z", .06)
+    ink = tint("#30323E")
+    path = [(-.78, .26, 0), (-.46, .44, 0), (.0, .42, 0), (.4, .16, 0), (.56, -.24, 0), (.42, -.62, 0)]
+    rr = (.2, .3, .32, .24, .14, .075)
+    sh.tube(path, rr)
+    sh.plate(blob((-.2, -.08), (-.08, .28), (.06, .6), (.14, .6), (.16, .24), (.2, -.12)), .09, (.1, .72, 0), (0, 0, -14), k=.06)
+    _flukes(sh, (.43, -.6, 0), (62, 0, -112), .92, .09)
+    p, r, t, n = ridge(path, rr)
+    down = n*(-1 if n[8, 1] > 0 else 1)
+    belly = near_line(np.r_[[(-.94, .06, 0)], p[:32] + down[:32]*r[:32, None]*.98], np.r_[.13, r[:32]*.62])
+    lobe = [near_line(np.array([p[29] + down[29]*.1 + (0, 0, .2*s), p[25] - down[25]*.0 + (0, 0, .22*s)]), .085) for s in (1, -1)]
+    patch = [oval((-.56, .48, .25*s), (.16, .085, .14), (0, 0, 22)) for s in (1, -1)]
+    b.add(sh, ink, [(either(belly, *lobe, *patch), "white"), (both(oval((.22, .62, 0), (.16, .07, .3), (0, 0, -34)), above(.14, 0)), tint("#8A8EA6"))])
+    f = Shape("z", .02)
+    g = blob((-.1, .08), (.1, .08), (.26, -.14), (.26, -.36), (.1, -.4), (-.02, -.2))
+    f.plate(g, .09, (-.26, .22, .27), (0, -26, 4)).plate(g, .09, (-.3, .2, -.27), (0, 20, -16))
+    b.add(f, ink)
+    b.eye(sh, (-.75, .34, .18), .042, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-.98, .18, .05), (-.88, .16, .14), (-.72, .18, .2))], .013, tint("#8A8EA6"), step=.01)
+    b.done()
+
+
+@emoji("🦈")
+def shark(c):
+    b, sh = Creature(c, (4, 24, 0)), Shape("z", .06)
+    grey, pale = tint("#7E93B4"), "white"
+    path = [(-.98, .34, 0), (-.6, .38, 0), (-.1, .36, 0), (.36, .14, 0), (.62, -.2, 0), (.66, -.5, 0)]
+    rr = (.09, .24, .3, .22, .11, .065)
+    sh.tube(path, rr)
+    sh.plate(blob((-.2, -.08), (-.04, .2), (.18, .46), (.26, .44), (.2, .16), (.22, -.12)), .08, (-.02, .64, 0), (0, 0, -8), k=.05)
+    sh.plate(blob((-.1, .06), (.1, .1), (.42, .3), (.5, .26), (.24, -.04), (.2, -.3), (.1, -.34), (-.02, -.1)), .08, (.66, -.5, 0), (0, 0, -70), k=.05)
+    p, r, t, n = ridge(path, rr)
+    down = n*(-1 if n[8, 1] > 0 else 1)
+    b.add(sh, grey, [(near_line(p[2:34] + down[2:34]*r[2:34, None]*.98, r[2:34]*.74), pale)])
+    f = Shape("z", .02)
+    g = blob((-.12, .08), (.12, .08), (.36, -.2), (.44, -.42), (.34, -.42), (.02, -.16))
+    f.plate(g, .08, (-.2, .22, .25), (0, -26, 4)).plate(g, .08, (-.26, .2, -.25), (0, 20, -20))
+    b.add(f, grey)
+    m = sh.snap((-.66, .2, .2))[0]
+    mo = Shape("z", .02)
+    mo.tube([(-.86, .2, .1), (-.72, .15, .17), (-.54, .2, .21)], (.03, .05, .03))
+    mo.tube([(-.86, .2, -.1), (-.72, .15, -.17), (-.54, .2, -.21)], (.03, .05, .03))
+    b.add(mo, tint("#9A2A34"))
+    T = [(x, y, z) for x, y, z in ((-.84, .235, .13), (-.76, .215, .18), (-.68, .21, .205), (-.6, .225, .225))]
+    b.quills(T, [(0, -1, .15)]*4, .075, .028, "white")
+    for x in (-.4, -.33, -.26):
+        b.tube([sh.snap((x-.01, .5, .25))[0], sh.snap((x-.04, .4, .28))[0], sh.snap((x-.01, .3, .28))[0]], .012, tint("#4E6088"), step=.01)
+    b.eye(sh, (-.7, .42, .18), .055, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-.78, .47, .14), (-.7, .48, .19), (-.61, .5, .2))], .02, tint("#4E6088"), step=.01)
+    b.done()
+
+
+@emoji("🦭")
+def seal(c):
+    b, sh = Creature(c, (8, 26, 0)), Shape("z", .08)
+    grey, pale, dark = tint("#9AA0B8"), tint("#D8DBE8"), tint("#7078A0")
+    h = Frame((-.44, .92, 0), (0, 20, 0))
+    sh.tube([(-.4, .8, 0), (-.34, .5, 0), (-.02, .28, 0), (.44, .19, 0), (.86, .13, 0)], (.21, .28, .29, .2, .08), k=.08)
+    sh.f = h
+    sh.ell((0, 0, 0), (.26, .24, .24)).ell((-.2, -.07, .07), (.1, .09, .095), k=.05, both=True)
+    sh.f = Frame()
+    sh.plate(blob((-.06, .06), (.16, .2), (.34, .18), (.24, .02), (.34, -.16), (.16, -.18), (-.06, -.06)), .08, (.88, .12, 0), (76, 0, 6), k=.05)
+    b.add(sh, grey, [(oval((-.5, .44, 0), (.2, .36, .26), (0, 0, 8)), pale), (oval((-.24, -.08, 0), (.13, .12, .2), frame=h), pale),
+                     (spots([(.02, .54, .16), (.2, .44, .16), (.42, .38, .1), (.18, .3, .3), (-.14, .62, .2), (.6, .26, .14)], [.045, .055, .045, .04, .035, .035]), dark)])
+    f = Shape("z", .02)
+    g = blob((-.1, .1), (.1, .08), (.12, -.14), (.0, -.34), (-.2, -.36), (-.14, -.14))
+    f.plate(g, .09, (-.24, .38, .3), (22, -24, -8)).plate(g, .09, (-.34, .38, -.28), (-22, 20, -8))
+    b.add(f, dark)
+    sh.f = h
+    b.eye(sh, (-.16, .06, .16), .062, style="msn")
+    b.ball(sh.snap((-.31, .0, 0))[0], (.05, .04, .055), "dark")
+    for s in (1, -1):
+        for dy in (.03, -.04):
+            b.tube([sh.snap((-.26, -.07, .12*s))[0], h((-.24, -.08+dy*2.4, .4*s))], .01, "#4A4E6A", step=.008)
+    b.done()
+
+
+# ---------------------------------------------------------------- fish
+
+@emoji("🐟")
+def fish(c):
+    b, sh = Creature(c, (4, 20, 0)), Shape("z", .06)
+    blue, pale, fin = tint("#5FA0DE"), tint("#EAF4FE"), tint("#3468B4")
+    sh.ell((-.1, 0, 0), (.66, .4, .24)).cap((.3, 0, 0), (.62, 0, 0), .18, .09, k=.1, wide=.6)
+    b.add(sh, blue, [(both(oval((-.2, -.34, 0), (.72, .36, .5))), pale), (lambda P: np.abs(np.hypot(P[..., 0]+.66, P[..., 1])-.38)-.016, fin)])
+    f = Shape("z", .02)
+    f.plate(blob((.54, .06), (.76, .28), (.98, .4), (.92, .14), (.88, 0), (.92, -.14), (.98, -.4), (.76, -.28), (.54, -.06)), .1)
+    f.plate(blob((-.36, .3), (-.14, .54), (.16, .54), (.44, .34), (.34, .18), (-.1, .26)), .09).plate(blob((-.06, -.3), (.1, -.5), (.32, -.44), (.3, -.24)), .09)
+    b.add(f, fin)
+    p = Shape("z", .02)
+    p.plate(blob((-.06, .08), (.2, .12), (.3, -.02), (.18, -.16), (-.02, -.08)), .07, (-.1, -.08, .24), (0, -24, -8), both=True)
+    b.add(p, fin)
+    b.eye(sh, (-.5, .1, .17), .085, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-.76, -.08, .02), (-.68, -.12, .1), (-.58, -.1, .16))], .014, INK, step=.01)
+    b.done()
+
+
+@emoji("🐠")
+def tropical_fish(c):
+    b, sh = Creature(c, (4, 20, 0)), Shape("z", .06)
+    yel, blue, ink, white = tint("#FFD22E"), tint("#2F8FE0"), tint("#34344A"), "white"
+    sh.ell((-.05, 0, 0), (.56, .5, .22)).cap((-.4, -.03, 0), (-.72, -.06, 0), .2, .09, k=.1, wide=.7).cap((.36, 0, 0), (.58, 0, 0), .16, .1, k=.08, wide=.6)
+    bend = lambda P: P[..., 0] + .22*P[..., 1]**2*1.2
+    st = lambda a, w: (lambda P: np.abs(bend(P)-a)-w)
+    b.add(sh, yel, [(both(above(.06), above(-.12, 0)), blue), (st(-.2, .085), white), (st(-.115, .022), ink), (st(-.285, .022), ink), (st(.24, .085), white), (st(.155, .022), ink), (st(.325, .022), ink)])
+    f = Shape("z", .02)
+    f.plate(blob((-.3, .4), (-.1, .66), (.28, .9), (.52, .94), (.34, .62), (.4, .34), (.1, .36)), .08)
+    f.plate(blob((-.3, -.4), (-.06, -.64), (.28, -.86), (.5, -.88), (.34, -.6), (.4, -.34), (.1, -.36)), .08)
+    b.add(f, blue, [(lambda P: np.maximum(.0, 0)*P[..., 0] + np.hypot((P[..., 0]-0)/.52, P[..., 1]/.5) - 1.1, yel)])
+    t = Shape("z", .02)
+    t.plate(blob((.5, .07), (.7, .26), (.94, .36), (.86, .1), (.86, -.1), (.94, -.36), (.7, -.26), (.5, -.07)), .09)
+    b.add(t, yel)
+    p = Shape("z", .02)
+    p.plate(blob((-.06, .07), (.18, .12), (.26, 0), (.18, -.14), (-.04, -.08)), .06, (-.06, -.08, .23), (0, -24, -10), both=True)
+    b.add(p, tint("#F59A24"))
+    b.eye(sh, (-.44, .06, .15), .078, style="msn")
+    b.done()
+
+
+@emoji("🐡")
+def pufferfish(c):
+    b, sh = Creature(c, (4, 24, 0)), Shape("z", .06)
+    top, pale, dark, fin = tint("#F2A53A"), tint("#FFF6E2"), tint("#A85E1E"), tint("#FFCF3E")
+    sh.ell((0, 0, 0), (.68, .66, .62)).cap((-.6, -.02, 0), (-.76, -.03, 0), .14, .085, k=.1).cap((.55, .02, 0), (.76, .03, 0), .2, .1, k=.1)
+    v = scatter(sh, .24, 4, .15)
+    n = sh.normals(v)
+    ok = (np.abs(v[:, 0]) < .62) & ~((v[:, 0] < -.3) & (np.abs(v[:, 1]) < .3))
+    pts = v[(v[:, 1] > .16) & ok] + n[(v[:, 1] > .16) & ok]*.0
+    b.add(sh, top, [(lambda P: P[..., 1] + .04 - .06*np.sin(P[..., 0]*5), pale), (spots(pts + (.07, .06, .03), .05), dark)])
+    b.quills(v[ok]-n[ok]*.02, n[ok]+(.25, 0, 0), .17, .05, "cream", 8)
+    f = Shape("z", .02)
+    f.plate(blob((.7, .08), (.9, .22), (1.04, .2), (1.0, 0), (1.04, -.16), (.9, -.18), (.7, -.04)), .09)
+    f.plate(blob((-.06, .08), (.16, .16), (.26, .02), (.16, -.14), (-.04, -.08)), .07, (.1, -.02, .6), (0, -22, 0), both=True)
+    b.add(f, fin)
+    b.eye(sh, (-.46, .22, .42), .11, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-.84, .02, .05), (-.86, -.03, .0), (-.84, -.07, .05))], .016, INK, step=.01)
+    b.done()
+
+
+# ---------------------------------------------------------------- other sea life
+
+@emoji("🐙")
+def octopus(c):
+    b, sh = Creature(c, (8, 0, 0)), Shape("x", .06)
+    red, pale = tint("#E8607A"), tint("#FFC2C8")
+    sh.ell((0, .44, 0), (.56, .58, .5)).ell((0, .0, .02), (.42, .28, .38), k=.12)
+    arms = [[(.18, -.08, .22), (.24, -.36, .4), (.14, -.56, .46), (.26, -.7, .5), (.38, -.6, .52)], [(.3, -.04, .1), (.6, -.24, .22), (.7, -.5, .28), (.88, -.56, .3), (.96, -.4, .28)],
+            [(.3, .02, -.06), (.72, .0, -.06), (.92, -.2, -.05), (1.06, -.12, -.06), (1.04, .06, -.08)]]
+    suck = []
+    for a in arms:
+        sh.tube(a, (.17, .15, .115, .08, .035), both=True, k=.06)
+        p, r, *_ = ridge(a, (.17, .15, .115, .08, .035), 6)
+        suck += [q + (0, -r_*.75, r_*.55) for q, r_ in zip(p[8:-3:3], r[8:-3:3])]
+    s = np.array(suck)
+    b.add(sh, red, [(spots(np.r_[s, s*(-1, 1, 1)], .04), pale)])
+    b.done()
+    p = b.to_canvas([(.21, .22, 0), (0, 0, 0), (1, 0, 0)])
+    k = p[2, 0]-p[1, 0]
+    face_eyes(c, .21*k, p[0, 1], .72*k)
+    smile(c, .13*k, .07*k, b.to_canvas((0, -.06, 0))[1])
+
+
+@emoji("🐚")
+def shell(c):
+    b, sh = Creature(c, (0, 0, 0)), Shape("z", .03)
+    pink, inner = tint("#F8D9CE"), tint("#E88A8E")
+    a, z = np.array((-.7, .84, 0)), np.array((.22, -.2, 0))
+    d = (z-a)/np.linalg.norm(z-a)
+    u, w = np.array((-d[1], d[0], 0)), np.array((0, 0, 1))
+    pts, rr = [], []
+    for t in np.linspace(0, 1, 70):
+        k = t**1.0
+        th = 2*math.pi*4.3*t + .9
+        size = .04*(12.5**k)
+        pts.append(a + (z-a)*(1-(1-t)*1.0)**.92 + size*.62*(math.cos(th)*u + math.sin(th)*w))
+        rr.append(size*.72)
+    sh.tube(pts, rr, n=2)
+    sh.ell(z+(.02, -.02, 0), (.5, .56, .4), (0, 0, -44), k=.1).cap(z, (.3, -.86, .06), .3, .08, k=.12)
+    lip = blob((.0, .16), (.3, .4), (.62, .36), (.7, .02), (.56, -.42), (.28, -.76), (.12, -.52), (.02, -.2))
+    sh.plate(lip, .46, (.06, -.04, .1), k=.08, bevel=.18)
+    hole = affinity.scale(affinity.translate(lip, .1, -.04), .62, .72)
+    sh.cut.plate(hole, .5, (.06, -.04, .36), k=.1, bevel=.14)
+    p = np.array(pts)
+    b.add(sh, pink, [(both(drawn(affinity.translate(hole.buffer(.045), .06, -.04)), lambda P: .0-P[..., 2]), inner),
+                     (both(rings(p, .22, .075), lambda P: P[..., 0]-.1+.0*P[..., 1]), tint("#E9A98E"))])
+    b.done()
+
+
+@emoji("🪸")
+def coral(c):
+    b, sh = Creature(c, (6, 0, 0)), Shape("z", .05)
+    red = tint("#F2705A")
+    sh.ell((0, -.8, 0), (.44, .14, .3))
+    br = [([(0, -.8, 0), (.02, -.4, 0), (-.06, .0, 0), (.04, .44, 0), (-.02, .84, 0)], (.17, .15, .13, .12, .1)), ([(0, -.4, .05), (.3, -.14, .1), (.42, .2, .1), (.38, .6, .06)], (.13, .12, .11, .09)),
+          ([(.36, .0, .1), (.64, .14, .1), (.72, .42, .06)], (.1, .09, .085)), ([(-.02, -.3, .05), (-.36, -.1, .1), (-.5, .2, .1), (-.44, .56, .08)], (.13, .12, .11, .09)),
+          ([(-.44, .06, .1), (-.74, .14, .06), (-.8, .34, .04)], (.1, .085, .08)), ([(0, .34, 0), (.2, .56, .08), (.2, .74, .08)], (.1, .085, .075)), ([(-.02, .1, 0), (-.2, .34, .06), (-.22, .6, .06)], (.1, .085, .075)),
+          ([(.02, -.6, .1), (.4, -.5, .14), (.68, -.3, .1), (.8, -.12, .08)], (.13, .12, .1, .085))]
+    tips = []
+    for p, r in br:
+        sh.tube(p, r)
+        tips.append(p[-1])
+    b.add(sh, red, [(spots(np.array(tips)+(0, .07, .02), .1), tint("#FFC0A8"))])
+    tube_ = Shape("z", .03)
+    for x, y, r, z in ((-.5, -.46, .11, .24), (-.3, -.62, .09, .34), (-.68, -.64, .09, .2)):
+        tube_.cap((x*.9, -.86, z), (x, y, z), r*.8, r)
+        tube_.cut.cap((x, y-.02, z+.03), (x, y+.3, z+.04), r*.6)
+    b.add(tube_, "purple")
+    sand = Shape()
+    sand.ell((0, -.9, .1), (.86, .1, .4))
+    b.add(sand, tint("#F2D08A"))
+    b.done()
+
+
+@emoji("🪼")
+def jellyfish(c):
+    b = Creature(c, (6, 0, 0))
+    blue, pale, deep = tint("#6E9CF2"), tint("#C6DCFF"), tint("#4A6CDC")
+    t = Shape("x", .015)
+    for i, (x, z) in enumerate(((.5, .0), (.32, .22), (.12, .3), (.2, -.2), (.42, -.2))):
+        L = (.9, 1.05, 1.0, .9, .8)[i]
+        q = [(x + .055*math.sin(k*2.2 + i), .1 - L*k/4, z) for k in range(5)]
+        t.tube(q, (.055, .05, .045, .035, .012), both=True)
+    b.add(t, deep)
+    arms = Shape("x", .02)
+    for x, z, L in ((.07, .1, .74), (.24, .06, .62)):
+        q = [(x+.07*math.sin(k*1.9+x*9), .14 - L*k/5, z) for k in range(6)]
+        arms.tube(q, (.1, .11, .1, .09, .06, .02), both=True)
+    b.add(arms, pale)
+    bell = Shape("x", .03)
+    bell.ell((0, .26, 0), (.72, .62, .6)).cut.box((0, -.3, 0), (2, .4, 2), .02, k=.05)
+    bell.cut.ell((0, .06, 0), (.56, .4, .46), k=.04)
+    for a in np.arange(12)*2*math.pi/12:
+        bell.ell((.62*math.cos(a), .12, .52*math.sin(a)), (.17, .08, .15), k=.04)
+    petals = [affinity.translate(affinity.rotate(ell(0, .16, .085, .14), a, origin=(0, 0)), 0, .52) for a in (45, 135, 225, 315)]
+    b.add(bell, blue, [(both(drawn(union(*petals)), above(.1, 2)), pale), (both(drawn(union(*[p.buffer(-.045) for p in petals])), above(.1, 2)), blue)])
+    b.done()
+
+
+def _claw(b, at, a, s, mat, flip=1, z=.1):
+    """Crab or lobster pincer at the end of an arm, pointing along angle a (degrees)."""
+    sh = Shape("z", .02)
+    sh.f = Frame((*at, z), (0, 0, a), s)
+    f = flip
+    sh.ell((.2, 0, 0), (.26, .19, .13)).tube([(.3, .1*f, 0), (.5, .16*f, 0), (.68, .02*f, 0)], (.13, .11, .02), k=.05).tube([(.3, -.1*f, 0), (.46, -.15*f, 0), (.6, -.06*f, 0)], (.09, .07, .015), k=.04)
+    b.add(sh, mat)
+
+
+@emoji("🦀")
+def crab(c):
+    b, sh = Creature(c, (10, 0, 0)), Shape("x", .06)
+    red, pale = tint("#F0562E"), tint("#FFD2A8")
+    sh.ell((0, 0, 0), (.56, .36, .3))
+    legs = Shape("x", .015)
+    for p in ([(.44, -.06, .02), (.76, .06, .04), (.98, -.16, .04), (1.0, -.3, .04)], [(.42, -.14, .04), (.7, -.12, .08), (.88, -.38, .08), (.84, -.54, .08)], [(.34, -.22, .06), (.56, -.3, .1), (.66, -.54, .1), (.58, -.68, .1)]):
+        for a_, b_, r0, r1 in zip(p, p[1:], (.075, .065, .045), (.065, .05, .012)):
+            legs.cap(a_, b_, r0, r1, both=True)
+        legs.ell(p[1], .075, both=True)
+    legs.cap((.44, .12, .04), (.7, .24, .08), .085, .075, both=True).cap((.7, .24, .08), (.74, .44, .1), .08, .07, both=True)
+    b.add(legs, red)
+    for s in (1, -1):
+        _claw(b, (.72*s, .42), 90 + 14*s, .72, red, s)
+    b.add(sh, red, [(oval((0, -.32, .1), (.44, .16, .5)), pale)])
+    for s in (1, -1):
+        b.tube([(.16*s, .28, .14), (.18*s, .46, .2)], .042, red)
+        b.ball((.18*s, .52, .2), (.105, .12, .1), "white")
+        b.ball((.17*s, .49, .272), (.062, .072, .045), INK)
+        b.ball((.17*s-.02, .515, .308), (.018, .018, .012), WHITE, n=9)
+    b.done()
+    p = b.to_canvas([(0, .04, 0), (1, .04, 0)])
+    smile(c, .16*(p[1, 0]-p[0, 0]), .08, p[0, 1])
+
+
+@emoji("🦞")
+def lobster(c):
+    b, sh = Creature(c, (12, 0, 0)), Shape("x", .02)
+    red, dark = tint("#E8412C"), tint("#B62A20")
+    sh.cap((0, .34, .04), (0, .0, .06), .17, .22)
+    sh.cap((0, .4, .04), (0, .56, .06), .1, .02)
+    for i, y in enumerate((-.24, -.38, -.52, -.66)):
+        r = .2 - .022*i
+        sh.ell((0, y, .04), (r, .1, r*.85), k=.01)
+    for a in (-90, -50, -130, -16, -164):
+        t = math.radians(a)
+        sh.cap((0, -.72, .02), (.2*math.cos(t), -.74+.2*math.sin(t), .02), .06, .1, k=.01, wide=.6)
+    b.add(sh, red, [(lambda P: np.maximum(np.abs(np.hypot(P[..., 0], P[..., 1]-.36)-.32)-.012, P[..., 1]-.2), dark)])
+    legs = Shape("x", .01)
+    for y0, x1, y1, x2, y2 in ((.2, .46, .26, .6, .08), (.1, .48, .06, .6, -.14), (.0, .46, -.12, .56, -.32), (-.1, .4, -.28, .46, -.48)):
+        legs.cap((.16, y0, .02), (x1, y1, .06), .045, .04, both=True).cap((x1, y1, .06), (x2, y2, .02), .04, .012, both=True)
+    legs.tube([(.14, .34, .06), (.38, .4, .08), (.5, .56, .08)], (.07, .07, .065), both=True)
+    b.add(legs, red)
+    for s in (1, -1):
+        _claw(b, (.48*s, .52), 90 + 4*s, .82, red, s)
+        b.tube([(.06*s, .46, .1), (.16*s, .74, .14), (.12*s, 1.0, .12), (.22*s, 1.18, .1)], (.022, .018, .015, .008), dark, step=.01)
+        b.ball((.12*s, .46, .16), (.05, .055, .05), "dark")
+    b.done()
+
+
+@emoji("🦐")
+def shrimp(c):
+    b, sh = Creature(c, (6, 14, 0)), Shape("z", .015)
+    coral, stripe = tint("#FA8A55"), tint("#E2502E")
+    pts = [(-.62, .36, 0), (-.2, .6, 0), (.3, .56, 0), (.62, .18, 0), (.56, -.3, 0), (.2, -.58, 0), (-.14, -.6, 0)]
+    r = (.12, .28, .29, .26, .21, .15, .1)
+    p, rr, t, n = ridge(pts, r, 10)
+    sh.cap((-.62, .4, 0), (-.96, .48, 0), .1, .015, k=.05)
+    k = 26
+    sh.tube(p[:k][::3], rr[:k][::3], n=3, wide=.8)
+    for i in range(k-4, len(p)-2, 6):
+        d = t[i]
+        sh.cap(p[i], p[min(i+4, len(p)-1)], rr[i]*1.04, rr[min(i+4, len(p)-1)]*.93, k=.008, wide=.8)
+    b.add(sh, coral, [(both(rings(p, .2, .045), lambda P: .1 - P[..., 0]), stripe)])
+    tail = Shape("z", .01)
+    e = p[-1]
+    for a in (152, 182, 212):
+        g = affinity.rotate(blob((0, .03), (.2, .1), (.36, .04), (.36, -.04), (.2, -.1), (0, -.03)), a, origin=(0, 0))
+        tail.plate(g, .07, e+(.02, 0, .02*(a-182)/30))
+    b.add(tail, stripe)
+    legs = Shape("z", .01)
+    for i, L in ((14, .3), (19, .32), (24, .32), (29, .3), (34, .27), (40, .24), (46, .2)):
+        q = p[i] - n[i]*rr[i]*(-1 if n[20, 1] < 0 else 1)*.8
+        dn = -n[i]*(-1 if n[20, 1] < 0 else 1)
+        legs.tube([q + (0, 0, .08), q+dn*L*.6-t[i]*.05+(0, 0, .1), q+dn*L-t[i]*.16+(0, 0, .1)], (.045, .04, .012))
+    b.add(legs, stripe, step=.014)
+    for z in (.06, -.06):
+        b.tube([(-.72, .36, z), (-.98, .3, z*1.5), (-1.06, .0, z*2), (-.9, -.34, z*2), (-.62, -.6, z*2)], (.024, .022, .02, .016, .008), stripe, step=.01)
+        b.tube([(-.72, .38, z), (-.94, .24, z*2), (-.9, .02, z*3)], (.022, .018, .008), stripe, step=.01)
+    b.eye(sh, (-.6, .46, .1), .072, style="msn")
+    b.done()
+
+
+@emoji("🦑")
+def squid(c):
+    b, sh = Creature(c, (4, 0, -30)), Shape("x", .05)
+    red, pale = tint("#EC6A5A"), tint("#FFCABA")
+    sh.cap((0, .1, 0), (0, .8, 0), .28, .07).ell((0, -.14, .02), (.25, .22, .22), k=.05)
+    sh.plate(poly((0, .98), (.42, .56), (.1, .4), (-.1, .4), (-.42, .56), r=.04), .09, (0, 0, -.02), k=.05)
+    b.add(sh, red, [(spots([(.1, .5, .16), (-.08, .36, .22), (.08, .22, .24), (-.12, .6, .12), (.0, .72, .1)], .035), pale)])
+    arms = Shape("x", .02)
+    for a in ([(.05, -.24, .14), (.08, -.5, .2), (.02, -.7, .2), (.1, -.86, .16)], [(.12, -.22, .1), (.24, -.46, .12), (.2, -.68, .1), (.32, -.8, .08)], [(.18, -.18, .02), (.42, -.34, .0), (.46, -.58, 0), (.6, -.62, 0)]):
+        arms.tube(a, (.085, .075, .06, .02), both=True)
+    b.add(arms, red)
+    ten = Shape("x", .02)
+    ten.tube([(.16, -.14, -.04), (.56, -.16, -.06), (.62, .16, -.06), (.5, .4, -.05)], (.05, .045, .042, .04), both=True).ell((.47, .47, -.04), (.075, .13, .05), (0, 0, 22), both=True, k=.03)
+    b.add(ten, red, [(spots([(.47+dx, .47+dy, .02) for dx, dy in ((.02, -.06), (0, .02), (-.02, .09))]+[(-.47-dx, .47+dy, .02) for dx, dy in ((.02, -.06), (0, .02), (-.02, .09))], .03), pale)])
+    b.eye(sh, (.13, -.1, .2), .075, style="msn")
+    b.done()
+
+
+@emoji("🦪")
+def oyster(c):
+    b = Creature(c, (0, 0, 0))
+    grey, dark, pearl = tint("#8C8894"), tint("#5E5868"), tint("#F1E9EE")
+    out = blob((-.9, -.46), (-.78, .0), (-.4, .3), (.1, .6), (.6, .84), (.9, .74), (.84, .3), (.62, -.14), (.3, -.52), (-.2, -.76), (-.66, -.74))
+    for i, (g, z, m) in enumerate(((out, -.1, dark), (affinity.scale(out, .95, .93), .02, grey))):
+        rng = np.random.default_rng(i)
+        q = np.array(g.segmentize(.05).exterior.coords)[:-1]
+        a = np.arange(len(q))
+        q = q*(1 + .035*np.sin(a*.9+i) + .02*np.sin(a*2.3))[:, None]
+        s = Shape()
+        s.plate(Polygon(q).buffer(0).buffer(-.02).buffer(.02), .2, (0, 0, z), bevel=.09)
+        b.add(s, m)
+    s = Shape("z", .05)
+    dish = affinity.translate(affinity.scale(out, .78, .74), .02, -.01)
+    s.plate(dish.buffer(-.05).buffer(.05), .2, (0, 0, .08), bevel=.09)
+    s.cut.plate(dish.buffer(-.1), .3, (0, 0, .28), bevel=.13, k=.05)
+    b.add(s, pearl)
+    m = Shape("z", .06)
+    m.ell((-.18, -.2, .1), (.42, .26, .09), (0, 0, 30)).ell((.24, .14, .1), (.36, .2, .08), (0, 0, 48))
+    b.add(m, tint("#D9C8B8"), [(oval((-.24, -.24, .16), (.22, .12, .1), (0, 0, 30)), tint("#B9A8AE"))])
+    b.ball((.22, .1, .24), .17, tint("#FBF4FF", "#B9A8D8", "#FFFFFF", "#9A8CC0"), n=30)
+    b.done()
+
+# ---------------------------------------------------------------- snails, insects, spiders
+
+def _legs(b, paths, r, mat, both=True, joint=1.15, step=.014, axis="x"):
+    """Jointed insect legs: straight segments with knobs at the knees."""
+    s = Shape(axis, .012)
+    for p in paths:
+        p = [tuple(q) if len(q) == 3 else (*q, 0) for q in p]
+        rr = np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(r)), r)
+        for a, e, u, v in zip(p, p[1:], rr, rr[1:]):
+            s.cap(a, e, u, v, both=both)
+        for q, u in zip(p[1:-1], rr[1:-1]):
+            s.ell(q, u*joint, both=both)
+    b.add(s, mat, step=step)
+
+
+@emoji("🐌")
+def snail(c):
+    b, sh = Creature(c, (6, -16, 0)), Shape("z", .05)
+    skin, pale, shell_, dark = tint("#A9B85C"), tint("#E3E6A4"), tint("#C98448"), tint("#7E4A28")
+    sh.tube([(-1.0, .05, 0), (-.5, .11, 0), (.1, .13, 0), (.6, .15, 0), (.84, .38, 0), (.9, .66, 0)], (.03, .12, .15, .16, .155, .15), wide=1.1)
+    sh.cut.box((0, -.2, 0), (2, .2, 2), .01, k=.02)
+    for z in (.09, -.09):
+        sh.tube([(.92, .7, z), (.98, .9, z*1.3), (1.06, 1.1, z*1.7)], (.04, .032, .03), k=.03)
+    b.add(sh, skin, [(lambda P: P[..., 1] - .06 - .02*np.sin(P[..., 0]*14), pale)])
+    for z in (.153, -.153):
+        b.ball((1.07, 1.13, z), (.085, .095, .08), "white")
+        b.ball((1.1, 1.12, z+.05), (.05, .056, .045), INK)
+        b.ball((1.075, 1.145, z+.088), (.016, .016, .012), WHITE, n=9)
+    t = np.linspace(0, 2*math.pi*2.6, 90)
+    k = np.exp(-.115*t)
+    cx, cy = -.2, .72
+    pts = np.c_[cx + .4*k*np.cos(t-1.2), cy + .4*k*np.sin(t-1.2), .26*(1-k)]
+    s = Shape("z", .012)
+    s.tube(pts, .245*k, n=2, wide=1.15)
+    p, r = curve(pts, .245*k, 4)
+    b.add(s, shell_, [(rings(p, .19, .035), dark)])
+    m = [(.93, .5, .13), (.99, .47, .06), (1.0, .47, .0)]
+    b.tube([sh.snap(q)[0] for q in ((.9, .52, .16), (.97, .48, .11), (1.03, .5, .04))], .012, INK, step=.01)
+    b.done()
+
+
+def _butterfly(c, main, edge, marks, veins=None):
+    b = Creature(c, (0, 0, 0))
+    up = blob((.04, .16), (.2, .52), (.56, .84), (.92, .84), (.96, .56), (.8, .2), (.46, .02), (.08, .0))
+    lo = blob((.05, .06), (.42, .06), (.74, -.06), (.8, -.36), (.62, -.7), (.36, -.74), (.18, -.44), (.05, -.12))
+    for g, z in ((lo, -.03), (up, .03)):
+        w = Shape("x", .01)
+        w.plate(g, .1, (0, 0, z), (0, -12, 0), bevel=.045, both=True)
+        inner = g.buffer(-.085).buffer(-.03).buffer(.03)
+        mk = [(both(drawn(union(inner, affinity.scale(inner, -1, 1, origin=(0, 0)))), above(-.4, 2)), main)]
+        b.add(w, edge, mk + marks(g, inner))
+    s = Shape("x", .03)
+    s.cap((0, .12, .06), (0, .24, .06), .085, .08).ell((0, .4, .07), (.095, .09, .09), k=.02).cap((0, .04, .05), (0, -.42, .03), .075, .035, k=.02)
+    s.tube([(.04, .46, .08), (.12, .68, .08), (.24, .82, .08)], (.018, .016, .016), both=True).ell((.25, .83, .08), .035, both=True)
+    b.add(s, tint("#3A3440"))
+    for k in (1, -1):
+        b.ball((.05*k, .42, .15), (.035, .04, .02), "white")
+        b.ball((.048*k, .41, .165), (.02, .024, .015), INK)
+    b.done()
+
+
+@emoji("🦋")
+def butterfly(c):
+    ink = tint("#2E3A66")
+
+    def marks(g, inner):
+        core = union(inner.buffer(-.1).buffer(.05))
+        dots = [affinity.translate(ell(0, 0, .028), x, y) for x, y in ((.84, .74), (.9, .56), (.82, .36), (.7, .82), (.72, -.4), (.6, -.62), (.42, -.68), (.74, -.2)) if g.buffer(-.03).contains(ell(x, y, .01))]
+        both_sides = lambda q: union(q, affinity.scale(q, -1, 1, origin=(0, 0)))
+        return [(drawn(both_sides(affinity.translate(core, -.03, 0))), tint("#8CCBFA")), (drawn(both_sides(union(*dots))), "white")]
+    _butterfly(c, tint("#3F95EE"), ink, marks)
+
+
+@emoji("🫌")
+def monarch(c):
+    ink = tint("#2E2630")
+
+    def marks(g, inner):
+        top = g.bounds[3] > .5
+        root = (.06, .12) if top else (.08, .04)
+        ends = ((.5, 1.0), (.8, .95), (1.05, .72), (1.0, .36)) if top else ((.95, .0), (.95, -.36), (.7, -.8), (.36, -.9))
+        veins = [stroke([root, e], .04) for e in ends] + ([stroke(spline([(.62, .72), (.6, .42), (.36, .12)]), .035)] if top else [stroke(spline([(.6, .02), (.5, -.3), (.28, -.42)]), .035)])
+        rim = np.array(g.buffer(-.045).exterior.segmentize(.01).coords)
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(rim, axis=0).T))]
+        dots = [ell(*rim[np.searchsorted(s, q)], .02) for q in np.arange(.04, s[-1], .085)]
+        dots = [d for d in dots if d.centroid.x > .3]
+        both_sides = lambda q: union(q, affinity.scale(q, -1, 1, origin=(0, 0)))
+        tip = [ell(.72, .72, .05, .035, 20), ell(.84, .62, .04, .03, 60)] if top else []
+        return [(drawn(both_sides(union(*veins))), ink), (drawn(both_sides(union(*dots))), "white")] + ([(drawn(both_sides(union(*tip))), tint("#FFD9A0"))] if tip else [])
+    _butterfly(c, tint("#F5821F"), ink, marks)
+
+
+@emoji("🐛")
+def caterpillar(c):
+    b = Creature(c, (8, 20, 0))
+    green, dark, face = tint("#8CCB3A"), tint("#4C9A34"), tint("#F5892E")
+    path = [(-.52, .5, 0), (-.18, .3, 0), (.14, .42, 0), (.42, .56, 0), (.72, .4, 0), (.98, .2, 0)]
+    p, _ = curve(path, .1, 12)
+    idx = np.linspace(0, len(p)-1, 6).astype(int)
+    s = Shape("z", .02)
+    for j, i in enumerate(idx):
+        s.ell(p[i], (.215-.014*j, .25-.018*j, .235-.016*j), k=.012)
+    b.add(s, green, [(spots([p[i]+(0, .12, z) for i in idx for z in (.17, -.17)], .055), "sun"), (lambda P: np.min([np.abs(P[..., 0]-p[i][0])-.045 for i in idx[1:]], axis=0) + np.maximum(0, .0), dark)])
+    f = Shape("z", .02)
+    for i in idx:
+        f.cap(p[i]-(0, .16, -.13), p[i]-(.02, .29, -.15), .06, .05).cap(p[i]-(0, .16, .13), p[i]-(.02, .29, .15), .06, .05)
+    b.add(f, face)
+    q = np.concatenate([[p[i]+(dx, .2, z) for dx in (-.06, .06)] for i in idx for z in (-.05, .05)])
+    b.quills(q, np.array([(dx*3, 1, z*4) for i in idx for z in (-.05, .05) for dx in (-.06, .06)]), .13, .014, tint("#3E7A2C"))
+    h = Shape("z", .05)
+    fr = h.f = Frame((-.72, .72, 0), (0, 14, 0))
+    h.ell((0, 0, 0), (.3, .3, .28))
+    b.add(h, face)
+    for z in (.1, -.1):
+        b.tube([fr((-.02, .26, z)), fr((-.08, .44, z*1.4)), fr((-.18, .52, z*2))], .026, INK, step=.012)
+        b.ball(fr((-.19, .53, z*2)), .048, "dark")
+    b.eye(h, (-.2, .05, .16), .078, style="msn")
+    b.tube([h.snap(q)[0] for q in ((-.27, -.11, .05), (-.23, -.15, .13), (-.13, -.12, .22))], .014, INK, step=.01)
+    b.done()
+
+
+@emoji("🐜")
+def ant(c):
+    b, sh = Creature(c, (8, 22, 0)), Shape("z", .03)
+    coat = tint("#8A4A3C")
+    sh.ell((.62, .56, 0), (.36, .27, .27), (0, 0, -8)).cap((.22, .5, 0), (.3, .52, 0), .07).ell((.02, .5, 0), (.22, .16, .16)).ell((-.22, .56, 0), (.1, .1, .1))
+    h = sh.f = Frame((-.5, .68, 0), (0, 16, -14))
+    sh.ell((0, 0, 0), (.27, .25, .25))
+    sh.f = Frame()
+    b.add(sh, coat, [(both(lambda P: np.min([np.abs((P[..., 0]-x)*1.0 - .12*(P[..., 1]-.56)) - .014 for x in (.52, .68, .82)], axis=0), above(.4, 0)), tint("#5C2C24"))])
+    _legs(b, [[(-.06, .44, .1), (-.24, .5, .3), (-.42, .04, .42)], [(.02, .42, .12), (.04, .5, .36), (.06, .03, .5)], [(.1, .44, .1), (.32, .5, .32), (.46, .03, .44)]], (.045, .038, .022), tint("#6A342A"), axis="z")
+    for z in (.08, -.08):
+        b.tube([h((-.08, .2, z)), h((-.16, .46, z*2)), h((-.38, .54, z*2.6))], (.026, .022, .024), tint("#6A342A"), step=.012)
+        b.tube([h((-.2, -.12, z*1.2)), h((-.32, -.18, z*1.2)), h((-.34, -.26, z*.3))], (.035, .03, .012), tint("#6A342A"), step=.012)
+    sh.f = h
+    b.eye(sh, (-.13, .05, .17), .075, style="msn")
+    b.done()
+
+
+@emoji("🐝")
+def bee(c):
+    b, sh = Creature(c, (8, 24, -6)), Shape("z", .05)
+    yel, ink = "yellow", tint("#3E3238")
+    sh.tube([(-.08, .5, 0), (.26, .48, 0), (.62, .4, 0), (.82, .34, 0)], (.3, .34, .25, .1), k=.05)
+    h = sh.f = Frame((-.5, .56, 0), (0, 16, 0))
+    sh.ell((0, 0, 0), (.27, .28, .27), k=.03)
+    sh.f = Frame()
+    st = lambda P: np.min([np.abs(P[..., 0]-x-.12*(P[..., 1]-.5))-w for x, w in ((.12, .065), (.38, .065), (.62, .06))], axis=0)
+    b.add(sh, yel, [(st, ink), (above(.76, 0), ink)])
+    b.quills([(.88, .33, 0)], [(1, -.18, 0)], .2, .05, ink, 10)
+    w = Shape("z", .01)
+    for z in (1, -1):
+        w.plate(affinity.rotate(blob((0, -.03), (-.14, .3), (-.06, .6), (.14, .66), (.26, .46), (.16, .14)), -34, origin=(0, 0)), .06, (.0, .74, .16*z), (24*z, 0, 0))
+        w.plate(affinity.rotate(blob((0, -.03), (-.1, .22), (-.04, .42), (.1, .46), (.18, .32), (.1, .1)), -66, origin=(0, 0)), .06, (.1, .76, .2*z), (30*z, 0, 0))
+    b.add(w, tint("#CFE4FA"))
+    _legs(b, [[(-.1, .26, .14), (-.16, .1, .2), (-.28, .02, .2)], [(.12, .2, .16), (.1, .04, .22), (.0, -.04, .22)], [(.36, .2, .14), (.38, .04, .2), (.3, -.06, .2)]], (.04, .036, .025), ink, axis="z")
+    for z in (.09, -.09):
+        b.tube([h((-.06, .24, z)), h((-.12, .42, z*1.6)), h((-.26, .5, z*2))], .022, ink, step=.012)
+        b.ball(h((-.27, .505, z*2)), .042, "dark")
+    sh.f = h
+    b.eye(sh, (-.15, .04, .17), .085, style="msn")
+    b.tube([sh.snap(q)[0] for q in ((-.25, -.1, .05), (-.21, -.14, .12), (-.12, -.12, .2))], .013, INK, step=.01)
+    b.done()
+
+
+def _beetle(c, wing, thorax, head, marks=(), body=(.62, .72, .36), leg=None, y=-.1, hr=.3, horns=False):
+    """Beetle from above, facing up."""
+    b, sh = Creature(c, (6, 0, 0)), Shape("x", .02)
+    bx, by, bz = body
+    leg = leg or thorax
+    _legs(b, [[(bx*.72, y+.36, -.04), (bx+.18, y+.62, .02), (bx+.3, y+.92, 0)], [(bx*.9, y+.02, -.04), (bx+.24, y+.12, .02), (bx+.34, y-.12, 0)],
+              [(bx*.72, y-.34, -.04), (bx+.14, y-.5, .02), (bx+.2, y-.82, 0)]], (.065, .055, .025), leg)
+    seam = lambda P: np.maximum(np.abs(P[..., 0]) - .014 - .05*np.clip((y-.34-P[..., 1])*1.2, 0, 1), 0-P[..., 2])
+    sh.ell((0, y, 0), body)
+    b.add(sh, wing, [*marks, (seam, leg)])
+    t = Shape("x", .02)
+    t.ell((0, y+by*.78, .02), (bx*.76, .24, bz*.86))
+    b.add(t, thorax)
+    h = Shape("x", .02)
+    hy = y+by*.78+.24
+    h.ell((0, hy, .02), (hr, .2, .22))
+    h.tube([(.12, hy+.12, .04), (.2, hy+.28, .06), (.34, hy+.32, .06)], (.032, .028, .034), both=True)
+    b.add(h, head)
+    return b, hy
+
+
+@emoji("🐞")
+def ladybug(c):
+    ink = tint("#33323E")
+    s = spots([(x*k, y, z) for k in (1, -1) for x, y, z in ((.28, .18, .3), (.44, -.14, .22), (.22, -.34, .28), (.4, -.5, .14))] + [(0, .36, .3)], [.13, .12, .115, .1]*2+[.13])
+    b, y = _beetle(c, "red", ink, ink, [(s, ink)], (.72, .72, .42), y=-.12)
+    for k in (1, -1):
+        b.ball((.17*k, y+.02, .2), (.09, .1, .06), "white")
+        b.ball((.16*k, y+.045, .245), (.05, .058, .03), INK)
+    b.done()
+
+
+@emoji("🪲")
+def beetle(c):
+    green, dark, gold_ = tint("#3FAE4E"), tint("#1F6A40"), tint("#B9D83A")
+    shine = both(either(oval((.24, .0, .3), (.12, .46, .4), (0, 0, 8)), oval((-.24, .0, .3), (.12, .46, .4), (0, 0, -8))), above(0, 2))
+    b, y = _beetle(c, green, tint("#2F9A5A"), tint("#2A8450"), [(shine, gold_)], (.58, .74, .38), leg=dark, y=-.14)
+    for k in (1, -1):
+        b.ball((.2*k, y+.02, .16), (.075, .085, .055), "white")
+        b.ball((.19*k, y+.04, .2), (.042, .05, .03), INK)
+    b.done()
+
+
+@emoji("🪳")
+def cockroach(c):
+    b = Creature(c, (6, 0, 0))
+    coat, dark, tan = tint("#9A4E26"), tint("#5E2C1A"), tint("#DB9A52")
+    _legs(b, [[(.16, .3, 0), (.4, .4, .05), (.5, .7, 0)], [(.2, .06, 0), (.5, .02, .05), (.62, -.26, 0)], [(.18, -.14, 0), (.46, -.34, .05), (.6, -.78, 0)]], (.05, .042, .016), dark)
+    t = Shape("x", .01)
+    t.tube([(.06, .62, .06), (.2, .9, .08), (.44, .98, .06), (.6, .8, .02)], (.02, .018, .015, .01), both=True)
+    b.add(t, dark, step=.012)
+    s = Shape("x", .02)
+    s.ell((0, -.24, 0), (.3, .64, .19))
+    v = lambda P: np.min([np.abs(np.abs(P[..., 0]) - .1 - .12*k - .12*(P[..., 1]+.6)*(.3+k*.3)) - .009 for k in (0, .8)], axis=0)
+    b.add(s, coat, [(lambda P: np.abs(P[..., 0]) - .013, dark), (both(v, below(.1)), dark), (above(.26), dark)])
+    p = Shape("x", .02)
+    p.ell((0, .38, .06), (.27, .19, .16)).ell((0, .56, .04), (.14, .11, .11), k=.02)
+    b.add(p, tan, [(either(oval((.09, .38, .2), (.07, .09, .1)), oval((-.09, .38, .2), (.07, .09, .1))), dark), (above(.5), dark)])
+    for k in (1, -1):
+        b.ball((.085*k, .6, .1), (.045, .05, .04), "white")
+        b.ball((.082*k, .612, .128), (.026, .03, .02), INK)
+    b.done()
+
+
+@emoji("🦗")
+def cricket(c):
+    b, sh = Creature(c, (8, 24, 0)), Shape("z", .04)
+    coat, dark, pale = tint("#8FAE3E"), tint("#55702A"), tint("#D3DE8A")
+    sh.tube([(-.28, .5, 0), (.1, .5, 0), (.5, .44, 0), (.92, .36, 0)], (.2, .2, .16, .05))
+    h = sh.f = Frame((-.54, .56, 0), (0, 16, 0))
+    sh.ell((0, 0, 0), (.2, .24, .2), k=.02)
+    sh.f = Frame()
+    b.add(sh, coat, [(both(lambda P: np.abs((P[..., 0]/.13) % 1 - .5)*.13 - .012, below(.42), above(-.1, 0)), dark), (below(.36), pale)])
+    w = Shape("z", .02)
+    for s in (1, -1):
+        w.plate(blob((-.3, .06), (-.2, .16), (.3, .14), (.86, .0), (.84, -.06), (.3, -.08), (-.24, -.08)), .06, (.12, .58, .15*s), (0, 6*s, 0), dome=.03*s)
+    b.add(w, tint("#B3C95A"))
+    big = Shape("z", .02)
+    for s in (1, -1):
+        big.cap((.2, .4, .2*s), (.64, 1.02, .28*s), .13, .055).cap((.64, 1.02, .28*s), (.94, .1, .3*s), .05, .032).cap((.94, .08, .3*s), (1.08, .04, .3*s), .035, .02)
+    b.add(big, coat, [(both(lambda P: np.abs((P[..., 1]/.11) % 1 - .5)*.11 - .016, above(.52), below(.94)), dark)])
+    _legs(b, [[(-.3, .36, .14), (-.44, .3, .26), (-.56, .03, .3)], [(-.02, .34, .14), (.0, .28, .28), (-.08, .03, .32)]], (.04, .034, .024), dark, axis="z")
+    for z in (.07, -.07):
+        b.tube([h((-.06, .2, z)), h((-.14, .5, z*2)), h((.1, .82, z*3)), h((.5, .92, z*4))], (.02, .016, .013, .008), dark, step=.01)
+    sh.f = h
+    b.eye(sh, (-.12, .07, .13), .07, style="msn")
+    b.done()
+
+
+@emoji("🕷")
+def spider(c):
+    b, sh = Creature(c, (8, 0, 0)), Shape("x", .03)
+    ink = tint("#4A4660")
+    sh.ell((0, -.3, .06), (.36, .42, .34)).ell((0, .2, .06), (.25, .23, .22))
+    sh.cap((.08, .4, .12), (.06, .54, .14), .055, .03, both=True)
+    paths = [[(.14, .32, 0), (.34, .66, .12), (.36, .98, 0)], [(.18, .24, 0), (.6, .52, .14), (.84, .84, 0)], [(.18, .12, 0), (.64, .08, .14), (.94, -.24, 0)], [(.14, .04, 0), (.52, -.32, .14), (.66, -.9, 0)]]
+    _legs(b, paths, (.06, .052, .02), ink)
+    b.add(sh, ink, [(both(either(lambda P: np.abs(P[..., 0]) + np.abs(P[..., 1]+.18)*.9 - .13, lambda P: np.abs(P[..., 0]) + np.abs(P[..., 1]+.42)*.9 - .13), above(.1, 2)), "red")])
+    for k in (1, -1):
+        b.ball((.095*k, .26, .26), (.075, .085, .05), "white")
+        b.ball((.09*k, .25, .297), (.043, .05, .03), INK)
+        b.ball((.09*k-.014, .268, .32), (.013, .013, .01), WHITE, n=9)
+    b.done()
+
+
+@emoji("🕸")
+def web(c):
+    b = Creature(c, (0, 0, 0))
+    s = Shape("x", .01)
+    n = 8
+    a = np.arange(n)*2*math.pi/n + math.pi/8
+    for t in a:
+        s.cap((0, 0, 0), (math.cos(t), math.sin(t), 0), .024, .03)
+    for r in (.24, .5, .78):
+        for t0, t1 in zip(a, np.roll(a, -1)):
+            p, q = np.array((r*math.cos(t0), r*math.sin(t0), 0)), np.array((r*math.cos(t1), r*math.sin(t1), 0))
+            m = (p+q)/2*.84
+            s.tube([p, m, q], .022, n=5, k=.01)
+    b.add(s, tint("#AAB4D8"), step=.012)
+    b.done()
+
+
+@emoji("🦂")
+def scorpion(c):
+    b, sh = Creature(c, (14, 24, 0)), Shape("z", .015)
+    coat, dark = tint("#D08A32"), tint("#8E5420")
+    for i, x in enumerate(np.linspace(-.28, .36, 6)):
+        sh.ell((x, .26, 0), (.12, .13+.02*math.sin(i), .2-.012*abs(i-2)), k=.01)
+    sh.ell((-.4, .27, 0), (.18, .14, .19), k=.02)
+    tail = [(.46, .28, 0), (.72, .36, 0), (.92, .58, 0), (.96, .84, 0), (.82, 1.06, 0), (.58, 1.14, 0)]
+    p, r = curve(tail, (.12, .1, .1, .095, .09, .08), 6)
+    for i in range(0, len(p), 5):
+        sh.ell(p[i], np.interp(i, [0, len(p)], [.125, .1]), k=.01)
+    b.add(sh, coat)
+    st = Shape("z", .03)
+    st.ell((.42, 1.12, 0), (.13, .11, .1)).tube([(.34, 1.12, 0), (.22, 1.04, 0), (.2, .88, 0)], (.08, .05, .008))
+    b.add(st, dark)
+    _legs(b, [[(x, .22, .14), (x+.02+d*.4, .34, .36), (x+d, .02, .54)] for x, d in ((-.3, -.12), (-.12, -.02), (.08, .1), (.26, .2))], (.045, .038, .014), dark, axis="z")
+    for s in (1, -1):
+        a = Shape("z", .02)
+        a.cap((-.5, .26, .12*s), (-.62, .32, .36*s), .06, .055).cap((-.62, .32, .36*s), (-.9, .3, .34*s), .055, .06)
+        a.ell((-1.06, .3, .32*s), (.17, .11, .12)).tube([(-1.14, .32, .38*s), (-1.3, .33, .4*s), (-1.42, .32, .32*s)], (.07, .055, .012)).tube([(-1.14, .3, .24*s), (-1.28, .31, .21*s), (-1.4, .31, .26*s)], (.055, .045, .012))
+        b.add(a, coat)
+    b.eye(sh, (-.52, .34, .09), .05, style="msn")
+    b.done()
+
+
+@emoji("🦟")
+def mosquito(c):
+    b, sh = Creature(c, (6, 24, 0)), Shape("z", .03)
+    grey, dark = tint("#7E7A92"), tint("#4A4660")
+    sh.ell((-.12, .72, 0), (.2, .19, .17)).tube([(.04, .68, 0), (.4, .54, 0), (.84, .3, 0)], (.1, .13, .035))
+    h = sh.f = Frame((-.38, .64, 0), (0, 14, 0))
+    sh.ell((0, 0, 0), (.16, .16, .16), k=.02)
+    sh.f = Frame()
+    b.add(sh, grey, [(both(lambda P: np.abs((P[..., 0]/.15) % 1 - .5)*.15 - .035, above(.12, 0)), dark), (oval((.42, .44, 0), (.24, .09, .3), (0, 0, -26)), "red")])
+    b.tube([h((-.12, -.08, 0)), h((-.34, -.34, 0)), h((-.5, -.56, 0))], (.035, .022, .01), dark, step=.01)
+    w = Shape("z", .01)
+    for z in (1, -1):
+        w.plate(affinity.rotate(blob((0, -.03), (.2, .1), (.62, .14), (.86, .04), (.7, -.09), (.3, -.1)), 26 if z > 0 else 46, origin=(0, 0)), .045, (-.08, .84, .1*z), (14*z, 0, 0))
+    b.add(w, tint("#D5E6FA"))
+    _legs(b, [[(-.2, .56, .1), (-.42, .74, .28), (-.6, .06, .34)], [(-.12, .54, .1), (-.08, .72, .34), (-.14, .02, .42)], [(-.02, .56, .1), (.3, .82, .3), (.44, .1, .38), (.6, .02, .38)]], (.028, .024, .013), dark, axis="z")
+    for z in (.05, -.05):
+        b.tube([h((-.06, .13, z)), h((-.18, .32, z*2.4)), h((-.36, .4, z*3))], (.016, .013, .008), dark, step=.01)
+    sh.f = h
+    b.eye(sh, (-.08, .04, .1), .07, style="msn")
+    b.done()
+
+
+@emoji("🪰")
+def fly(c):
+    b = Creature(c, (6, 0, 0))
+    coat, dark, stripe = tint("#5A6E84"), tint("#343C50"), tint("#8FA6BC")
+    _legs(b, [[(.16, .24, 0), (.44, .36, .06), (.6, .66, 0)], [(.2, .08, 0), (.6, .1, .06), (.86, -.1, 0)], [(.16, -.06, 0), (.44, -.46, .06), (.5, -.94, 0)]], (.045, .038, .014), dark)
+    s = Shape("x", .02)
+    s.ell((0, .12, .06), (.28, .28, .24)).ell((0, -.34, .04), (.27, .36, .22))
+    b.add(s, coat, [(both(lambda P: np.min([np.abs(np.abs(P[..., 0])-x)-.022 for x in (.06, .17)], axis=0), above(-.04)), dark), (both(lambda P: np.abs((P[..., 1]/.15) % 1 - .5)*.15 - .03, below(-.12)), dark)])
+    w = Shape("x", .01)
+    g = blob((.06, .1), (.3, .0), (.66, -.4), (.72, -.72), (.5, -.82), (.26, -.56), (.1, -.16))
+    w.plate(g, .05, (0, 0, .24), (6, -8, 0), both=True)
+    vein = union(*[stroke(spline([(.1, .04), (.3+.1*k, -.3), (.36+.17*k, -.76)]), .022) for k in (0, 1)])
+    b.add(w, tint("#CFE0F4"), [(drawn(union(vein, affinity.scale(vein, -1, 1, origin=(0, 0)))), tint("#93A8CC"))])
+    h = Shape("x", .02)
+    h.ell((0, .46, .06), (.2, .16, .17))
+    b.add(h, dark)
+    for k in (1, -1):
+        b.ball((.17*k, .5, .12), (.15, .17, .13), "red", rotation(0, 0, -18*k))
+        b.ball((.17*k-.03, .55, .245), (.035, .035, .014), WHITE, n=9)
+        b.tube([(.03*k, .6, .1), (.06*k, .72, .12), (.12*k, .76, .12)], .014, dark, step=.01)
+    b.done()
+
+
+@emoji("🪱")
+def worm(c):
+    b, sh = Creature(c, (6, 0, 0)), Shape("z", .02)
+    pink, deep, pale = tint("#EE8290"), tint("#D25A70"), tint("#FFB8B4")
+    path = [(-.62, .72, 0), (-.5, .34, 0), (-.06, .3, 0), (.34, .6, 0), (.66, .44, 0), (.52, .04, 0), (.0, -.22, 0), (-.28, -.5, 0), (.02, -.76, 0), (.46, -.7, 0), (.8, -.48, 0)]
+    r = (.175, .17, .165, .165, .165, .165, .16, .15, .135, .11, .04)
+    sh.tube(path, r, n=10)
+    p, _ = curve(path, r, 10)
+    b.add(sh, pink, [(both(rings(p, .13, .024), lambda P: .24-np.linalg.norm(P-p[0], axis=-1)), deep), (both(near_line(p[24:36], .3), lambda P: -near_line(p[:22], .12)(P)), pale)])
+    sh.ell((-.62, .74, 0), .18)
+    for k in (1, -1):
+        q = np.array((-.63+.075*k, .8, .145))
+        b.ball(q, (.062, .078, .045), "white")
+        b.ball(q+(-.004*k, -.018, .028), (.036, .044, .025), INK)
+    b.tube([(-.7, .66, .16), (-.63, .625, .175), (-.56, .66, .165)], .014, INK, step=.01)
+    b.done()
+
+
+@emoji("🦠")
+def microbe(c):
+    b, sh = Creature(c, (10, -14, 8)), Shape("z", .03)
+    green, dark, pale = tint("#6CBF3E"), tint("#3E8E34"), tint("#B8E27A")
+    sh.ell((0, 0, 0), .62)
+    i = np.arange(34) + .5
+    y, a = 1-2*i/34, i*math.pi*(3-5**.5)
+    n = np.c_[np.cos(a)*np.sqrt(1-y*y), y, np.sin(a)*np.sqrt(1-y*y)]
+    front = (n@b.R.T)[:, 2]
+    stalk = Shape("z", .01)
+    for v in n[front > -.75]:
+        stalk.cap(v*.55, v*.8, .045, .034).ell(v*.86, .085, k=.03)
+    m = n[front > .1]
+    q = np.array([(u+w)/np.linalg.norm(u+w) for u, w in zip(m, m[3:])])
+    b.add(sh, green, [(spots(q*.62, .07), dark)])
+    b.add(stalk, dark, [(lambda P: .845-np.linalg.norm(P, axis=-1), pale)])
     b.done()
