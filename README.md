@@ -1,7 +1,7 @@
 # Nudge Emoji (working title)
 
 A colour emoji font that asks: what if the MSN Messenger emoticons were remade today,
-with modern fidelity and the full Unicode set? All artwork is original and is modelled,
+with modern fidelity and the full Unicode set? All 3,972 emoji of Emoji 18 are drawn. All artwork is original and is modelled,
 lit and rendered in Blender from Python.
 
 ![preview](docs/preview.png)
@@ -15,7 +15,8 @@ lit and rendered in Blender from Python.
     .venv/bin/python tools/check_font.py  # shaping and bitmap checks
     .venv/bin/python tools/coverage.py    # what is still missing
 
-`EMOJI_SIZE=300 EMOJI_SAMPLES=12` makes quick drafts. `render.py --blend 😀` also saves the scene, and `render.py --library` writes
+A full render takes about two hours on four cores. `render.py --missing` continues an interrupted one, `--module food` renders one
+file's emoji and `--draft` makes quick small versions. `--blend 😀` also saves the scene, and `--library` writes
 `build/library.blend`: every shared part, prop and hand pose as Blender assets.
 
 ## Layout
@@ -27,10 +28,18 @@ lit and rendered in Blender from Python.
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |
 | `emojikit/hand.py` | Hand poses for the rigged `models/hand.blend` |
 | `emojikit/people.py` | Busts: hair, shirts, arms, headgear |
+| `emojikit/wardrobe.py` | Headwear, beards, outfits and held props for busts |
+| `emojikit/figure.py` | Posable full-body people |
+| `emojikit/creatures.py`, `masks.py` | Animal builders, coat patterns, cat, monkey and skull heads |
+| `emojikit/kitchen.py` | Plants, tableware, glass, ingredients |
+| `emojikit/places.py`, `vehicles.py` | Buildings, landscape, weather, clocks; wheels, bodies, hulls |
+| `emojikit/gear.py` | Paper, coins, keys, medals, rods, carved solids |
+| `emojikit/signs.py`, `lettering.py` | Buttons, arrows, pictograms, cloth flags; text as outlines |
 | `emojikit/sculpt.py` | Clay-like modelling: smooth unions, clean cuts, extrusions |
 | `emojikit/canvas.py` | Solids, painted textures, materials, outlines, studio lighting |
 | `emojikit/lines.py` | 2D finishing: crease lines and drop shadow |
 | `emojikit/palette.py` | Every colour |
+| `docs/INVENTORY.md`, `docs/DRAWING_GUIDE.md` | What shares what, and how to draw more |
 | `overrides/` | Optional hand-made `<codepoints>.blend`, rendered instead of the code |
 
 Face features are painted into a texture and projected onto the head by its shader nodes, so
@@ -50,11 +59,20 @@ save its scene with `--blend`, pose the rig and put the file in `overrides/`.
 - Pill eyes at mid-head, wide apart, with a big brown pupil in the lower half: shaded under the
   lid, with a soft gradient highlight.
 - Brows only when the expression needs them. Turn the head for attitude.
-- People are faceless busts, like MSN's hug figures, cut flat so they could stand on a desk. They get a face only when the expression
-  is what the emoji means (🙍).
+- People are faceless busts, like MSN's hug figures, cut flat so they could stand on a desk.
+  They get a face, or only a mouth, when the expression is what the emoji means (🙍).
 - Objects: coral red, periwinkle greys, lavender moon, blue gift with a red bow.
 
 ## Format
 
-CBDT/CBLC with PNG strikes at 18, 27, 55 and 109 ppem. This works in swash (Parley, Bevy),
+CBDT/CBLC with PNG strikes at 27, 55 and 109 ppem, reduced to 256 colours each. This works in swash (Parley, Bevy),
 FreeType and Chrome. Apple's CoreText needs an `sbix` build, which does not exist yet.
+
+## Third-party data
+
+| What | Source | Licence |
+|---|---|---|
+| `assets/flags/` | [flag-icons](https://github.com/lipis/flag-icons); Sark drawn here | MIT |
+| `assets/fonts/` | M PLUS Rounded 1c, for lettering on signs | OFL 1.1 |
+| `assets/land.json` | Natural Earth coastlines, simplified | Public domain |
+| `assets/unicode/` | Unicode emoji-test.txt | Unicode License v3 |
