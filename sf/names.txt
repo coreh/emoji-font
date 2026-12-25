@@ -2300,8 +2300,6 @@ desktopcomputer.and.arrow.down
 desktopcomputer.badge.checkmark
 desktopcomputer.badge.shield.checkmark
 desktopcomputer.trianglebadge.exclamationmark
-deskview
-deskview.fill
 dial
 dial.fill
 dial.high
@@ -2749,7 +2747,6 @@ externaldrive.badge.minus
 externaldrive.badge.person.crop
 externaldrive.badge.plus
 externaldrive.badge.questionmark
-externaldrive.badge.timemachine
 externaldrive.badge.wifi
 externaldrive.badge.xmark
 externaldrive.connected.to.line.below
@@ -2761,7 +2758,6 @@ externaldrive.fill.badge.minus
 externaldrive.fill.badge.person.crop
 externaldrive.fill.badge.plus
 externaldrive.fill.badge.questionmark
-externaldrive.fill.badge.timemachine
 externaldrive.fill.badge.wifi
 externaldrive.fill.badge.xmark
 externaldrive.fill.trianglebadge.exclamationmark
@@ -3245,7 +3241,6 @@ film.circle.fill
 film.fill
 film.stack
 film.stack.fill
-finder
 fire.extinguisher
 fire.extinguisher.fill
 fireplace
@@ -4304,8 +4299,6 @@ lock.square.stack
 lock.square.stack.fill
 lock.trianglebadge.exclamationmark
 lock.trianglebadge.exclamationmark.fill
-logo.playstation
-logo.xbox
 long.text.page.and.pencil
 long.text.page.and.pencil.fill
 loupe
@@ -4381,7 +4374,6 @@ mappin.slash.circle
 mappin.slash.circle.fill
 mappin.square
 mappin.square.fill
-matter.logo
 mecca
 medal
 medal.fill
@@ -5095,7 +5087,6 @@ playpause
 playpause.circle
 playpause.circle.fill
 playpause.fill
-playstation.logo
 plus
 plus.app
 plus.app.fill
@@ -5742,16 +5733,6 @@ server.rack
 service.dog
 service.dog.fill
 shadow
-shared.with.you
-shared.with.you.circle
-shared.with.you.circle.fill
-shared.with.you.slash
-sharedwithyou
-sharedwithyou.circle
-sharedwithyou.circle.fill
-sharedwithyou.slash
-shareplay
-shareplay.slash
 shekelsign
 shekelsign.arrow.circlepath
 shekelsign.arrow.trianglehead.counterclockwise.rotate.90
@@ -6776,7 +6757,6 @@ viewfinder.circle
 viewfinder.circle.fill
 viewfinder.rectangular
 viewfinder.trianglebadge.exclamationmark
-voiceover
 volleyball
 volleyball.circle
 volleyball.circle.fill
@@ -6960,7 +6940,6 @@ x.circle.fill
 x.square
 x.square.fill
 x.squareroot
-xbox.logo
 xmark
 xmark.app
 xmark.app.fill
