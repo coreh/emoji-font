@@ -9,3 +9,4 @@ OpenEXR
 cairosvg
 imagequant
 scikit-image
+pyoxipng

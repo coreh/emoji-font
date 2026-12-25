@@ -68,6 +68,36 @@ def work(keys, blend, out_dir="png"):
     sys.exit(bad)
 
 
+RUNS_OFF = {"26d3", "1faa2", "1f9ec"}         # chains, knot, DNA: meant to continue past the frame
+
+
+def fit(s, margin=.018):
+    """Move the camera, then pull it back, just enough for the whole drawing to be in frame."""
+    import bpy
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get()
+    lo, hi = np.full(2, np.inf), np.full(2, -np.inf)
+    for ob in s.objects:
+        if ob.type not in ("MESH", "CURVE") or ob.hide_render:
+            continue
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        v = np.empty(len(me.vertices)*3)
+        me.vertices.foreach_get("co", v)
+        if len(v):
+            M = np.array(ob.matrix_world)
+            v = (v.reshape(-1, 3)@M[:3, :3].T + M[:3, 3])[:, :2]
+            lo, hi = np.minimum(lo, v.min(0)), np.maximum(hi, v.max(0))
+        ev.to_mesh_clear()
+    cam = s.camera
+    half = cam.data.ortho_scale/2 - margin
+    if np.isfinite(lo).all() and max(-lo.min(), hi.max()) > half:
+        grow = max(1, (hi-lo).max()/2/half)
+        cam.data.ortho_scale *= grow
+        x, y = np.clip(0, hi-half*grow, lo+half*grow)
+        cam.location.x, cam.location.y = x, y
+
+
 def draw(k, blend, out_dir):
     import bpy
     from emoji import REGISTRY
@@ -85,6 +115,8 @@ def draw(k, blend, out_dir):
         REGISTRY[k](c)
         c.finish()
     outline(s)
+    if k not in RUNS_OFF and not over.exists():
+        fit(s)
     if blend:
         (ROOT/"build/blend").mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/f"build/blend/{k}.blend"))

@@ -35,13 +35,14 @@ def spellings():
 def bitmap(px, path):
     """Downscaled PNG, reduced to a 256 colour palette (with alpha) unless that visibly hurts."""
     import imagequant
+    import oxipng
     im = Image.open(path).convert("RGBa").resize((px, px), Image.LANCZOS).convert("RGBA")
     best = None
     for q in (partial(imagequant.quantize_pil_image, im, dithering_level=.7, max_colors=256), lambda: im):
         buf = io.BytesIO()
         q().save(buf, "PNG", optimize=True)
         best = min(best or buf.getvalue(), buf.getvalue(), key=len)
-    return best
+    return oxipng.optimize_from_memory(best, level=4, strip=oxipng.StripChunks.all())
 
 
 def main():

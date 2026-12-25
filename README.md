@@ -6,6 +6,8 @@ lit and rendered in Blender from Python.
 
 ![preview](docs/preview.png)
 
+The finished font is `dist/NudgeEmoji.ttf` (41 MB). To build it yourself (a full render takes 2–3 hours on 4 cores):
+
 ## Build
 
     python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Blender comes as the bpy wheel
