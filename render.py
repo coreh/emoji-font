@@ -135,7 +135,7 @@ def main():
     ap.add_argument("--missing", action="store_true")
     ap.add_argument("--module")
     ap.add_argument("--library", action="store_true")
-    ap.add_argument("-j", type=int, default=os.cpu_count())
+        ap.add_argument("-j", type=int, help="worker processes (each needs about 600 MB); default 1 per core, 2 for drafts")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
     if a.library:
@@ -144,6 +144,7 @@ def main():
     keys = [e if e in REGISTRY else key(e) for e in a.emoji] or list(REGISTRY)
     if unknown := [k for k in keys if k not in REGISTRY]:
         sys.exit(f"not drawn yet: {unknown}")
+    a.j = a.j or (2 if a.draft else os.cpu_count())
     if a.module:
         keys = [k for k in keys if REGISTRY[k].__module__ == f"emoji.{a.module}"]
     out = "draft" if a.draft else "png"

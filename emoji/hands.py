@@ -35,14 +35,14 @@ def raised_fist(c, tone):
 
 @toned("✌")
 def victory(c, tone):
-    c.hand(tone, "victory", .02, -.16, 0, (0, -6, 0), .92)
+    c.hand(tone, "victory", -.02, -.16, 0, (0, 6, 0), .92, True)
 
 @toned("👋")
 def waving(c, tone):
-    c.hand(tone, "open", .06, -.16, 0, (0, -10, 16), .84)
+    c.hand(tone, "open", .02, -.18, 0, (0, 10, 22), .88, True)
     for r in (.2, .34):
-        c.line(arc(.52, .5, r+.12, r+.12, 5, 75), "#7E88AC", .05, .6)
-        c.line(arc(-.6, -.5, r+.05, r+.05, 185, 255), "#7E88AC", .05, .6)
+        c.line(arc(.3, .46, r+.12, r+.12, 5, 75), "#7E88AC", .05, .6)
+        c.line(arc(-.42, -.42, r+.12, r+.12, 185, 255), "#7E88AC", .05, .6)
 
 
 # ---------------------------------------------------------------- one hand
