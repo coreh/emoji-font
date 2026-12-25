@@ -289,7 +289,7 @@ _EXTENT = {"long": (-.58, -.46, .58, .82), "straight": (-.58, -.78, .58, .82), "
            "quiff": (-.53, -.25, .53, .97), None: (-.51, -.25, .51, .73)}
 
 
-def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, grow=(0, 0, 0, 0), face=True):
+def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, grow=(0, 0, 0, 0)):
     """Context: a head alone that fills the frame, for the emoji that are only a face. Yields it as a Bust without a torso.
     grow: room to add for headwear and beards, as (left, bottom, right, top)."""
     from contextlib import contextmanager
@@ -300,23 +300,8 @@ def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, gr
         s = min(1.86/(x1-x0), 1.86/(y1-y0), 1.72)
         with c.at(-(x0+x1)/2*s, -(y0+y1)/2*s, s):
             head_only(c, tone, hair, style, hat, ears)
-            if face:
-                friendly(c, tone)
             yield Bust(c, tone, None, None)
     return go()
-
-
-def friendly(c, tone="skin0", mouth=True, y=.0):
-    """The plain MSN smile on a person's head: pill eyes, small brows."""
-    from .palette import BROW, MOUTH
-    from .parts import eyes, smile
-    line = {"skin4": "#38160A", "skin5": "#160806"}.get(tone)
-    with c.at(HEAD[0], HEAD[1]-.05+y, .46):
-        eyes(c, (0, -.4), y=.12, w=1.0, h=.95)
-        for k in (-1, 1):
-            c.line(spline([(k*.2, .5), (k*.36, .55), (k*.52, .48)]), line or BROW, .075, .6)
-        if mouth:
-            smile(c, .28, .15, -.42, color=line or MOUTH)
 
 
 def hand_at(c, side, tone, wrist, pose="open", turn=0, s=.36, turned=False):

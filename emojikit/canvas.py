@@ -117,25 +117,36 @@ def _reflections(t, strength, clear):
     link(flip.outputs[0], ref.inputs[0])
     link(geo.outputs["Normal"], ref.inputs[1])
     total = None
-    spots = [(LIGHT, .86, .985, 1), (Vector((.72, -.42, .3)).normalized(), .8, 1, .22)]
-    if clear:                                      # a window's tall reflection, so that upright walls catch it too
-        spots += [(Vector((-.62, y, .7)).normalized(), .94, .99, .9) for y in (.4, .2, 0, -.2, -.4)]
-    for d, lo, hi, k in spots:
+    def spot(direction, lo, hi, k, source):
+        nonlocal total
         dot, mr = add("ShaderNodeVectorMath"), add("ShaderNodeMapRange")
         dot.operation, mr.interpolation_type = "DOT_PRODUCT", "SMOOTHSTEP"
-        dot.inputs[1].default_value = d
+        dot.inputs[1].default_value = Vector(direction).normalized()
         for key, v in (("From Min", lo), ("From Max", hi), ("To Max", k*strength)):
             mr.inputs[key].default_value = v
-        link(ref.outputs[0], dot.inputs[0])
+        link(source, dot.inputs[0])
         link(dot.outputs["Value"], mr.inputs["Value"])
         if total is None:
             total = mr.outputs[0]
-        else:
-            m = add("ShaderNodeMath")
-            m.operation = "MAXIMUM"
-            link(total, m.inputs[0])
-            link(mr.outputs[0], m.inputs[1])
-            total = m.outputs[0]
+            return
+        m = add("ShaderNodeMath")
+        m.operation = "MAXIMUM"
+        link(total, m.inputs[0])
+        link(mr.outputs[0], m.inputs[1])
+        total = m.outputs[0]
+    if clear:                                      # glass: small and crisp, plus thin lines of light down upright walls
+        spot(LIGHT, .965, .99, .9, ref.outputs[0])
+        level, unit = add("ShaderNodeVectorMath"), add("ShaderNodeVectorMath")
+        level.operation, unit.operation = "MULTIPLY", "NORMALIZE"
+        level.inputs[1].default_value = (1, 0, 1)
+        link(ref.outputs[0], level.inputs[0])
+        link(level.outputs[0], unit.inputs[0])
+        spot((-.8, 0, .6), .982, .994, .75, unit.outputs[0])
+        spot((-.93, 0, .36), .994, .999, .5, unit.outputs[0])
+        spot((.95, 0, .3), .99, .998, .5, unit.outputs[0])
+    else:
+        spot(LIGHT, .84, 1, 1, ref.outputs[0])
+        spot((.72, -.42, .3), .8, 1, .2, ref.outputs[0])
     if not clear:
         return total
     front = add("ShaderNodeMath")                  # the far wall of a glass reflects nothing
@@ -184,7 +195,7 @@ def material(name):
     lw.inputs[0].default_value = .5
     rim.interpolation_type = "SMOOTHSTEP"
     rim.inputs["From Min"].default_value, rim.inputs["From Max"].default_value = .62, 1
-    rim.inputs["To Max"].default_value = .85
+    rim.inputs["To Max"].default_value = 1 if name in GLASSES else .85
     mix.data_type = "RGBA"
     mix.inputs[7].default_value = linear(LINES[name])
     link(lw.outputs["Facing"], rim.inputs["Value"])
@@ -226,7 +237,7 @@ def material(name):
         b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = .6, .1
         face, mr = add("ShaderNodeLayerWeight"), add("ShaderNodeMapRange")
         mr.interpolation_type = "SMOOTHSTEP"
-        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .5, .96
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = .62, .97
         mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = GLASSES[name], min(.95, GLASSES[name]+.85)
         link(face.outputs["Facing"], mr.inputs["Value"])
         link(mr.outputs[0], b.inputs["Alpha"])

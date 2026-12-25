@@ -20,8 +20,8 @@ Goal: MSN Messenger emoticons remade today, at the fidelity and coverage of Appl
 - A plain "#RRGGBB" material is for paint (`c.flat`, `c.line`, `m.print`) and tiny details: it has no outline or shading ramp.
 - Outlines, crease lines, occlusion and drop shadow are automatic. Do not draw them. No painted highlights or shadows either.
 - Faces belong to smileys, animals and things that are faces in Apple's set. Animals use the MSN eye (`eyes(c, ...)`) or a
-  small simplified version of it. People Apple draws as just a head are a head with a simple smiling face; busts and figures are
-  faceless unless the expression is the meaning.
+  small simplified version of it. People are faceless, heads included; a mouth appears only where it is
+  the meaning (🙍 🙎 🧛 🧟, kisses). Beards, moustaches, glasses and masks stay.
 - Eyes: open pills where possible. Smiling is `happy_eyes` (the top half of a pill), shut is `closed_eyes` (MSN's wink stroke).
   Never push a lower lid up into the eye.
 - People without a skin tone are blond. In a pair, one is blond and one brown.

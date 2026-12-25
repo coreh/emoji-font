@@ -108,6 +108,10 @@ def baby(c, tone):
     with portrait(c, tone, style=None, grow=(0, 0, 0, .1)) as m:
         p = spline([(-.06, .68), (-.02, .8), (.12, .84), (.17, .74), (.07, .71)], n=8)
         m.tube([(a, b, .08) for a, b in p], list(np.linspace(.06, .022, len(p))), HAIR[int(tone[-1])])
+        d = Model(c)                                        # a dummy says "baby" without a face
+        d.slab(blob((-.15, .06), (0, .04), (.15, .06), (.17, -.05), (.08, -.1), (0, -.08), (-.08, -.1), (-.17, -.05)), .07, "pink", loc=(0, .03, .42), bevel=.03)
+        d.ring(0, -.03, .49, .075, .024, "sun", (80, 0, 0))
+        d.ball(0, .03, .47, (.055, .055, .04), "sun")
 
 @toned("🧒")
 def child(c, tone):
