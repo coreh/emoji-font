@@ -40,7 +40,7 @@ def cat_head(c, coat="yellow", stripe="#E08A10", nose=-.16):
         c.puff(poly((s*.67, .74), (s*.36, .56), (s*.65, .32), r=.03), "pink", .6)
     c.puff(CAT, coat, .95)
     for x, l in ((0, .27), (-.19, .2), (.19, .2)):
-        c.line([(x, .57), (x*.8, .57-l)], stripe, .1, .7)
+        c.line([(x, .57), (x*.8, .57-l)], stripe, .13, .6)
     for s in (-1, 1):
         for y0, y1 in ((-.2, -.13), (-.3, -.34)):
             c.line([(s*.5, y0), (s*.96, y1)], "#6A3A10", .03, .5)

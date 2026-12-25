@@ -331,7 +331,7 @@ def money_mouth(c):
 @emoji("🤨")                       # MSN 8-| crossed with *-)
 def raised_brow(c):
     head(c); eyes(c, (.2, 0), sides="left", h=.86, lid=.2, pupil=(.85, .85)); eyes(c, (.2, 0), sides="right", h=1.05, pupil=(.85, .85))
-    brows(c, .4, tilt=-.03, arch=-.01, sides="left"); brows(c, .6, arch=.15, sides="right"); flat_mouth(c, .27, -.52, .02)
+    brows(c, .4, tilt=-.03, arch=-.01, sides="left"); brows(c, .62, arch=.09, half=.21, sides="right"); flat_mouth(c, .27, -.52, .02)
 
 @emoji("😶")
 def no_mouth(c):
@@ -401,7 +401,7 @@ def downcast_sweat(c):
 
 @emoji("😟")
 def worried(c):
-    head(c); eyes(c, (0, 0), h=.92, pupil=(.85, .85)); brows(c, .5, tilt=.09); open_frown(c, .22, -.62, .22)
+    head(c); eyes(c, (.9, .5), h=.95, pupil=(.85, .85)); brows(c, .5, tilt=.11); open_frown(c, .19, -.6, .17)
 
 @emoji("☹")
 def frowning(c):
@@ -442,7 +442,7 @@ def frowning_open(c):
 
 @emoji("😧")
 def anguished(c):
-    head(c); eyes(c, (0, 0), h=1.1, w=1.1, pupil=(.5, .5), y=.15); brows(c, .56, tilt=.1); open_frown(c, .33, -.68, .36)
+    head(c); eyes(c, (0, 0), h=1.15, w=1.35, pupil=(.38, .42), y=.2); brows(c, .62, tilt=.12); open_frown(c, .38, -.72, .44, teeth=True)
 
 @emoji("😨")
 def fearful(c):
@@ -800,11 +800,11 @@ def goblin(c):
     c.puff(blob((-.46, .8), (0, .88), (.46, .8), (.76, .34), (.7, -.3), (.4, -.78), (0, -.92), (-.4, -.78), (-.7, -.3), (-.76, .34)), "red")
     with c.turned(12, 0):
         for s in (-1, 1):
-            c.line(spline([(s*.68, .68), (s*.42, .6), (s*.12, .34)]), "#1E1418", .16, .6)
+            c.line(spline([(s*.58, .66), (s*.38, .59), (s*.12, .34)]), "#1E1418", .16, .6)
         eyes(c, (.5, -.3), y=.16, w=1.1, h=.9, lid=.22, slant=20, pupil=(.85, .95))
         c.line(spline([(-.36, -.74), (-.1, -.62), (.12, -.62), (.36, -.74)]), "#4A0C08", .075)
         for s in (-1, 1):
-            c.line(spline([(s*.12, -.45), (s*.34, -.47), (s*.58, -.62)]), "#1E1418", .1, .8)
+            c.line(spline([(s*.1, -.45), (s*.28, -.47), (s*.44, -.6)]), "#1E1418", .1, .8)
     p = spline([(.08, -.14), (.32, -.2), (.6, -.16), (.78, -.08)], n=8)
     props.Model(c).tube([(x, y, z) for (x, y), z in zip(p, np.linspace(.72, 1.05, len(p)))], np.interp(np.linspace(0, 1, len(p)), [0, .3, .75, 1], [.21, .15, .14, .165]).tolist(), "red")
 
