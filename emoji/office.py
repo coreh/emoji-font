@@ -48,7 +48,7 @@ def ledger(c):
 @emoji("📚")
 def books(c):
     for x, y, a, mat in ((.02, -.4, 24, "indigo"), (-.03, .0, 40, "red"), (.02, .4, 26, "green")):
-        m = Gear(c, x, y, y, s=.98).pose(("X", -90), ("Y", a), ("X", 32))
+        m = Gear(c, x, y+.03, y, s=.93).pose(("X", -90), ("Y", a), ("X", 32))
         book(m, mat, 1.12, 1.46, .4)
 
 
@@ -253,7 +253,7 @@ def wing(m, k, x, y, z, s=1.0, rot=0):
 def money_with_wings(c):
     m = Gear(c, 0, -.24, 0, (28, -26, 14), .84)
     g = Gear(c, 0, 0, -.5)
-    wing(g, -1, -.36, -.06, 0, 1.3); wing(g, 1, .32, .06, 0, 1.3)
+    wing(g, -1, -.3, -.06, 0, 1.14); wing(g, 1, .28, .06, 0, 1.14)
     cash(m, "#9ACB8E", "#2E6B3C", "#D4EFC8", "#3E9A52", "$", 1.5, .9, .3)
 
 
@@ -301,7 +301,7 @@ def e_mail(c):
 
 
 def tray(c, y=-.3):
-    m = Gear(c, 0, y, 0, (28, -18, 0), .96)
+    m = Gear(c, 0, y+.04, 0, (28, -18, 0), .95)
     k = "paper"
     m.box(0, -.44, 0, 1.76, .08, 1.02, "blue", .02)
     m.box(0, -.12, -.5, 1.8, .7, .08, k, .03); m.box(0, -.12, -.45, 1.66, .62, .04, "blue", .01)
@@ -351,27 +351,25 @@ def package(c):
 
 
 def mailbox(c, open, flag_up, mail=False):
-    m = Gear(c, .04, .04, 0, (12, 44, 0), .96)
+    m = Gear(c, .1 if open else 0, .04, 0, (12, -46, 0), .94 if open else 1)
     m.box(-.0, -.8, .0, .22, .7, .22, "crust", .03)
     prof = Polygon(np.r_[[(-.4, -.44), (.4, -.44)], arc(0, .3, .4, .4, 0, 180)])
     k = "blue"
     m.slab(prof, 1.36, k, bevel=.05)
     if open:
         m.slab(prof.buffer(-.05), .04, T("#33405E"), z=.68, bevel=.01)
-        a = Gear(c, .04, .04, 0, (12, 44, 0), .96)
-        a.slab(affinity.translate(prof, 0, .44), .06, k, loc=(0, -.46, .72), rot=(94, 0, 0), bevel=.025)
+        m.slab(affinity.scale(affinity.translate(prof, 0, .44), 1, .8, origin=(0, 0)), .06, k, loc=(0, -.46, .72), rot=(94, 0, 0), bevel=.025)
         if mail:
             m.box(-.06, -.08, .7, .5, .62, .06, "white", .02, (0, 0, 0))
             m.box(.05, -.1, .6, .5, .6, .05, "cream", .02)
             m.slab(poly((-.29, .21), (.17, .21), (-.06, -.02), r=.02), .03, "paper", z=.745, bevel=.01)
     else:
         m.slab(prof.buffer(-.03), .05, k, z=.7, bevel=.02); m.box(0, .5, .74, .14, .08, .06, "steel", .02)
-    e = [.43, -.0, .1]
     if flag_up:
-        m.box(.44, .28, .1, .05, .86, .1, "red", .02); m.box(.44, .6, -.06, .06, .26, .34, "red", .02)
+        m.box(.45, .32, .1, .07, .96, .14, "red", .025); m.box(.45, .66, -.12, .07, .3, .42, "red", .025)
     else:
-        m.box(.44, -.12, -.16, .05, .1, .7, "red", .02); m.box(.44, -.2, -.44, .06, .28, .24, "red", .02)
-    m.lathe([(.07, 0), (.06, .04), (.01, .05)], "steel", (.42, -.12, .1), (0, 0, -90), bevel=.01)
+        m.box(.45, -.12, -.24, .07, .14, .84, "red", .025); m.box(.45, -.24, -.54, .07, .38, .26, "red", .025)
+    m.lathe([(.07, 0), (.06, .04), (.01, .05)], "steel", (.48, -.12, .1), (0, 0, -90), bevel=.01)
 
 
 emoji("📫")(lambda c: mailbox(c, False, True))
@@ -409,7 +407,7 @@ def ballot_box(c):
 
 @emoji("✏️")
 def pencil_(c):
-    pencil(Gear(c, 0, 0, 0, (0, 0, 45), 1.08), -1.02, 1.0, .19)
+    pencil(Gear(c, 0, 0, 0, (0, 0, 45), 1.08), -1.02, 1.0, .25)
 
 
 def nib(m, y0=-1.1, L=.5):
@@ -507,13 +505,13 @@ def briefcase(c):
 
 
 def folder(c, open):
-    m = Gear(c, 0, 0, 0, (8, -20, 0), 1)
+    m = Gear(c, -.06 if open else 0, 0, 0, (8, -20, 0), 1)
     k = "cheese"
     back = union(rbox(-.88, -.7, .88, .56, .06), poly((-.88, .3), (-.88, .76), (-.28, .76), (-.14, .56), (-.14, .3), r=.05))
     m.slab(back, .07, k, z=-.12, bevel=.025)
     m.box(.02, .02, -.04, 1.62, 1.2, .06, "white", .015)
     if open:
-        m.slab(poly((-.88, 0), (.88, 0), (1.04, 1.02), (-.72, 1.02), r=.06), .08, "gold", loc=(0, -.7, .06), rot=(24, 0, 0), bevel=.03)
+        m.slab(poly((-.88, 0), (.8, 0), (1.12, 1.0), (-.56, 1.0), r=.06), .08, "gold", loc=(0, -.7, .1), rot=(10, 0, 0), bevel=.03)
     else:
         m.slab(rbox(-.88, -.7, .88, .46, .06), .09, "gold", z=.06, bevel=.03)
 
@@ -612,7 +610,7 @@ def clipboard(c):
 
 @emoji("📌")
 def pushpin(c):
-    m = Gear(c, .02, .0, 0, (18, -16, -40), 1.02)
+    m = Gear(c, .06, .04, 0, (18, -16, -40), 1.14)
     m.lathe([(.03, -.3), (.028, -.94), (.003, -1.08)][::-1], "steel", bevel=0)
     m.lathe([(.12, -.34), (.4, -.3), (.42, -.22), (.38, -.18), (.2, -.12), (.17, .1), (.2, .44), (.38, .52), (.42, .6), (.4, .76), (.34, .8), (.02, .8)], "red", bevel=.02, smooth=50)
 
@@ -661,14 +659,14 @@ def triangular_ruler(c):
 @emoji("✂️")
 def scissors(c):
     for k, z in ((-1, 0), (1, .1)):
-        m = Gear(c, 0, .06, z, (0, 0, k*22), 1)
+        m = Gear(c, 0, -.02, z, (0, 0, k*27), 1)
         blade = Polygon([(-.12*k, .02), (.12*k, .02)] + [tuple(p) for p in spline([(.13*k, -.2), (.1*k, -.7), (-.04*k, -1.02)])] + [(-.12*k, -.9)]).buffer(0).buffer(-.01).buffer(.02)
         m.slab(blade, .08, "steel", bevel=.03)
-        m.tube([(0, .0, 0), (-.02*k, .24, 0)], .09, "red")
-        g = affinity.rotate(ell(-.1*k, .58, .29, .36), k*-14, origin=(0, .5))
+        m.tube([(0, .0, 0), (-.04*k, .24, 0)], .09, "red")
+        g = affinity.rotate(ell(-.12*k, .6, .27, .34), k*-6, origin=(0, .5))
         xy = np.array(g.exterior.coords)[:-1:2]
         m.tube([(a, b, 0) for a, b in xy], .09, "red", True)
-    Gear(c, 0, .02, .16).lathe([(.08, 0), (.07, .04), (.02, .05)], "steel", rot=(90, 0, 0), bevel=.01)
+    Gear(c, 0, -.02, .16).lathe([(.08, 0), (.07, .04), (.02, .05)], "steel", rot=(90, 0, 0), bevel=.01)
 
 
 @emoji("🗃️")
