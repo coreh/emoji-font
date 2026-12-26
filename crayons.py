@@ -1,10 +1,12 @@
 """Wax crayons for a colour picker, at eight stages of wear: crayon-0 is new, crayon-7 a stub.
 
-Every stage is drawn twice, with white pigment (crayon-3) and with black (crayon-3-dark). A shader gets any colour from the two:
+The pictures are red, so that a shader can give them any colour. Each is made of two renders: with white pigment (crayon-3), which becomes the
+red channel, and with black (crayon-3-dark), which becomes green and blue. So
 
-    mix(dark.rgb, light.rgb, color.rgb)      and the alpha of either
+    mix(tex.ggg, tex.rrr, color.rgb)         with the alpha as it is
 
-so that the bands on the paper stay dark, and a black crayon still has a shape. All stand on the same floor, in pictures of the same size.
+is what the crayon looks like in that colour. What is grey, such as the bands on the paper, stays as it is, and a black crayon still has a shape.
+All stand on the same floor, in pictures of the same size.
 """
 import numpy as np
 

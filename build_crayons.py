@@ -3,7 +3,7 @@
 
   build_crayons.py --draft [name ...]    quick, small, into build/crayons-draft
   build_crayons.py --render -j 4         final renders of what has none yet, into build/crayons
-  build_crayons.py                       assemble dist/crayons/<height>/crayon-<wear>.png and -dark.png
+  build_crayons.py                       assemble dist/crayons/<height>/crayon-<wear>.png
 """
 import argparse, os, shutil, sys
 from pathlib import Path
@@ -15,21 +15,29 @@ from build_icons import licences, render_all, work      # noqa: E402
 HEIGHTS = 128, 256, 512, 1024
 
 
+def red(folder, i):
+    """The two renders in one: white pigment in the red channel, black in the others."""
+    from PIL import Image
+    light, dark = (Image.open(folder/f"crayon-{i}{k}.png").convert("RGBA") for k in ("", "-dark"))
+    grey = dark.convert("RGB").convert("L")
+    return Image.merge("RGBA", (light.convert("RGB").convert("L"), grey, grey, light.getchannel("A")))
+
+
 def assemble(dest):
     from PIL import Image
-    from crayons import AREA, DRAWN
+    from crayons import AREA, STAGES
     if dest.exists():
         shutil.rmtree(dest)
-    for n in DRAWN:
-        im = Image.open(ROOT/"build/crayons"/f"{n}.png").convert("RGBA")
+    for i in range(STAGES):
+        im = red(ROOT/"build/crayons", i)
         s = im.width/2.14
         box = [im.width/2-AREA[0]*s, im.width/2-AREA[1]*s, im.width/2+AREA[0]*s, im.width/2+AREA[1]*s]
         for h in HEIGHTS:
-            to = dest/str(h)/f"{n}.png"
+            to = dest/str(h)/f"crayon-{i}.png"
             to.parent.mkdir(parents=True, exist_ok=True)
             im.convert("RGBa").resize((round(h*AREA[0]/AREA[1]), h), Image.LANCZOS, box).convert("RGBA").save(to, optimize=True)
     licences(dest)
-    print(f"{len(DRAWN)} pictures at {len(HEIGHTS)} sizes in {dest}")
+    print(f"{STAGES} crayons at {len(HEIGHTS)} sizes in {dest}")
 
 
 def main():

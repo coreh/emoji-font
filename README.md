@@ -72,9 +72,9 @@ The cards have a linen finish, which can be seen from about 768 px.
 ## Crayons
 
 `dist/NudgeCrayons.tar.xz` has a wax crayon for a colour picker at eight stages of wear, `crayon-0` (new) to `crayon-7` (a stub), 128 to 1024 px high. All
-stand on the same floor, at the same scale. Each comes with white pigment and, as `crayon-N-dark`, with black; a shader makes any colour from the two:
+stand on the same floor, at the same scale. They are red so that a shader can give them any colour; the dark bands on the paper stay:
 
-    mix(dark.rgb, light.rgb, color.rgb)      // the alpha is that of either
+    mix(tex.ggg, tex.rrr, color.rgb)      // the alpha stays as it is
 
     .venv/bin/python build_crayons.py --render -j 4 && .venv/bin/python build_crayons.py
 
