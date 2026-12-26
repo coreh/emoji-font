@@ -203,7 +203,7 @@ def flat_tv(c):
 @symbol("airplay.video")
 def picture_sent(c):
     side_waves(c, (.82, .97), "blue", 30, .055, 0)
-    draw(c, flat_tv, 0, 0, .7)
+    draw(c, flat_tv, 0, 0, .6)
 
 
 @symbol("airplay.audio")
