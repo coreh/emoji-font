@@ -429,3 +429,13 @@ def timeline(k):
 
 put("calendar.day.timeline.left calendar.day.timeline.leading", lambda: timeline(-1))
 put("calendar.day.timeline.right calendar.day.timeline.trailing", lambda: timeline(1))
+
+
+# ---------------------------------------------------------------- sending sound and pictures, live photos, faces
+
+put("airplay.video", lambda: union(rbox(-.78, -.38, .78, .64, .15).difference(rbox(-.62, -.22, .62, .48, .05)).difference(poly((-.58, -.76), (.58, -.76), (0, .06))), poly((-.44, -.7), (.44, -.7), (0, -.12), r=.04)))
+put("airplay.audio", lambda: union(*[stroke(arc(0, .08, r, r, -36, 216), .12) for r in (.3, .53, .76)], poly((-.39, -.76), (.39, -.76), (0, -.2), r=.04)))
+put("livephoto", lambda: union(ell(0, 0, .2), ringed(0, 0, .44, .12), *[ell(.74*math.cos(a), .74*math.sin(a), .055) for a in np.arange(24)*math.tau/24]))
+put("f.cursive", lambda: moved(union(stroke(spline([(.5, .72), (.26, .84), (.08, .5), (-.1, -.5), (-.28, -.86), (-.52, -.72)]), .17), stroke([(-.3, .12), (.34, .12)], .15)), 0, 0, .84))
+put("faceid", lambda: union(*[rotated(stroke([(.26, .72), (.58, .72), (.72, .58), (.72, .26)], .14), a) for a in range(0, 360, 90)], rbox(-.34, .1, -.21, .36, .064), rbox(.21, .1, .34, .36, .064),
+                            stroke(arc(0, -.12, .32, .27, 208, 332), .12), stroke([(.03, .33), (.03, -.05), (-.07, -.07)], .1)))

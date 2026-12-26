@@ -26,7 +26,12 @@ file's emoji and `--draft` makes quick small versions. `--blend 😀` also saves
 `dist/NudgeIcons.tar.xz` is a freedesktop.org icon theme in the same style: every name of the
 [Icon Naming Specification](https://specifications.freedesktop.org/icon-naming-spec/latest/) plus the flags, from 16 to 256 px.
 Names an emoji already answers borrow its picture; the others are drawn in `icons/`. Beyond the specification there are folders for
-documents, downloads, music, pictures, videos, games, projects, code and more (`EXTRA` in `icons/spec.py`).
+documents, downloads, music, pictures, videos, games, projects, code and more, and pages for some sixty kinds of files (`EXTRA` in
+`icons/spec.py`). These and the applications also come at 512 px, and with a plainer drawing for 16 to 24 px.
+
+Names that no specification has are in a directory of their own, `byo/`: a few applications, `web-browser-americas`, `bluetooth`, and signs for
+licences. `license-permissive`, `license-weak-copyleft`, `license-strong-copyleft`, `license-public-domain` and so on are round and have a colour
+each; `license-mit`, `license-gpl-3`, `license-cc-by-sa` … are buttons in the colour of their kind. None is the logo of a licence's authors.
 
 ![icons](docs/icons.png)
 
@@ -40,14 +45,39 @@ documents, downloads, music, pictures, videos, games, projects, code and more (`
 
 ![Some of the symbols](docs/symbols.png)
 
-`dist/NudgeSymbols.tar.xz` holds pictures for the 7,002 SF Symbols names that do not stand for Apple products or features, as 64 and 128 px PNGs:
+`dist/NudgeSymbols.tar.xz` holds pictures for 7,439 SF Symbols names, as 64 and 128 px PNGs:
 `128/folder.badge.plus.png`. Signs are outlines, and solid with `.fill` (`plus.circle`, `plus.circle.fill`). Pictures of things look the same with and without it;
 names that show the same thing link to one picture, and `names.json` lists which.
-Only the names and what they mean are shared with Apple's set: every drawing is original.
+Only the names and what they mean are shared with Apple's set: every drawing is original. Names of Apple devices (`iphone`, `macbook.and.ipad`) show
+the kind of thing, a phone or a laptop with a tablet, without a logo (`sf/makes.py`); logos and names of Apple features are left out.
 
     .venv/bin/python build_symbols.py --render -j 4     # -> build/symbols
     .venv/bin/python build_symbols.py                   # -> dist/symbols/Nudge
     .venv/bin/python tools/check_symbols.py
+
+## Games
+
+`dist/NudgeGames.tar.xz` has a deck of cards, 96 to 2048 px high, and the pieces of a Minesweeper board, 16 to 256 px:
+
+- `cards/<height>/`: `spades-a` … `clubs-k`, `joker-red`, `joker-black`, the empty places `slot-*`, and the backs: remakes of those of the old Windows
+  Solitaire and Spider. Backs with a `-2` are the second picture of the four that move now and then: the robot's gauges, the castle's bats, the sun on
+  the island and the ace in the sleeve. The hand in the sleeve comes in every skin tone: `back-sleeve`, `back-sleeve-medium-dark` …
+- `mines/<size>/`: tiles (`tile`, `tile-open`, `tile-1` … `tile-mine-hit`), the same signs without a tile, the faces of the button, `led-*` digits, and
+  `panel` and `well` to stretch around the board.
+
+The cards have a linen finish, which can be seen from about 768 px.
+
+    .venv/bin/python build_games.py --render -j 4 && .venv/bin/python build_games.py
+
+## Icons for Wine
+
+`dist/NudgeWine.tar.xz` puts these pictures into a Wine source tree: all of its own .ico files, a picture for the icons of `shell32.dll` that Wine only
+repeats, and three DLLs Wine doesn't have: `pifmgr.dll` and `moricons.dll`, in the order of the originals but without any product's logo, and
+`imageres.dll` with the 19 icon numbers whose meaning is known.
+
+    python3 apply.py path/to/wine            # then build Wine as usual; git checkout undoes it
+
+    .venv/bin/python build_wine.py --render -j 4 && .venv/bin/python build_wine.py
 
 ## Layout
 
@@ -56,6 +86,7 @@ Only the names and what they mean are shared with Apple's set: every drawing is 
 | `emoji/` | The drawings: one short function per emoji |
 | `icons/` | The desktop icons, and the table of names that borrow an emoji |
 | `sf/` | The symbols: `__init__.py` explains how a name finds its picture |
+| `games/`, `wine/` | Cards and Minesweeper; what Wine needs beyond the icons and symbols |
 | `emojikit/parts.py` | Face parts: eyes, brows, mouths, tongue, blush, hearts, stars |
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |
 | `emojikit/hand.py` | Hand poses for the rigged `models/hand.blend` |
@@ -103,13 +134,14 @@ FreeType and Chrome. Apple's CoreText needs an `sbix` build, which does not exis
 ## Licence
 
 - **The font** (`NudgeEmoji.ttf`): [SIL Open Font License 1.1](OFL.txt).
-- **Everything else**, meaning the code, models, desktop icons and symbols: [MIT](LICENSE).
+- **Everything else**, meaning the code, models, desktop icons, symbols, cards and other game pieces: [MIT](LICENSE).
 
 ## Third-party data
 
 | What | Source | Licence |
 |---|---|---|
 | `assets/flags/` | [flag-icons](https://github.com/lipis/flag-icons); Sark drawn here | MIT |
+| `assets/cards/` | Court figures and corner letters by [Adrian Kennard](https://www.me.uk/cards/) | CC0 |
 | `assets/fonts/` | M PLUS Rounded 1c, for lettering on signs | OFL 1.1 |
 | `assets/land.json` | Natural Earth coastlines, simplified | Public domain |
 | `assets/unicode/` | Unicode emoji-test.txt | Unicode License v3 |

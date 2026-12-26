@@ -4,9 +4,9 @@ Where the set has the thing under a general name, the name is only translated (G
 """
 from emojikit.palette import shiny
 
-from . import DRAWN, badged, color_of, flat, resolve, symbol, when
+from . import DRAWN, badged, flat, resolve, symbol, when
 from .gadgets import *
-from .marks import MARKS
+
 
 BLACK = T(DARK)
 GENERAL = [(r"\.gen\d(?=\.|$)", ""), (r"\bipodtouch", "ipod.touch"), (r"\bipodshuffle", "ipod.shuffle"), (r"\bhomepodmini", "homepod.mini"), (r"\bairpodspro|\bairpods\.pro", "airpods"),
@@ -65,7 +65,8 @@ def player(c):
     m.slab(rbox(-.58, -.94, .58, .94, .14), .22, "white", bevel=.07)
     pic = rbox(-.42, .16, .42, .76, .04)
     ob = m.slab(pic, .02, BLACK, z=.115, bevel=.006)
-    m.print(ob, [(pic, "#BFE0FB"), (rbox(-.42, .6, .42, .8, 0), "#4A86E8"), (moved(MARKS["music.note"](), -.2, .36, .2), "#3A4570"), (union(rbox(0, .42, .34, .47, .02), rbox(0, .3, .26, .35, .02)), "#3A4570")])
+    m.print(ob, [(pic, "#BFE0FB"), (rbox(-.42, .6, .42, .8, 0), "#4A86E8"), (union(rbox(0, .42, .34, .47, .02), rbox(0, .3, .26, .35, .02)), "#3A4570")])
+    draw(c, "🎵", -.2, .36, .2, .2)
     m.slab(disc(.42).difference(disc(.16)), .05, paint("#B9C3DC"), loc=(0, -.42, .11), bevel=.02)
     m.slab(union(poly((-.05, -.05), (-.05, .05), (.05, 0), r=.006)), .02, "white", loc=(0, -.71, .135), bevel=.005)
 
@@ -162,23 +163,10 @@ def bud_case(c):
 
 # ---------------------------------------------------------------- signs
 
-put_ = lambda name, fn: symbol(name)(fn)
-put_("airplay.video", lambda c: glyph(c, [(union(rbox(-.88, -.44, .88, .72, .16).difference(rbox(-.7, -.26, .7, .54, .05))).difference(poly((-.62, -.84), (.62, -.84), (0, .04))), "blue"), (poly((-.5, -.8), (.5, -.8), (0, -.14), r=.05), "blue")]))
-put_("airplay.audio", lambda c: glyph(c, [(union(*[stroke(arc(0, .1, r, r, -36, 216), .13) for r in (.34, .6, .86)]), "blue"), (poly((-.44, -.84), (.44, -.84), (0, -.22), r=.05), "blue")]))
-put_("livephoto", lambda c: glyph(c, [(union(ell(0, 0, .22), ringed(0, 0, .5, .12), *[ell(.86*math.cos(a), .86*math.sin(a), .055) for a in np.arange(28)*math.tau/28]), "blue")]))
-put_("f.cursive", lambda c: glyph(c, union(stroke(spline([(.5, .72), (.26, .84), (.08, .5), (-.1, -.5), (-.28, -.86), (-.52, -.72)]), .17), stroke([(-.3, .12), (.34, .12)], .15)), "blue"))
-put_("macwindow", lambda c: draw(c, WINDOW))
-
-
-def WINDOW(c):
+@symbol("macwindow")
+def app_window(c):
     from icons.kit import window
     window(c)
-
-
-@symbol("faceid")
-def face_scan(c):
-    glyph(c, [(union(*[rotated(stroke([(.3, .84), (.68, .84), (.84, .68), (.84, .3)], .15), a) for a in range(0, 360, 90)]), "blue"),
-              (union(rbox(-.36, .12, -.22, .4, .069), rbox(.22, .12, .36, .4, .069), stroke(arc(0, -.12, .36, .3, 208, 332), .13), stroke([(.03, .36), (.03, -.06), (-.08, -.08)], .11)), "blue")])
 
 
 # ---------------------------------------------------------------- two of them, and what is done with them

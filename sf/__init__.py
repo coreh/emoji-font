@@ -343,6 +343,9 @@ def both_forms(name):
         return False
     if "split" not in name and re.search(r"half|third|quarter|inset", name):        # ".fill" is about that part, and the picture has it
         return False
+    fn = getattr(resolve(name), "func", resolve(name))
+    if getattr(fn, "__module__", "") == __name__+".makes" and not hasattr(fn, "alias"):       # pictures of devices
+        return False
     return name not in SAME and _formed(resolve(name))
 
 

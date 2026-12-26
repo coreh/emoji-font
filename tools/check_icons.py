@@ -7,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from icons import CONTEXTS, FRAMES                       # noqa: E402
+from icons import CONTEXTS, FRAMES, ICONS, LARGE                       # noqa: E402
 
 theme = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT/"dist/icons/Nudge"
 ini = configparser.ConfigParser(interpolation=None)
@@ -32,6 +32,9 @@ for d in dirs:
         seen.setdefault(f.stem, set()).add(size)
 sizes = {int(ini[d]["Size"]) for d in dirs}
 for context, names in CONTEXTS.values():
-    bad += [f"{n}: missing at {sorted(sizes - seen.get(n, set()))}" for n in names if seen.get(n, set()) != sizes]
+    for n in names:
+        want = sizes if ICONS.get(n) in LARGE else sizes - {512}
+        if seen.get(n, set()) != want:
+            bad.append(f"{n}: at {sorted(seen.get(n, set()))} instead of {sorted(want)}")
 print(f"{len(seen)} names at {len(sizes)} sizes checked, {len(bad)} problems", *bad[:40], sep="\n  ")
 sys.exit(bool(bad))

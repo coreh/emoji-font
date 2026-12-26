@@ -979,7 +979,7 @@ def tablet(c):
     m.ball(0, .885, .07, (.022, .022, .012), T("#5A6488"))
 
 
-symbol("airpods")(lambda c: DRAWN["earbuds"](c))
+symbol("airpods")(lambda c: resolve("earbuds")(c))
 
 
 @symbol("macmini", "macmini.fill")
