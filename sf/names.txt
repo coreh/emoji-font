@@ -382,6 +382,7 @@ airplane.up.right
 airplane.up.right.app
 airplane.up.right.app.fill
 airplaneseat
+airpods
 alarm
 alarm.fill
 alarm.waves.left.and.right
@@ -441,6 +442,7 @@ app.specular
 app.translucent
 append.page
 append.page.fill
+applewatch
 appwindow.swipe.rectangle
 aqi.high
 aqi.low
@@ -1205,6 +1207,7 @@ blood.pressure.cuff
 blood.pressure.cuff.badge.gauge.with.needle
 blood.pressure.cuff.badge.gauge.with.needle.fill
 blood.pressure.cuff.fill
+bluetooth
 bold
 bold.italic.underline
 bold.underline
@@ -3703,6 +3706,7 @@ hockey.puck.circle
 hockey.puck.circle.fill
 hockey.puck.fill
 hold.brakesignal
+homepod.fill
 horn
 horn.blast
 horn.blast.fill
@@ -3895,6 +3899,8 @@ inset.filled.triangle
 inset.filled.tv
 internaldrive
 internaldrive.fill
+ipad
+iphone
 italic
 ivfluid.bag
 ivfluid.bag.fill
@@ -4324,6 +4330,7 @@ m3.button.horizontal
 m3.button.horizontal.fill
 m4.button.horizontal
 m4.button.horizontal.fill
+macmini.fill
 magazine
 magazine.fill
 magnifyingglass

@@ -964,3 +964,42 @@ def card_rewards(c):
     m = bank_card(c)
     m.slab(star(-.52, -.2, .32, .15, soft=.03), .12, "gold", z=.08, bevel=.04)
     m.slab(union(rbox(.0, -.24, .7, -.14, .04), rbox(.0, -.44, .46, -.34, .04)), .03, "white", z=.05, bevel=.01)
+
+
+# ---------------------------------------------------------------- devices as desktops ask for them, of no particular make
+
+@symbol("ipad")
+def tablet(c):
+    m = Gear(c, 0, 0, 0, (6, -16, 0), 1)
+    m.slab(rbox(-.7, -.95, .7, .95, .12), .14, BLACKISH, bevel=.05)
+    pic = rbox(-.6, -.82, .6, .82, .04)
+    ob = m.slab(pic, .02, "white", z=.075, bevel=.006)
+    tiles = [(rbox(x-.105, y-.105, x+.105, y+.105, .035), k) for (x, y), k in zip([(x, y) for y in (.58, .22) for x in (-.38, 0, .38)], ("#FFFFFF", "#F2B32A", "#3FA24E", "#E23B2E", "#FFFFFF", "#8A5CD0"))]
+    m.print(ob, [(pic, "#4A90F0"), (Polygon([*arc(-.2, -1.3, 1.2, 1.1, 130, 20), (1, -1), (-1, -1)]).intersection(pic), "#7DB6FA"), *tiles, (rbox(-.46, -.72, .46, -.5, .08), "#CFE2FD")])
+    m.ball(0, .885, .07, (.022, .022, .012), T("#5A6488"))
+
+
+symbol("airpods")(lambda c: DRAWN["earbuds"](c))
+
+
+@symbol("macmini", "macmini.fill")
+def small_computer(c):
+    m = Gear(c, 0, -.06, 0, (0, 0, 0), 1).pose(("Y", 0), ("X", -62))
+    m.slab(rbox(-.88, -.88, .88, .88, .26), .5, "silver", bevel=.06)
+    m.slab(rbox(-.8, -.8, .8, .8, .24), .1, BLACKISH, z=-.3, bevel=.02)
+    m.slab(union(*[rbox(x-.05, -.26, x+.05, .26, .049) for x in (-.24, 0, .24)]), .02, paint("#B4BED6"), z=.255, bevel=.006)
+    m.ball(.62, -.885, -.08, (.035, .02, .035), "green")
+    for x in (-.5, -.26):
+        m.box(x, -.885, -.06, .13, .02, .06, BLACKISH, .008)
+
+
+@symbol("homepod", "homepod.fill")
+def room_speaker(c):
+    m = Gear(c, 0, -.02, 0, (24, 0, 0), 1)
+    m.lathe(spline([(.44, -.86), (.62, -.76), (.76, -.3), (.76, .24), (.62, .68), (.44, .78)], n=8), paint("#6F7CA6"), bevel=.03)
+    for i in range(9):                                       # rows of the cloth
+        y = -.7+i*.16
+        r = float(np.interp(y, (-.86, -.76, -.3, .24, .68, .78), (.44, .62, .76, .76, .62, .44)))
+        m.torus((0, y, 0), r, .017, paint("#8E9AC2"), (90, 0, 0))
+    m.lathe([(.44, .765), (.44, .8), (.01, .81)], BLACKISH, bevel=.01)
+    m.lathe([(.3, .8), (.3, .815), (.01, .82)], glow("#8FD3FF", 1.2), bevel=.004)

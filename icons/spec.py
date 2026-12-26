@@ -4,6 +4,22 @@ https://specifications.freedesktop.org/icon-naming-spec/latest/
 The International context (flag-xx) is open-ended and comes from the flag emoji instead, see icons/__init__.py.
 """
 EXTRA = {                                       # what desktops ask for beyond the specification
+    "apps": """
+        web-browser
+        """.split(),
+    "mimetypes": """
+        application-zip application-x-zip application-x-archive application-x-tar application-x-compressed-tar
+        application-x-bzip-compressed-tar application-x-bzip2-compressed-tar application-x-xz-compressed-tar
+        application-x-zstd-compressed-tar application-gzip application-x-bzip application-x-bzip2 application-x-xz
+        application-zstd application-x-7z-compressed application-vnd.rar application-x-rar
+        application-vnd.ms-cab-compressed text-x-copying application-octet-stream unknown
+        application-pdf text-markdown application-rtf text-rtf text-x-source text-rust text-x-csrc text-x-c++src
+        text-x-python text-x-go text-x-java text-javascript text-css application-json application-toml
+        application-yaml application-xml text-x-makefile text-csv image-svg+xml model-gltf-binary model-gltf+json
+        model-obj model-stl application-vnd.sqlite3 application-x-sqlite3 application-epub+zip
+        application-x-cd-image application-x-apple-diskimage application-x-raw-disk-image application-x-x509-ca-cert
+        application-pgp-keys text-calendar text-vcard application-x-ms-dos-executable application-x-msi
+        application-x-sharedlib""".split(),
     "places": """
         folder-archive folder-books folder-calendar folder-cloud folder-contacts folder-desktop folder-development
         folder-documents folder-download folder-favorites folder-fonts folder-games folder-important folder-locked folder-mail

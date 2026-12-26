@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 NAME, SIZES = "Nudge", (16, 22, 24, 32, 48, 64, 96, 128, 256)
+LARGEST = 512                                            # only for what is rendered large, see icons.LARGE
 
 
 def work(names, out, drawings=None):
@@ -80,9 +81,9 @@ def assemble(dest):
     import imagequant
     import oxipng
     from PIL import Image
-    from icons import CONTEXTS, ICONS
+    from icons import CONTEXTS, ICONS, LARGE, SMALL
     source = lambda k: next((p for p in (ROOT/"build/icons"/f"{k}.png", ROOT/"build/png"/f"{k}.png") if p.exists()), None)
-    if missing := sorted({k for k in ICONS.values() if not source(k)}):
+    if missing := sorted({k for k in (*ICONS.values(), *(k+"@small" for k in SMALL)) if not source(k)}):
         sys.exit(f"{len(missing)} pictures are not rendered yet: {' '.join(missing[:12])} ...")
     if dest.exists():
         shutil.rmtree(dest)
@@ -94,14 +95,17 @@ def assemble(dest):
 
     def one(k):
         im = Image.open(source(k)).convert("RGBA")
-        for s in SIZES:
-            save(shrink(im, s), dest/f"{s}x{s}/pictures/{k}.png")
+        plain = Image.open(source(k+"@small")).convert("RGBA") if k in SMALL else im
+        for s in (*SIZES, *([LARGEST] if k in LARGE else [])):
+            save(shrink(plain if s <= 24 else im, s), dest/f"{s}x{s}/pictures/{k}.png")
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor() as pool:
         list(pool.map(one, sorted(set(ICONS.values()))))
     dirs = []
-    for s in SIZES:
+    for s in (*SIZES, LARGEST):
         for d, (context, names) in CONTEXTS.items():
+            if s == LARGEST and not (names := [n for n in names if ICONS.get(n) in LARGE]):
+                continue
             here = dest/f"{s}x{s}/{d}"
             here.mkdir(parents=True)
             for n in names:
@@ -113,7 +117,7 @@ def assemble(dest):
     text = ["[Icon Theme]", f"Name={NAME}", "Comment=MSN Messenger style icons, drawn with the Nudge emoji", "Inherits=Adwaita,breeze,hicolor", "Example=folder",
             "Directories=" + ",".join(d for d, *_ in dirs), ""]
     for d, s, context in dirs:
-        text += [f"[{d}]", f"Size={s}", f"Context={context}", *(["Type=Scalable", "MinSize=256", "MaxSize=512"] if s == max(SIZES) else ["Type=Threshold"]), ""]
+        text += [f"[{d}]", f"Size={s}", f"Context={context}", *({max(SIZES): ["Type=Scalable", "MinSize=200", "MaxSize=511"], LARGEST: ["Type=Scalable", "MinSize=385", "MaxSize=1024"]}.get(s, ["Type=Threshold"])), ""]
     (dest/"index.theme").write_text("\n".join(text))
     licences(dest)
     print(sum(len(n) for _, n in CONTEXTS.values()), "names,", len(set(ICONS.values())), "pictures,", len(SIZES), "sizes in", dest)
@@ -130,13 +134,18 @@ def main():
     a = ap.parse_args()
     if a.worker:
         sys.exit(work(a.names, Path(a.worker)))
-    from icons import DRAWN, SAME, check
+    from icons import DRAWN, LARGE, SAME, check
     if problems := check():
         sys.exit("\n".join(problems))
     if a.list:
         print("\n".join([*(f"{n:36} {e}" for n, e in SAME.items()), *(f"{n:36} drawn" for n in DRAWN)]))
     elif a.draft or a.render:
-        sys.exit(render_all(a.names or list(DRAWN), a.draft, a.j))
+        names = a.names or list(DRAWN)
+        bad = render_all([n for n in names if a.draft or n not in LARGE], a.draft, a.j)
+        if a.render:
+            os.environ["EMOJI_SIZE"] = "1024"
+            bad |= render_all([n for n in names if n in LARGE], False, a.j)
+        sys.exit(bad)
     else:
         assemble(ROOT/"dist/icons"/NAME)
 

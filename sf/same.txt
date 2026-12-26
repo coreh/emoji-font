@@ -237,7 +237,7 @@ folder folder
 🧍 figure.stand
 ☕ cup.and.saucer
 ⛽ fuelpump
-📱 smartphone
+📱 smartphone iphone
 💬 ellipsis.bubble ellipses.bubble
 🪟 window.casement.closed
 🎯 target
@@ -289,3 +289,4 @@ document-new doc.badge.plus document.badge.plus
 🎤 music.microphone
 ✈️ airplane.up.right airplane.up.forward
 x-office-spreadsheet table
+⌚ applewatch

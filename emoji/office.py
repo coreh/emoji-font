@@ -530,12 +530,14 @@ def card_dividers(c):
     m.slab(rbox(-.88, -.76, .88, .16, .05), .1, "crust", z=.48, bevel=.035)
 
 
-def calendar(c, curl=None, rings=False):
+def calendar(c, curl=None, rings=False, blank=False):
     m = Gear(c, 0, -.02 if rings else 0, 0, (6, -16, 0), 1)
     w, h = 1.6, 1.62
     m.box(.0, -.0, -.1, w, h, .16, "paper", .03)
     head = h/2-.46
     marks = [(rbox(-w/2, head, w/2, h/2, .001), "#EC4632"), (text("JUL", 0, h/2-.23, .25, .8), "#FFFFFF"), (text("17", 0, -.22, .74), "#3A3F58")]
+    if blank:                                              # for programs that write the date on it themselves
+        marks = marks[:1]
     if curl:
         sheet(m, w, h, marks, z=.03, curl=curl, amount=.34)
     else:

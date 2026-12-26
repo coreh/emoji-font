@@ -181,17 +181,21 @@ ALIAS = {k: v for k, v in (line.split() for line in """
 
 FRAMES = 8                                      # of the process-working spinner, drawn as process-working-0 ...
 
-from . import actions, desktop, state           # noqa: E402,F401  (they register themselves)
+from . import actions, desktop, files, apps, licenses, state           # noqa: E402,F401  (they register themselves)
+
+SMALL = {n[:-6] for n in DRAWN if n.endswith("@small")}      # drawn a second time, plainer, for up to 24 pixels
+LARGE = {n for n in DRAWN if DRAWN[n].__module__ in (files.__name__, apps.__name__) and not n.endswith("@small")}      # rendered at 1024 pixels
 
 FLAGS = {"flag-" + "".join(chr(int(c, 16) - 0x1F1E6 + 97) for c in k.split("-")): k for k in REGISTRY
          if len(k.split("-")) == 2 and all(0x1F1E6 <= int(c, 16) <= 0x1F1FF for c in k.split("-"))}
-CONTEXTS = {**{d: (c, sorted(ns + EXTRA.get(d, []))) for d, (c, ns) in SPEC.items()}, "intl": ("International", sorted(FLAGS))}
-ICONS = {**{n: key(e) for n, e in SAME.items()}, **{n: n for n in DRAWN if not n.startswith("process-working")}, **ALIAS, **FLAGS}
+CONTEXTS = {**{d: (c, sorted(ns + EXTRA.get(d, []))) for d, (c, ns) in SPEC.items()}, "intl": ("International", sorted(FLAGS)),
+            "byo": ("Applications", sorted(n for n in DRAWN if n.startswith(("byo-", "org.byo.")) and not n.endswith("@small")))}          # names of our own
+ICONS = {**{n: key(e) for n, e in SAME.items()}, **{n: n for n in DRAWN if not n.startswith("process-working") and not n.endswith("@small")}, **ALIAS, **FLAGS}
 
 
 def check():
     """Problems with the tables, as text; empty when every name of the specification has exactly one picture."""
     names = {n for d, ns in ((d, ns) for d, (_, ns) in CONTEXTS.items() if d != "intl") for n in ns} - {"process-working"}
     return ([f"no icon: {n}" for n in sorted(names - set(ICONS))] + [f"not in the specification: {n}" for n in sorted({*SAME, *DRAWN, *ALIAS} - names)
-             if not n.startswith("process-working")] + [f"both drawn and borrowed: {n}" for n in sorted(set(SAME) & set(DRAWN))]
+             if not n.startswith("process-working") and not n.endswith("@small")] + [f"both drawn and borrowed: {n}" for n in sorted(set(SAME) & set(DRAWN))]
             + [f"no such emoji: {n} {SAME[n]}" for n in SAME if key(SAME[n]) not in REGISTRY])
