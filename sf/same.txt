@@ -147,7 +147,7 @@ folder folder
 📎 paperclip
 🎉 party.popper
 🐾 pawprint
-✏️ pencil
+✏️ pencil pencil.tip
 👤 person
 👥 person.2
 📞 phone
@@ -289,7 +289,6 @@ document-new doc.badge.plus document.badge.plus
 🎤 music.microphone
 ✈️ airplane.up.right airplane.up.forward
 x-office-spreadsheet table
-⌚ applewatch watch.analog
 🎥 video
 🥽 vision.pro
 🫆 touchid

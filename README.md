@@ -69,6 +69,15 @@ The cards have a linen finish, which can be seen from about 768 px.
 
     .venv/bin/python build_games.py --render -j 4 && .venv/bin/python build_games.py
 
+## Crayons
+
+`dist/NudgeCrayons.tar.xz` has a wax crayon for a colour picker at eight stages of wear, `crayon-0` (new) to `crayon-7` (a stub), 128 to 1024 px high. All
+stand on the same floor, at the same scale. Each comes with white pigment and, as `crayon-N-dark`, with black; a shader makes any colour from the two:
+
+    mix(dark.rgb, light.rgb, color.rgb)      // the alpha is that of either
+
+    .venv/bin/python build_crayons.py --render -j 4 && .venv/bin/python build_crayons.py
+
 ## Icons for Wine
 
 `dist/NudgeWine.tar.xz` puts these pictures into a Wine source tree: all of its own .ico files, a picture for the icons of `shell32.dll` that Wine only
@@ -86,7 +95,7 @@ repeats, and three DLLs Wine doesn't have: `pifmgr.dll` and `moricons.dll`, in t
 | `emoji/` | The drawings: one short function per emoji |
 | `icons/` | The desktop icons, and the table of names that borrow an emoji |
 | `sf/` | The symbols: `__init__.py` explains how a name finds its picture |
-| `games/`, `wine/` | Cards and Minesweeper; what Wine needs beyond the icons and symbols |
+| `games/`, `wine/`, `crayons.py` | Cards and Minesweeper; what Wine needs beyond the icons and symbols; the crayons |
 | `emojikit/parts.py` | Face parts: eyes, brows, mouths, tongue, blush, hearts, stars |
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |
 | `emojikit/hand.py` | Hand poses for the rigged `models/hand.blend` |

@@ -10,7 +10,7 @@ from .gadgets import *
 
 BLACK = T(DARK)
 GENERAL = [(r"\.gen\d(?=\.|$)", ""), (r"\bipodtouch", "ipod.touch"), (r"\bipodshuffle", "ipod.shuffle"), (r"\bhomepodmini", "homepod.mini"), (r"\bairpodspro|\bairpods\.pro", "airpods"),
-           (r"\bairpodsmax|\bairpods\.max", "headphones.over.ear"), (r"^airpod\.(left|right)", r"earbud.\1"), (r"^airpods\.(left|right)", r"earbud.\1"), (r"^earpods", "airpods"),
+           (r"\bairpodsmax|\bairpods\.max", "headphones.over.ear"), (r"^airpods?\.(left|right)", r"earbuds.stemless.\1"), (r"^airpods$|^earpods$", "earbuds.stemless"), (r"\bappletvremote", "av.remote"), (r"\bmacpro(?!\.server)", "pc"),
            (r"\bairplay(audio|video)", r"airplay.\1"), (r"\bvisionpro", "vision.pro"), (r"\bmacbook", "laptopcomputer"), (r"\bicloud", "cloud"), (r"\bmessage", "bubble.left"),
            (r"^(?:lock\.shield|xserve)(\.raid)?$", "server.rack"), (r"^macpro\.server", "server.rack"), (r"^airport\.ex.*", "wifi.router"), (r"ckeckmark", "checkmark")]
 
@@ -31,137 +31,179 @@ def in_general(c, m):
 in_general.alias = general
 
 
-# ---------------------------------------------------------------- phones, tablets and players
+# ---------------------------------------------------------------- phones, tablets and players: of no maker in particular
 
-def slate(c, w, h, r, color=BLACK, sky="#4A90F0", grid=(3, 2), rim=.09, s=1.0, x=0, y=0, z=0.0, marks=None, button=False):
-    """A flat device with a touch screen, w by h from its middle."""
-    m = Gear(c, x, y, z, (6, -16, 0), s)
-    m.slab(rbox(-w, -h, w, h, r), .14, color, bevel=.05)
-    low = .2 if button else 0
-    pic = rbox(-w+rim+low*(w > h), -h+rim+low*(h >= w), w-rim-low*(w > h), h-rim-low*(h >= w), max(r-rim, .03))
-    ob = m.slab(pic, .02, "white", z=.075, bevel=.006)
-    a, b, a2, b2 = pic.bounds
-    hill = Polygon([*arc((a+a2)/2-.2, b-.5, (a2-a)*.95, (b2-b)*.55, 130, 20), (a2+1, b-1), (a-1, b-1)]).intersection(pic)
-    n, k = grid
-    ks = ("#FFFFFF", "#F2B32A", "#3FA24E", "#E23B2E", "#FFFFFF", "#8A5CD0", "#F2B32A", "#FFFFFF")
-    q = min((a2-a)/n, .44)*.3
-    apps = [(rbox(X-q, Y-q, X+q, Y+q, q*.34), ks[(i+j*n) % len(ks)]) for j in range(k) for i in range(n) for X, Y in [((a+a2)/2+(i-(n-1)/2)*(a2-a)/(n+.12), b2-(j+.62)*q*3.3)]]
-    m.print(ob, [(pic, sky), (hill, "#7DB6FA"), *(apps if marks is None else marks)])
-    if button:
-        m.lathe([(.075, 0), (.075, .012), (.01, .014)], T("#5A6488"), (0, -h+.15, .07) if h >= w else (w-.15, 0, .07), (90, 0, 0), bevel=.004)
-    return m
+def slate(c, w, h, r, s=1.0):
+    """A flat device with a touch screen, w by h from its middle, showing the time over some hills."""
+    m = Gear(c, 0, 0, 0, (6, -16, 0), s)
+    m.slab(rbox(-w, -h, w, h, r), .16, BLACK, bevel=.05)
+    pic = rbox(-w+.1, -h+.1, w-.1, h-.1, .05)
+    ob = m.slab(pic, .02, "white", z=.085, bevel=.006)
+    hill = lambda pts: Polygon([*spline(pts), (1.2, -1.2), (-1.2, -1.2)]).intersection(pic)
+    m.print(ob, [(pic, "#7FC8F6"), (hill([(-w, -.1*h), (-.3*w, .12*h), (.3*w, -.12*h), (w, .08*h)]), "#4C9BE0"), (hill([(-w, -.42*h), (0, -.2*h), (w, -.5*h)]), "#5DB45A"),
+                 (text("12:30", 0, h*.5, .34, 1.7*w-.24, bold=.01), "#FFFFFF")])
+    m.box(w+.005, h*.4, 0, .05, .26, .07, T("#5A6488"), .02)
 
 
-DEVICES = {"iphone": (.5, .96, .17, (3, 3)), "ipad": (.7, .95, .12, (3, 2)), "ipod.touch": (.48, .94, .12, (3, 3))}
-for _n, (_w, _h, _r, _g) in DEVICES.items():
-    if _n not in DRAWN:
-        symbol(_n + (".upright" if _n == "iphone" else ""))(lambda c, w=_w, h=_h, r=_r, g=_g, n=_n: slate(c, w, h, r, "steel" if "ipod" in n else BLACK, grid=g, button="ipod" in n))
-    symbol(_n+".landscape")(lambda c, w=_w, h=_h, r=_r, n=_n: slate(c, h, w, r, "steel" if "ipod" in n else BLACK, grid=(5, 1), button="ipod" in n))
+for _n, _w, _h, _r in (("iphone", .5, .94, .12), ("ipad", .72, .94, .1)):
+    if _n == "ipad":
+        symbol(_n)(lambda c, w=_w, h=_h, r=_r: slate(c, w, h, r))
+    symbol(_n+".landscape")(lambda c, w=_w, h=_h, r=_r: slate(c, h, w, r))
 
 
-@symbol("ipod")
+def note_screen(m, g, z):
+    ob = m.slab(g, .02, "white", z=z, bevel=.006)
+    x0, y0, x1, y1 = g.bounds
+    h = y1-y0
+    m.print(ob, [(g, "#22304F"), (union(*[rbox(x0+.07+i*(x1-x0-.14)/7, y0+h*.16, x0+.07+i*(x1-x0-.14)/7+.06, y0+h*(.16+k), .01) for i, k in enumerate((.3, .55, .4, .66, .34, .5, .26))]), "#6FE0B0")])
+
+
+@symbol("ipod", "ipod.touch", "ipod.touch.landscape")
 def player(c):
-    m = Gear(c, 0, 0, 0, (6, -16, 0), 1)
-    m.slab(rbox(-.58, -.94, .58, .94, .14), .22, "white", bevel=.07)
-    pic = rbox(-.42, .16, .42, .76, .04)
-    ob = m.slab(pic, .02, BLACK, z=.115, bevel=.006)
-    m.print(ob, [(pic, "#BFE0FB"), (rbox(-.42, .6, .42, .8, 0), "#4A86E8"), (union(rbox(0, .42, .34, .47, .02), rbox(0, .3, .26, .35, .02)), "#3A4570")])
-    draw(c, "🎵", -.2, .36, .2, .2)
-    m.slab(disc(.42).difference(disc(.16)), .05, paint("#B9C3DC"), loc=(0, -.42, .11), bevel=.02)
-    m.slab(union(poly((-.05, -.05), (-.05, .05), (.05, 0), r=.006)), .02, "white", loc=(0, -.71, .135), bevel=.005)
+    """A music player with real buttons, and its earphones."""
+    m = Gear(c, 0, -.12, 0, (8, -16, 0), 1)
+    m.slab(rbox(-.92, -.5, .92, .5, .3), .3, "orange", bevel=.1)
+    note_screen(m, rbox(-.72, -.28, .2, .28, .06), .155)
+    for x, y, r in ((.55, .2, .1), (.55, -.2, .1)):
+        m.slab(disc(r), .07, "white", loc=(x, y, .16), bevel=.03)
+    m.slab(poly((-.045, -.055), (-.045, .055), (.055, 0), r=.008), .02, BLACK, loc=(.55, .2, .2), bevel=.005)
+    m.slab(rbox(-.045, -.045, .045, .045, .008), .02, BLACK, loc=(.55, -.2, .2), bevel=.005)
+    m.tube([(x, y, 0) for x, y in spline([(-.5, .48), (-.56, .8), (-.2, .98), (.1, .72), (.4, .94), (.76, .82)], n=10)], .03, BLACK)
+    m.ball(.8, .8, .02, (.1, .1, .1), BLACK)
 
 
 @symbol("ipod.shuffle")
-def clip_player(c):
-    m = Gear(c, 0, 0, 0, (6, -16, 0), 1)
-    m.slab(rbox(-.7, -.7, .7, .7, .16), .2, "blue", bevel=.06)
-    m.slab(disc(.48), .06, "white", z=.11, bevel=.025)
-    m.slab(disc(.19), .05, "blue", z=.15, bevel=.02)
-    for a, g in ((0, union(rbox(-.07, -.017, .07, .017, .01), rbox(-.017, -.07, .017, .07, .01))), (180, rbox(-.07, -.017, .07, .017, .01))):
-        m.slab(moved(g, 0, .33 if a == 0 else -.33), .02, BLACK, z=.145, bevel=.005)
-    m.slab(poly((-.06, -.07), (-.06, .07), (.07, 0), r=.01), .02, "white", z=.18, bevel=.006)
+def stick_player(c):
+    m = Gear(c, 0, 0, 0, (8, -18, -32), 1)
+    m.slab(rbox(-.32, -.94, .32, .66, .14), .28, "green", bevel=.08)
+    m.slab(rbox(-.2, .64, .2, .96, .03), .14, shiny("steel", .5), bevel=.02)
+    note_screen(m, rbox(-.2, .06, .2, .5, .04), .145)
+    for y, g in ((-.18, poly((-.05, -.06), (-.05, .06), (.06, 0), r=.008)), (-.44, rbox(-.06, -.016, .06, .016, .01)), (-.7, union(rbox(-.06, -.016, .06, .016, .01), rbox(-.016, -.06, .016, .06, .01)))):
+        m.slab(disc(.11), .05, "white", loc=(0, y, .145), bevel=.02)
+        m.slab(g, .02, BLACK, loc=(0, y, .175), bevel=.005)
 
 
-@symbol("applepencil", "pencil.tip")
+@symbol("applepencil")
 def stylus(c):
     m = Gear(c, 0, 0, 0, (0, 0, -42), 1)
-    m.lathe([(.012, -1.12), (.035, -1.08), (.13, -.76)], BLACK, bevel=.008)
-    m.lathe([(.13, -.755), (.135, -.72), (.135, .82), (.13, .98), (.09, 1.08), (.01, 1.1)], "white", bevel=.02)
-    m.lathe([(.138, .7), (.138, .78)], shiny("steel", .6), bevel=.004)
+    m.lathe([(.02, -1.08), (.04, -1.04), (.06, -.92)], "white", bevel=.01)
+    m.lathe([(.075, -.93), (.15, -.66), (.15, .74), (.14, .8)], "indigo", bevel=.015)
+    m.lathe([(.152, .5), (.158, .52), (.158, .62), (.152, .64)], shiny("steel", .6), bevel=.004)
+    m.lathe([(.14, .8), (.15, .84), (.12, 1.0), (.01, 1.04)], shiny("steel", .5), bevel=.015)
+    m.box(0, -.3, .145, .1, .44, .05, BLACK, .02)
+    m.box(.1, .62, .13, .07, .6, .05, shiny("steel", .5), .02)
+
+
+@symbol("applewatch", "watch.analog")
+def wrist_watch(c):
+    """Round, with two buttons."""
+    m = Gear(c, 0, 0, 0, (8, -16, 0), 1)
+    for s in (-1, 1):
+        m.slab(poly((-.36, s*.4), (.36, s*.4), (.27, s*.97), (-.27, s*.97), r=.05), .14, "indigo", z=-.06, bevel=.045)
+    m.slab(disc(.62), .24, "steel", bevel=.07)
+    for a in (28, -28):
+        m.rod((.58*math.cos(math.radians(a)), .58*math.sin(math.radians(a)), 0), (.74*math.cos(math.radians(a)), .74*math.sin(math.radians(a)), 0), .07, shiny("steel", .5), .02)
+    ob = m.slab(disc(.52), .03, "white", z=.125, bevel=.01)
+    m.print(ob, [(disc(.52), "#22304F"), *[(rotated(rbox(-.018, .4, .018, .47, .01), a), "#FFFFFF") for a in range(0, 360, 30)],
+                 (stroke(arc(0, 0, .34, .34, 90, -140), .05), "#6FE0B0"), (stroke([(0, 0), (-.13, .13)], .06), "#FFFFFF"), (stroke([(0, 0), (.1, .27)], .045), "#FFFFFF"), (ell(0, 0, .045), "#F08A3C")])
 
 
 # ---------------------------------------------------------------- boxes, speakers and small things
 
 @symbol("appletv")
-def tv_box(c):
-    m = Gear(c, 0, -.02, 0, (0, 0, 0), 1).pose(("X", -52))
-    m.slab(rbox(-.84, -.84, .84, .84, .24), .44, BLACK, bevel=.07)
-    m.slab(poly((-.17, -.2), (-.17, .2), (.2, 0), r=.03), .02, paint("#6F7CA6"), z=.22, bevel=.006)
-    m.ball(.0, -.845, -.02, (.03, .015, .03), "white")
+def set_top_box(c):
+    m = Gear(c, 0, -.06, 0, (0, 0, 0), 1).pose(("Y", -18), ("X", 24))
+    m.box(0, 0, 0, 1.7, .46, 1.0, BLACK, .05)
+    ob = m.slab(rbox(-.36, -.12, .36, .12, .03), .02, "white", loc=(-.36, 0, .505), bevel=.005)
+    m.print(ob, [(rbox(-.36, -.12, .36, .12, .03), "#0E1626"), (text("12:30", 0, 0, .17, .56, bold=.008), "#6FE0B0")])
+    for x, k in ((.24, "white"), (.42, "white"), (.64, "red")):
+        m.slab(disc(.06), .05, k, loc=(x, 0, .5), bevel=.018)
+    for x in (-.62, .62):
+        m.box(x, -.26, .3, .2, .08, .2, T("#5A6488"), .02)
+    for s in (-1, 1):
+        m.rod((s*.1, .24, -.2), (s*.5, .84, -.2), .024, shiny("steel", .5)); m.ball(s*.5, .85, -.2, (.05, .05, .05), "red")
 
 
-@symbol("appletvremote")
-def remote(c):
-    m = Gear(c, 0, 0, 0, (4, -18, -20), 1)
-    m.slab(rbox(-.29, -.98, .29, .98, .16), .2, "steel", bevel=.06)
-    m.slab(disc(.215).difference(disc(.11)), .04, BLACK, loc=(0, .56, .1), bevel=.014)
-    m.slab(disc(.1), .04, BLACK, loc=(0, .56, .1), bevel=.014)
-    for x, y in ((-.11, .2), (.11, .2), (-.11, -.04), (-.11, -.28)):
-        m.slab(disc(.075), .04, BLACK, loc=(x, y, .1), bevel=.014)
-    m.slab(rbox(.035, -.355, .185, .035, .07), .04, BLACK, z=.1, bevel=.014)
+def mini_pc(c, h):
+    m = Gear(c, 0, -.02, 0, (0, 0, 0), 1).pose(("Y", -24), ("X", 26))
+    d = 1.24
+    m.box(0, 0, 0, d, h, d, T("#4E5B86"), .06)
+    n = int((h-.16)/.11)
+    for i in range(n):                                       # slits for air on the side
+        m.box(-d/2, h/2-.13-i*.11, 0, .02, .045, .8, BLACK, .01)
+    y = -h/2+.17
+    m.slab(disc(.075), .04, "white", loc=(.44, y, d/2), bevel=.015); m.slab(disc(.035), .03, "green", loc=(.44, y, d/2+.02), bevel=.01)
+    for x in (-.4, -.16):
+        m.box(x, y, d/2, .17, .08, .03, "blue", .012)
+    m.rod((.12, y, d/2-.02), (.12, y, d/2+.015), .035, BLACK)
+    for x in (-.46, .46):
+        m.box(x, -h/2-.03, .4, .16, .08, .16, BLACK, .02)
 
 
-@symbol("macstudio")
-def cube_computer(c):
-    m = Gear(c, 0, -.02, 0, (0, 0, 0), 1).pose(("X", -66))
-    m.slab(rbox(-.8, -.8, .8, .8, .26), .98, "steel", bevel=.07)
-    for x in (-.44, -.24):
-        m.box(x, -.805, -.28, .11, .02, .05, BLACK, .008)
-    m.box(.02, -.805, -.28, .22, .02, .035, BLACK, .008)
-    m.ball(.52, -.805, -.28, (.032, .018, .032), "green")
+symbol("macmini")(lambda c: mini_pc(c, .5))
+symbol("macstudio")(lambda c: mini_pc(c, 1.06))
 
 
-@symbol("macpro")
-def tower(c):
-    m = Gear(c, 0, 0, 0, (10, -26, 0), 1)
-    m.box(0, -.02, 0, .94, 1.5, 1.1, "steel", .1)
-    m.slab(rbox(-.38, -.68, .38, .66, .06), .02, BLACK, z=.555, bevel=.006)
-    m.slab(union(*[ell(-.27+i*.18+(j % 2)*.09, -.56+j*.156, .068) for j in range(8) for i in range(4 if j % 2 == 0 else 3)]), .02, paint("#B4BED6"), z=.57, bevel=.006)
-    for z in (-.4, .4):
-        m.tube([(x, y, z) for x, y in spline([(-.36, .72), (-.34, .9), (.34, .9), (.36, .72)], n=8)], .045, shiny("steel", .5))
-        for x in (-.36, .36):
-            m.rod((x, -.76, z), (x, -.9, z), .06, shiny("steel", .5))
+def cabinet(c, w, h, cones):
+    """A speaker of the kind that has stood on shelves for a hundred years."""
+    m = Gear(c, 0, 0, 0, (10, -20, 0), 1)
+    m.box(0, 0, -.1, 2*w, 2*h, .8, paint("#B4713A"), .06)
+    m.slab(rbox(-w+.07, -h+.07, w-.07, h-.07, .05), .04, BLACK, z=.3, bevel=.014)
+    for y, r in cones:
+        m.lathe([(r, 0), (r*.98, .05), (r*.84, .05), (r*.74, -.01), (r*.3, -.05), (.01, -.05)], "steel", (0, y, .32), (90, 0, 0), bevel=.01)
+        m.lathe([(r*.8, .03), (r*.34, -.02), (.01, -.02)], paint("#6B7598"), (0, y, .32), (90, 0, 0), bevel=.004)
+        m.ball(0, y, .33, (r*.3, r*.3, r*.16), BLACK)
 
 
-@symbol("homepod.mini")
-def round_speaker(c):
-    m = Gear(c, 0, 0, 0, (24, 0, 0), 1)
-    m.ball(0, 0, 0, (.84, .74, .84), paint("#6F7CA6"))
-    for y in np.arange(-.56, .5, .14):
-        m.ring(0, y, 0, .845*math.sqrt(1-(y/.75)**2), .016, paint("#8E9AC2"))
-    m.lathe([(.5, .575), (.48, .63), (.01, .66)], BLACK, bevel=.01)
-    m.lathe([(.32, .646), (.3, .662), (.01, .67)], paint("#8FD3FF"), bevel=.004)
+symbol("homepod")(lambda c: cabinet(c, .58, .92, ((-.32, .42), (.5, .24))))
+symbol("homepod.mini")(lambda c: cabinet(c, .62, .62, ((0, .46),)))
 
 
 @symbol("airtag")
-def finder_tag(c):
-    m = Gear(c, 0, 0, 0, (-8, 14, 0), 1)
-    m.slab(disc(.86), .2, "white", bevel=.09)
-    m.slab(disc(.64), .05, shiny("steel", .5), z=.1, bevel=.018)
-    m.slab(disc(.53), .05, "steel", z=.12, bevel=.02)
-    m.slab(moved(union(Polygon([*arc(0, .14, .2, .2, 200, -20), (0, -.28)]).buffer(.02)).difference(ell(0, .15, .075)), 0, -.0, 1.1), .05, paint("blue"), z=.15, bevel=.018)
+def key_finder(c):
+    """A fob for a bunch of keys that can be found again."""
+    m = Gear(c, 0, 0, 0, (6, -16, -12), 1)
+    m.slab(union(rbox(-.56, -.92, .56, .36, .24), rbox(-.24, .1, .24, .66, .2)).difference(ell(0, .48, .1)), .24, "orange", bevel=.08)
+    m.tube([(.24*math.cos(t), .7+.24*math.sin(t), .06*math.sin(t*2)) for t in np.linspace(0, math.tau, 50, endpoint=False)], .035, shiny("steel", .6), True)
+    pin = Polygon([*arc(0, .1, .26, .26, 205, -25), (0, -.4)]).buffer(.03).difference(ell(0, .1, .1))
+    m.slab(moved(pin, 0, -.24), .06, "white", z=.13, bevel=.022)
 
 
 @symbol("airpods.chargingcase", "airpods.chargingcase.wireless")
 def bud_case(c):
-    m = Gear(c, 0, 0, 0, (10, -10, 0), 1)
-    m.slab(rbox(-.8, -.66, .8, .16, .3), .5, "white", bevel=.12)
-    m.slab(union(rbox(-.8, .16, .8, .7, .3), rbox(-.8, .16, .8, .4, .1)), .5, "white", bevel=.12)
-    m.box(0, .16, .0, 1.5, .035, .5, "lavender", .01)
-    m.ball(0, -.12, .25, (.04, .04, .02), "green")
+    m = Gear(c, 0, 0, 0, (14, -14, 0), 1)
+    m.slab(rbox(-.92, -.54, .92, .04, .5).union(rbox(-.92, -.14, .92, .04, .02)), .6, "indigo", bevel=.14)
+    m.slab(rbox(-.92, .08, .92, .5, .4).union(rbox(-.92, .08, .92, .2, .02)), .6, "indigo", bevel=.12)
+    m.box(0, .06, 0, 1.76, .06, .52, BLACK, .01)
+    for i in range(4):
+        m.ball(-.27+i*.18, -.24, .3, (.045, .045, .025), "green" if i < 3 else "steel")
 
 
-# ---------------------------------------------------------------- signs
+# ---------------------------------------------------------------- what they do
+
+@symbol("airplay.video")
+def picture_sent(c):
+    side_waves(c, (.82, .97), "blue", 30, .055, 0)
+    draw(c, "📺", 0, 0, .72)
+
+
+@symbol("airplay.audio")
+def sound_sent(c):
+    side_waves(c, (.82, .97), "blue", 30, .055, 0)
+    draw(c, resolve("homepod"), 0, 0, .74)
+
+
+@symbol("livephoto")
+def moving_photo(c):
+    badged(c, "photo", "play")
+
+
+@symbol("faceid")
+def face_scan(c):
+    draw(c, "🙂", 0, 0, .68)
+    m = Model(c, 0, 0, .8)
+    m.slab(union(*[rotated(stroke([(.52, .9), (.9, .9), (.9, .52)], .14), a) for a in range(0, 360, 90)]), .14, paint("blue"), bevel=.05)
+
 
 @symbol("macwindow")
 def app_window(c):
