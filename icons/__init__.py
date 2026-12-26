@@ -188,8 +188,10 @@ LARGE = {n for n in DRAWN if DRAWN[n].__module__ in (files.__name__, apps.__name
 
 FLAGS = {"flag-" + "".join(chr(int(c, 16) - 0x1F1E6 + 97) for c in k.split("-")): k for k in REGISTRY
          if len(k.split("-")) == 2 and all(0x1F1E6 <= int(c, 16) <= 0x1F1FF for c in k.split("-"))}
+OWN = sorted({n for n in DRAWN if n.startswith("org.byo.") and not n.endswith("@small")} | {n for n in DRAWN if DRAWN[n].__module__ == licenses.__name__}
+             | {"web-browser-americas", "web-browser-asia-australia", "preferences-desktop-icons", "x-office-calendar-blank", "bluetooth"})      # names that no specification has
 CONTEXTS = {**{d: (c, sorted(ns + EXTRA.get(d, []))) for d, (c, ns) in SPEC.items()}, "intl": ("International", sorted(FLAGS)),
-            "byo": ("Applications", sorted(n for n in DRAWN if n.startswith(("byo-", "org.byo.")) and not n.endswith("@small")))}          # names of our own
+            "byo": ("Applications", OWN)}
 ICONS = {**{n: key(e) for n, e in SAME.items()}, **{n: n for n in DRAWN if not n.startswith("process-working") and not n.endswith("@small")}, **ALIAS, **FLAGS}
 
 

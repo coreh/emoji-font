@@ -35,6 +35,9 @@ def slot():
         time.sleep(.2 + random.random()*.3)
 
 
+AREA = None                                              # (half width, half height) of a drawing that leaves the rest of the canvas empty
+
+
 def setup():
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -121,6 +124,10 @@ def draw(k, blend, out_dir):
         (ROOT/"build/blend").mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/f"build/blend/{k}.blend"))
     png = out_dir/f"{k}.png"
+    if AREA:
+        r = s.render
+        r.use_border, r.use_crop_to_border = True, False
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (max(0, min(1, .5+k*a/2.14)) for a in AREA for k in (-1.02, 1.02))
     out = s.render.image_settings
     out.file_format, out.color_mode, out.color_depth = "PNG", "RGBA", "16"
     s.render.filepath = str(png)

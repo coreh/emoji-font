@@ -80,11 +80,11 @@ KINDS = {
     # the conditions of Creative Commons
     "cc-attribution": ("permissive", person),
     "cc-share-alike": ("strong", arrows_round),
-    "cc-noncommercial": ("restricted", lambda: struck(text("$", 0, 0, 1.0, bold=.01), .72, .14)),
+    "cc-noncommercial": ("restricted", lambda: union(text("$", 0, 0, .74, bold=.01), ring(.6, .1), stroke([(-.42, .42), (-.2, .2)], .1), stroke([(.2, -.2), (.42, -.42)], .1))),
     "cc-no-derivatives": ("restricted", lambda: union(rbox(-.42, .09, .42, .29, .04), rbox(-.42, -.29, .42, -.09, .04))),
 }
 for _n, (_k, _g) in KINDS.items():
-    icon("byo-license-"+_n)(lambda c, k=_k, g=_g: flat(c, [(g(), None)], k, ell(0, 0, .9)))
+    icon("license-"+_n)(lambda c, k=_k, g=_g: flat(c, [(g(), None)], k, ell(0, 0, .9)))
 
 
 # ---------------------------------------------------------------- licences
@@ -102,7 +102,9 @@ def feather():
 
 
 def squeezed():
-    return union(*[mirrored(g) if k else g for k in (0, 1) for g in (arrow([(-.78, 0), (-.28, 0)], .17, .46, .28),)], *[rbox(-.17, y-.05, .17, y+.05, .04) for y in (-.4, -.2, 0, .2, .4)])
+    """A block between two arrows that press on it."""
+    push = arrow([(-.8, 0), (-.56, 0)], .18, .52, .3)
+    return union(push, mirrored(push), rbox(-.15, -.5, .15, .5, .06))
 
 
 def crossed_page():
@@ -139,7 +141,7 @@ def lgpl():
 LICENSES = {
     "public": {"cc0": words("CC0"), "unlicense": crossed_page(), "wtfpl": words("WTF", "PL"), "0bsd": words("0BSD"), "mit-0": words("MIT-0"), "pddl": words("PDDL")},
     "permissive": {"mit": words("MIT"), "apache": feather(), "apache-2": union(moved(feather(), -.36, 0, .72), text("2", .5, .02, .78, bold=.02)), "bsd": words("BSD"), "bsd-2": words("BSD", "2"), "bsd-3": words("BSD", "3"),
-                   "isc": words("ISC"), "zlib": squeezed(), "bsl": arrow([(0, -.46), (0, .56)], .22, .74, .46), "unicode": words("U+"), "x11": words("X11"), "ncsa": words("NCSA"), "psf": words("PSF"),
+                   "isc": words("ISC"), "zlib": squeezed(), "bsl": arrow([(0, -.5), (0, .04)], .24, .84, .46), "unicode": words("U+"), "x11": words("X11"), "ncsa": words("NCSA"), "psf": words("PSF"),
                    "postgresql": words("PG", "SQL"), "artistic": paint_board(), "cc-by": words("CC", "BY")},
     "weak": {"lgpl": lgpl(), "lgpl-2-1": words("LGPL", "2.1"), "lgpl-3": words("LGPL", "3"), "mpl": words("MPL"), "epl": words("EPL"), "cddl": words("CDDL"), "ofl": words("Aa"), "ms-pl": words("MS", "PL")},
     "strong": {"gpl": words("GPL"), "gpl-2": words("GPL", "2"), "gpl-3": words("GPL", "3"), "agpl": agpl(), "agpl-3": words("AGPL", "3"), "gfdl": open_book(), "eupl": words("EUPL"), "osl": words("OSL"),
@@ -150,4 +152,4 @@ LICENSES = {
 }
 for _k, _all in LICENSES.items():
     for _n, _g in _all.items():
-        icon("byo-license-"+_n)(lambda c, k=_k, g=_g: flat(c, [(moved(g, 0, .02, 1), None)], k, BUTTON))
+        icon("license-"+_n)(lambda c, k=_k, g=_g: flat(c, [(moved(g, 0, .02, 1), None)], k, BUTTON))

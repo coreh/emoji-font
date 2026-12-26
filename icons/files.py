@@ -37,11 +37,12 @@ def archive(c, small):
     w, n, h = (.3, 5, .1) if small else (.2, 8, .04)
     ys = np.linspace(.8, -.04, n)
     teeth = [rbox(x-w*.56, y-h*.8, x+w*.56, y+h*.8, .015) for i, y in enumerate(ys) for x in ((-w*.34,) if i % 2 else (w*.34,))]
-    m = sheet_of(c, [(rbox(-w, -.12, w, .9, .001), BLUE)], small)
-    m.slab(union(*teeth), .05, shiny("steel", .5), z=.05, bevel=.014)
+    at = 0 if small else -.2                                 # clear of the folded corner
+    m = sheet_of(c, [(rbox(at-w, -.12, at+w, .9, .001), BLUE)], small)
+    m.slab(moved(union(*teeth), at), .05, shiny("steel", .5), z=.05, bevel=.014)
     k = 1.45 if small else 1.0
     pull = union(rbox(-.15*k, -.26*k, .15*k, .04, .06), rbox(-.09*k, -.6*k, .09*k, -.2*k, .06)).difference(ell(0, -.48*k, .04*k))
-    m.slab(pull, .1, shiny("gold", .5), z=Z, bevel=.035)
+    m.slab(moved(pull, at), .1, shiny("gold", .5), z=Z, bevel=.035)
 
 
 @kind("application-pdf")

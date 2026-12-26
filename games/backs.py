@@ -630,7 +630,7 @@ piece("back-island-2", CARD)(lambda c: island(c, True))
 
 # ---------------------------------------------------------------- the ace up the sleeve
 
-def sleeve(c, out=0.0):
+def sleeve(c, tone=0, out=0.0):
     from .faces import face
     X, Y = grid()
     a = np.arctan2(Y+.25, X+.15)
@@ -665,11 +665,12 @@ def sleeve(c, out=0.0):
     # palm and fingers behind the fan, the tips folding round its far edge, the thumb holding it down in front
     hold = dict(index=(-8, 4, 8, 8), middle=(-8, 4, 8, 0), ring=(-8, 4, 8, -8), pinky=(-8, 4, 8, -16),
                 thumb=((-.35, .35, .87), (.3, .8, .5), (.42, .9, -.05), 1.15))
-    c.hand("skin1", hold, *palm, .0, (0, 0, T-4), .56)
+    c.hand(f"skin{tone}", hold, *palm, .0, (0, 0, T-4), .56)
 
 
-piece("back-sleeve", CARD)(lambda c: sleeve(c))
-piece("back-sleeve-2", CARD)(lambda c: sleeve(c, .14))
+for _i, _tone in enumerate(("", "-light", "-medium-light", "-medium", "-medium-dark", "-dark")):
+    piece("back-sleeve"+_tone, CARD)(lambda c, i=_i: sleeve(c, i))
+    piece(f"back-sleeve{_tone}-2", CARD)(lambda c, i=_i: sleeve(c, i, .14))
 
 
 # ---------------------------------------------------------------- Spider

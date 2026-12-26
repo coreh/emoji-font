@@ -9,7 +9,7 @@ from icons import DRAWN as DESKTOP
 DRAWN = {}
 
 
-def picture(name):
+def drawing(name):
     def deco(fn):
         DRAWN[name] = fn
         return fn
@@ -18,7 +18,7 @@ def picture(name):
 
 def with_glass(name, what, s=.94):
     """Wine's own programs carry a glass of wine."""
-    @picture(name)
+    @drawing(name)
     def fn(c):
         base(c, DESKTOP.get(what, what) if isinstance(what, str) else what, s)
         draw(c, "🍷", .54, -.42, .56, .9)
@@ -39,7 +39,7 @@ with_glass("wine-mines", "💣")
 with_glass("wine-tests", lambda c: Model(c, 0, 0, 0, (-6, 10, 0), 1.1).slab(CHECK, .3, "green", bevel=.08))
 
 
-@picture("registry-blocks")
+@drawing("registry-blocks")
 def blocks(c):
     m = Gear(c, 0, 0, 0, (24, -34, 0), .86)
     for i in range(3):
@@ -53,19 +53,19 @@ def blocks(c):
 with_glass("wine-registry", blocks)
 
 
-@picture("wine-text")
+@drawing("wine-text")
 def text_document(c):
     base(c, lambda c: page(c, [(text("A", -.26, .24, .56), "#2F6FDC"), (union(*[rbox(x, y-.04, .5, y+.04, .03) for x, y in ((.1, .22), (.1, .04), (-.5, -.16), (-.5, -.34), (-.5, -.52))]), "#98A4C6")]))
     draw(c, "🍷", .54, -.42, .56, .9)
 
 
-@picture("net-drive")
+@drawing("net-drive")
 def net_drive(c):
     draw(c, lambda c: drive(c, 0), -.02, .2, .94)
     draw(c, "🌐", .4, -.42, .5, .9)
 
 
-@picture("net-drive-lost")
+@drawing("net-drive-lost")
 def net_drive_lost(c):
     net_drive(c)
     badge(c, MARKS_CROSS, "red", x=.6, y=-.62, r=.3, z=1.6)
@@ -74,18 +74,18 @@ def net_drive_lost(c):
 MARKS_CROSS = union(*[rotated(rbox(-.56, -.13, .56, .13, .05), a) for a in (45, -45)])
 
 
-@picture("window")
+@drawing("window")
 def plain_window(c):
     window(c)
 
 
-@picture("confirm-delete")
+@drawing("confirm-delete")
 def confirm(c):
     base(c, DESKTOP["user-trash"])
     badge(c, MARKS_CROSS, "red")
 
 
-@picture("rename")
+@drawing("rename")
 def rename(c):
     m = Model(c, 0, 0, 0, (-7, 9, 0), 1.03)
     m.slab(rbox(-.94, -.36, .94, .36, .1), .22, "white", bevel=.06)
@@ -94,19 +94,19 @@ def rename(c):
     m.slab(union(rbox(.31, -.62, .41, .62, .02), rbox(.19, .56, .53, .66, .03), rbox(.19, -.66, .53, -.56, .03)), .12, T(DARK), z=.2, bevel=.03)
 
 
-@picture("sleep")
+@drawing("sleep")
 def sleep(c):
     sign(c, [], "blue", shape=disc(.9))
     moon = ell(-.06, 0, .56).difference(ell(.2, .16, .46))
     Model(c, 0, 0, .15, (-7, 9, 0), 1.07).slab(moon.buffer(-.02).buffer(.02), .12, "sun", bevel=.04)
 
 
-@picture("menu")
+@drawing("menu")
 def menu(c):
     sign(c, union(*[rbox(-.5, y-.09, .5, y+.09, .06) for y in (.34, 0, -.34)]), "blue")
 
 
-@picture("move")
+@drawing("move")
 def move(c):
     page_behind(c)
     arrow_out(c, RIGHT, "blue", .42, -.4, .62, 1.0)
@@ -116,7 +116,7 @@ def page_behind(c):
     draw(c, page, -.16, .06, .9)
 
 
-@picture("defragment")
+@drawing("defragment")
 def defragment(c):
     base(c, lambda c: drive(c, 0))
     m = Model(c, .5, -.46, .9, (-6, 9, 0), .46)
@@ -124,7 +124,7 @@ def defragment(c):
         m.box((i % 3-1)*.62, (1-i//3)*.62, 0, .54, .54, .3, paint(k), .06)
 
 
-@picture("check-disk")
+@drawing("check-disk")
 def check_disk(c):
     base(c, lambda c: drive(c, 0)); badge(c, TICK, "green")
 
@@ -132,81 +132,81 @@ def check_disk(c):
 TICK = CHECK
 
 
-@picture("backup")
+@drawing("backup")
 def backup(c):
     base(c, lambda c: drive(c, 0)); badge(c, moved(DOWN, 0, 0, 1.05))
 
 
-@picture("test-page")
+@drawing("test-page")
 def fax_default(c):
     base(c, "📠"); badge(c, TICK, "green")
 
 
-@picture("fax-network")
+@drawing("fax-network")
 def fax_network(c):
     base(c, "📠"); draw(c, "🌐", .48, -.44, .46, .9)
 
 
-@picture("printer-add")
+@drawing("printer-add")
 def printer_add(c):
     base(c, "🖨️"); badge(c, PLUS)
 
 
-@picture("printer-network")
+@drawing("printer-network")
 def printer_network(c):
     base(c, "🖨️"); draw(c, "🌐", .48, -.44, .46, .9)
 
 
-@picture("printer-file")
+@drawing("printer-file")
 def printer_file(c):
     base(c, "🖨️"); draw(c, "💾", .5, -.44, .44, .9)
 
 
-@picture("library")
+@drawing("library")
 def library(c):
     base(c, page); draw(c, "⚙️", .46, -.44, .54, .8)
 
 
-@picture("batch")
+@drawing("batch")
 def batch(c):
     draw(c, lambda c: window(c), -.06, .06, .94); draw(c, "⚙️", .46, -.42, .56, .7)
 
 
-@picture("folder-network-connections")
+@drawing("folder-network-connections")
 def net_folder(c):
     base(c, shut_folder, .94); draw(c, DESKTOP["network-workgroup"], .42, -.36, .56, .8)
 
 
 for _i in (1, 2, 3):
-    @picture(f"page-{_i}")
+    @drawing(f"page-{_i}")
     def numbered(c, n=str(_i)):
         page(c, [(text(n, 0, -.06, .9), "#2F6FDC")])
 
 
-@picture("portrait")
+@drawing("portrait")
 def portrait(c):
     page(c, [(text("A", 0, -.06, .9), "#2F6FDC")])
 
 
-@picture("landscape")
+@drawing("landscape")
 def landscape(c):
     m = Gear(c, 0, 0, 0, (0, 0, 0), 1)
     ob = m.slab(rbox(-.92, -.66, .92, .66, .03), .04, "white", bevel=.01)
     m.print(ob, [(text("A", 0, 0, .8), "#2F6FDC")], (-.92, -.66, .92, .66))
 
 
-@picture("value-text")
+@drawing("value-text")
 def value_text(c):
     sign(c, text("ab", 0, 0, 1.2, 1.4), "blue")
 
 
-@picture("value-binary")
+@drawing("value-binary")
 def value_binary(c):
     sign(c, union(text("01", 0, .36, .66, 1.2), text("10", 0, -.36, .66, 1.2)), "blue")
 
 
 for _k in ("CD", "CD-R", "CD-RW", "DVD", "DVD-R", "DVD-RW", "DVD-RAM"):
-    @picture("disc-"+_k.lower())
+    @drawing("disc-"+_k.lower())
     def labelled_disc(c, label=_k):
         draw(c, "💿", 0, .06)
         m = Model(c, 0, -.62, 1.4, (-6, 9, 0), 1)
@@ -215,7 +215,7 @@ for _k in ("CD", "CD-R", "CD-RW", "DVD", "DVD-R", "DVD-RW", "DVD-RAM"):
 
 
 def plus_badge(name, what, mark, color="blue"):
-    picture(name)(lambda c: (base(c, DESKTOP.get(what, what)), badge(c, mark, color)))
+    drawing(name)(lambda c: (base(c, DESKTOP.get(what, what)), badge(c, mark, color)))
 
 
 plus_badge("disc-erase", "💿", MARKS_CROSS, "red")
@@ -224,27 +224,27 @@ plus_badge("upload", "🌍", UP)
 plus_badge("picture-upload", "🖼️", UP)
 
 
-@picture("disc-burn")
+@drawing("disc-burn")
 def burn(c):
     base(c, "💿"); draw(c, "🔥", .5, -.4, .56, .9)
 
 
-@picture("picture-print")
+@drawing("picture-print")
 def print_photo(c):
     base(c, "🖨️"); draw(c, "🖼️", .48, -.44, .48, .9)
 
 
-@picture("search-window")
+@drawing("search-window")
 def search_window(c):
     draw(c, lambda c: window(c), -.06, .06, .94); draw(c, "🔍", .46, -.42, .56, .7)
 
 
-@picture("search-page")
+@drawing("search-page")
 def search_page(c):
     base(c, page); draw(c, "🔍", .46, -.42, .56, .8)
 
 
-@picture("search-computer")
+@drawing("search-computer")
 def search_computer(c):
     base(c, "🖥️"); draw(c, "🔍", .5, -.42, .56, .9)
 
@@ -431,3 +431,6 @@ SHELL = {k: v for k, v in (line.split() for line in """
     IDI_SHELL_SYSTEM_SEARCH         search-computer
     IDI_SHELL_SEARCH_DIRECTORY      folder-saved-search
 """.splitlines() if line.strip())}
+
+
+from .dlls import LIBRARIES                           # noqa: E402,F401  (its drawings register themselves)

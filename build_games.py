@@ -154,6 +154,7 @@ def main():
         render.RUNS_OFF |= {n for n in a.names if AREA[n]}      # these fill the frame on purpose
         bad = 0
         for n in a.names:
+            render.AREA = AREA[n] and AREA[n][:2]
             lines.SHADOW = 0 if AREA[n] or n.startswith("jester") else .34
             canvas.outline.__defaults__ = (.0045 if n.startswith("back-") else .0075,)       # fine lines for fine detail
             bad |= work([n], Path(a.worker), DRAWN)
@@ -164,8 +165,10 @@ def main():
             names = a.names or list(DRAWN)
             whole = [n for n in names if AREA[n] == CARD]        # cards may be shown large on fine screens
             os.environ["EMOJI_SIZE"] = "2048"
+            os.environ.setdefault("EMOJI_SAMPLES", "12")
             bad = render_all(whole, False, a.j, "games", __file__)
             os.environ["EMOJI_SIZE"] = "1024"
+            os.environ["EMOJI_SAMPLES"] = "24"
             sys.exit(bad | render_all([n for n in names if n not in whole], False, a.j, "games", __file__))
         sys.exit(render_all(a.names or list(DRAWN), True, a.j, "games", __file__))
     assemble(ROOT/"dist/games")

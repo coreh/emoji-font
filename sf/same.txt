@@ -57,7 +57,7 @@
 ⛅ cloud.sun
 🧥 coat
 🪮 comb
-🖱️ computermouse
+🖱️ computermouse magicmouse
 💳 creditcard
 🚚 truck.box box.truck
 🎭 theatermasks
@@ -289,4 +289,9 @@ document-new doc.badge.plus document.badge.plus
 🎤 music.microphone
 ✈️ airplane.up.right airplane.up.forward
 x-office-spreadsheet table
-⌚ applewatch
+⌚ applewatch watch.analog
+🎥 video
+🥽 vision.pro
+🫆 touchid
+📜 applescript
+🧭 safari

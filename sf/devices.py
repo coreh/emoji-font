@@ -1000,6 +1000,6 @@ def room_speaker(c):
     for i in range(9):                                       # rows of the cloth
         y = -.7+i*.16
         r = float(np.interp(y, (-.86, -.76, -.3, .24, .68, .78), (.44, .62, .76, .76, .62, .44)))
-        m.torus((0, y, 0), r, .017, paint("#8E9AC2"), (90, 0, 0))
+        m.ring(0, y, 0, r, .017, paint("#8E9AC2"), (90, 0, 0))
     m.lathe([(.44, .765), (.44, .8), (.01, .81)], BLACKISH, bevel=.01)
-    m.lathe([(.3, .8), (.3, .815), (.01, .82)], glow("#8FD3FF", 1.2), bevel=.004)
+    m.lathe([(.3, .8), (.3, .815), (.01, .82)], paint("#8FD3FF"), bevel=.004)

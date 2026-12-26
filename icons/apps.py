@@ -50,7 +50,7 @@ def web(c, lon, small, r=.9, tilt=14, hub=64):
     m.ball(*at(0, 0), (.05 if small else .03), silk)
 
 
-for _name, _lon in (("web-browser", 17), ("byo-web-browser-americas", -84), ("byo-web-browser-asia-australia", 118)):
+for _name, _lon in (("web-browser", 17), ("web-browser-americas", -84), ("web-browser-asia-australia", 118)):
     both(_name)(lambda c, small, lon=_lon: web(c, lon, small))
 
 
@@ -60,7 +60,7 @@ def loupe(c, x=.4, y=-.4, s=.62, z=.9):
     draw(c, "🔍", x, y, s, z)
 
 
-@both("byo-preferences-desktop-icons")
+@both("preferences-desktop-icons")
 def icon_browser(c, small):
     for x, y, what in ((-.47, .47, "❤️"), (.47, .47, "🎵"), (-.47, -.47, "⭐"), (.47, -.47, "📷")):
         if small or what != "📷":
@@ -154,4 +154,10 @@ def characters(c, small):
         m.slab(text(ch, x, y+(.0 if small else .02), .6 if small else .48, .66 if small else .54, bold=.012), .09, paint(k), z=.13, bevel=.03)
 
 
-icon("byo-x-office-calendar-blank")(lambda c: calendar(c, blank=True))
+icon("x-office-calendar-blank")(lambda c: calendar(c, blank=True))
+
+
+@icon("bluetooth")
+def rune(c):
+    """The two runes in one, which are the sign of Bluetooth: SF Symbols has no name for it."""
+    sign(c, stroke([(-.32, .3), (.31, -.29), (0, -.6), (0, .6), (.31, .29), (-.32, -.3)], .14), "blue", shape=rbox(-.62, -.92, .62, .92, .6))

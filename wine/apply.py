@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Puts the Nudge icons into a Wine source tree, before Wine is built:   python3 apply.py path/to/wine
 
-Replaces .ico files that exist there and points icons of shell32 to added ones. Running it twice changes nothing more; `git checkout .` undoes it.
+Replaces .ico files that exist there, points icons of shell32 to added ones, and adds pifmgr.dll, moricons.dll and imageres.dll,
+which hold nothing but icons and which Wine doesn't have. Running it twice changes nothing more; `git checkout .` undoes it.
 """
 import re
 import shutil
@@ -12,12 +13,55 @@ HERE = Path(__file__).resolve().parent/"files"
 SHELL = {}
 
 
+LIBRARIES = "imageres", "moricons", "pifmgr"
+
+
+def insert(text, line, like):
+    """Add a line where it belongs in the alphabet, among the lines that match a pattern."""
+    if re.search(rf"(?m)^{re.escape(line)}$", text):
+        return text
+    before = [m for m in re.finditer(rf"(?m)^{like}$", text) if m[0] < line]
+    if not before:
+        sys.exit(f"don't know where to put {line!r}: this Wine is too different")
+    at = before[-1].end()
+    return text[:at]+"\n"+line+text[at:]
+
+
+def libraries(wine):
+    """Add the source of the DLLs, and their names to configure."""
+    files = {n: (wine/n).read_bytes().decode("utf8") for n in ("configure.ac", "configure") if (wine/n).exists()}
+    added = []
+    for name in LIBRARIES:
+        to = wine/"dlls"/name
+        if to.exists() and "Nudge" not in ((to/f"{name}.rc").read_text(errors="replace") if (to/f"{name}.rc").exists() else ""):
+            print(f"this Wine has its own {name}.dll, which stays")
+            continue
+        if to.exists():
+            shutil.rmtree(to)
+        shutil.copytree(HERE/"dlls"/name, to)
+        added.append(name)
+        if "configure.ac" in files:
+            files["configure.ac"] = insert(files["configure.ac"], f"WINE_CONFIG_MAKEFILE(dlls/{name})", r"WINE_CONFIG_MAKEFILE\(dlls/[^/\n]+\)")
+        if "configure" in files:
+            line = f"wine_fn_config_makefile dlls/{name} enable_{name}"
+            text = insert(files["configure"], line, r"wine_fn_config_makefile dlls/[^/\n]+ enable_\w+")
+            if f"\nenable_{name}\n" not in text:              # the list of options has the same order
+                rows = re.findall(r"(?m)^wine_fn_config_makefile dlls/[^/\n]+ (enable_\w+)$", text)
+                neighbour = rows[rows.index(f"enable_{name}")-1]
+                text = text.replace(f"\n{neighbour}\n", f"\n{neighbour}\nenable_{name}\n", 1)
+            files["configure"] = text
+    for n, text in files.items():
+        (wine/n).write_bytes(text.encode("utf8"))
+    return added
+
+
 def main():
     if len(sys.argv) != 2 or not (rc := Path(sys.argv[1])/"dlls/shell32/shell32.rc").exists():
         sys.exit(__doc__)
     wine, done = Path(sys.argv[1]), 0
     text = rc.read_bytes().decode("utf8")
-    for src in sorted(HERE.rglob("*.ico")):
+    added = libraries(wine)
+    for src in sorted(p for p in HERE.rglob("*.ico") if p.parent.name not in LIBRARIES):
         to = wine/src.relative_to(HERE)
         if to.exists() or src.name.startswith("nudge_"):
             shutil.copyfile(src, to); done += 1
@@ -32,7 +76,7 @@ def main():
         if not n:
             print(f"this Wine has no {name}")
     rc.write_bytes(text.encode("utf8"))
-    print(f"{done} icon files, {count} icons of shell32 with a picture of their own")
+    print(f"{done} icon files, {count} icons of shell32 with a picture of their own, new: {', '.join(added) or 'no DLLs'}")
 
 
 if __name__ == "__main__":

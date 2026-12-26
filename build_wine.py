@@ -34,13 +34,13 @@ def sizes(path):
 
 def source(name):
     import icons, sf
-    from emoji import REGISTRY
+    from emoji import key
     from wine import DRAWN
     if name.startswith("sf:"):
         k = sf.picture(name[3:])
         places = ("symbols", "icons", "png")
     else:
-        k = name if name in DRAWN else icons.ICONS[name]
+        k = name if name in DRAWN else icons.ICONS.get(name) or key(name)
         places = ("wine",) if name in DRAWN else ("icons", "png")
     for d in places:
         if (p := ROOT/"build"/d/f"{k}.png").exists():
@@ -91,8 +91,40 @@ def ico(images):
     return struct.pack("<3H", 0, 1, len(images))+b"".join(entries)+b"".join(data)
 
 
+ABOUT = {"pifmgr": "Icons for DOS programs", "moricons": "More icons for DOS programs", "imageres": "Windows icons"}
+
+
+def library(dest, name, icons):
+    """Source of a DLL with nothing but icons."""
+    import unicodedata
+    here = dest/"files/dlls"/name
+    here.mkdir(parents=True)
+
+    def file(what):
+        if any(ord(ch) > 127 for ch in what):
+            what = unicodedata.name(what[0])
+        return "".join(ch if ch.isalnum() else "_" for ch in what.split(":")[-1].lower()) + ".ico"
+    for what in set(icons.values()):
+        (here/file(what)).write_bytes(ico([picture(what, s, s) for s in MANY]))
+    if len({file(w) for w in icons.values()}) != len(set(icons.values())):
+        raise ValueError(f"two pictures of {name} have the same file name")
+    (here/"Makefile.in").write_text(f"MODULE    = {name}.dll\nEXTRADLLFLAGS = -Wb,--data-only\n\nSOURCES = \\\n\t{name}.rc\n")
+    rows, seen = [], set()
+    for i, what in sorted(icons.items()):
+        f = file(what)
+        rows.append(("" if f in seen else f"/* @makedep: {f} */\n") + f"{i} ICON {f}\n"); seen.add(f)
+    (here/f"{name}.rc").write_text(f"""/* {ABOUT[name]}. Part of the Nudge icons, https://github.com/coreh/emoji-font */
+
+#define WINE_FILEDESCRIPTION_STR "Wine {ABOUT[name].lower().replace('dos', 'DOS').replace('windows', 'Windows')}"
+#define WINE_FILENAME_STR "{name}.dll"
+
+#include "wine/wine_common_ver.rc"
+
+""" + "\n".join(rows))
+
+
 def assemble(dest):
-    from wine import ICONS, SHELL
+    from wine import ICONS, LIBRARIES, SHELL
     if dest.exists():
         shutil.rmtree(dest)
     own = {f"dlls/shell32/resources/nudge_{v.split(':')[-1].replace('-', '_').replace('.', '_')}.ico": v for v in SHELL.values()}
@@ -101,10 +133,12 @@ def assemble(dest):
         to.parent.mkdir(parents=True, exist_ok=True)
         dims = [(76, 24)] if name.startswith("pages:") else [(s, s) for s in sizes(path)]
         to.write_bytes(ico([picture(name, *d) for d in dims]))
+    for name, icons in LIBRARIES.items():
+        library(dest, name, icons)
     table = {k: next(Path(p).name for p, v in own.items() if v == w) for k, w in SHELL.items()}
     (dest/"apply.py").write_text((ROOT/"wine/apply.py").read_text().replace("SHELL = {}", "SHELL = {\n"+"".join(f"    {k!r}: {v!r},\n" for k, v in table.items())+"}"))
     licences(dest)
-    print(f"{len(ICONS)} files, {len(own)} more for {len(SHELL)} icons of shell32 in {dest}")
+    print(f"{len(ICONS)} files, {len(own)} more for {len(SHELL)} icons of shell32, and {', '.join(f"{n}.dll with {len(i)}" for n, i in LIBRARIES.items())} in {dest}")
 
 
 def main():

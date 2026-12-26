@@ -242,7 +242,6 @@ put("textformat.superscript", lambda: union(text("A", -.2, -.14, .9), text("1", 
 put("textformat.subscript", lambda: union(text("A", -.2, .14, .9), text("1", .5, -.42, .46)))
 def fan(n): return union(ell(0, -.44, .16), *[stroke(arc(0, -.44, r, r, 45, 135), .19) for r in (.44, .78, 1.1)[:n]])
 put("wifi", lambda: moved(fan(3), 0, .0, .92))
-put("bluetooth", lambda: stroke([(-.4, .37), (.38, -.36), (0, -.76), (0, .76), (.38, .36), (-.4, -.37)], .17))
 put("dot.radiowaves.left.and.right radiowaves.left.and.right", lambda: union(ell(0, 0, .16), *[stroke(arc(0, 0, r, r, a-42, a+42), .15) for r in (.4, .68) for a in (0, 180)]))
 put("dot.radiowaves.right dot.radiowaves.forward", lambda: union(ell(-.62, 0, .13), *[stroke(arc(-.62, 0, r, r, -42, 42), .17) for r in (.42, .78, 1.14)]))
 put("cellularbars chart.bar", lambda: union(*[rbox(-.62+i*.34, -.54, -.38+i*.34, -.2+i*.25, .05) for i in range(4)]))
