@@ -145,13 +145,13 @@ symbol("macstudio")(lambda c: mini_pc(c, 1.06))
 
 
 def cabinet(c, w, h, cones):
-    """A speaker of the kind that has stood on shelves for a hundred years."""
+    """A speaker for the shelf."""
     m = Gear(c, 0, 0, 0, (10, -20, 0), 1)
-    m.box(0, 0, -.1, 2*w, 2*h, .8, paint("#B4713A"), .06)
-    m.slab(rbox(-w+.07, -h+.07, w-.07, h-.07, .05), .04, BLACK, z=.3, bevel=.014)
+    m.box(0, 0, -.1, 2*w, 2*h, .8, "lavender", .14)
+    m.slab(rbox(-w+.08, -h+.08, w-.08, h-.08, .12), .04, BLACK, z=.3, bevel=.014)
     for y, r in cones:
         m.lathe([(r, 0), (r*.98, .05), (r*.84, .05), (r*.74, -.01), (r*.3, -.05), (.01, -.05)], "steel", (0, y, .32), (90, 0, 0), bevel=.01)
-        m.lathe([(r*.8, .03), (r*.34, -.02), (.01, -.02)], paint("#6B7598"), (0, y, .32), (90, 0, 0), bevel=.004)
+        m.lathe([(r*.8, .03), (r*.34, -.02), (.01, -.02)], paint("blue"), (0, y, .32), (90, 0, 0), bevel=.004)
         m.ball(0, y, .33, (r*.3, r*.3, r*.16), BLACK)
 
 
