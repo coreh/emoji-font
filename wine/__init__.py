@@ -36,7 +36,7 @@ with_glass("wine-monitor", "utilities-system-monitor")
 with_glass("wine-settings", "🛠️")
 with_glass("wine-files", "🗄️")
 with_glass("wine-mines", "💣")
-with_glass("wine-tests", lambda c: Model(c, 0, 0, 0, (-6, 10, 0), 1.1).slab(HOOK, .3, "green", bevel=.08))
+with_glass("wine-tests", lambda c: Model(c, 0, 0, 0, (-6, 10, 0), 1.1).slab(CHECK, .3, "green", bevel=.08))
 
 
 @picture("registry-blocks")
@@ -55,7 +55,7 @@ with_glass("wine-registry", blocks)
 
 @picture("wine-text")
 def text_document(c):
-    base(c, lambda c: page(c, [(text("A", -.26, .34, .62), "#2F6FDC"), (union(rbox(.12, .4, .5, .48, .03), rbox(.12, .2, .5, .28, .03), *[rbox(-.5, y-.04, .5, y+.04, .03) for y in (-.06, -.26, -.46)]), "#98A4C6")]))
+    base(c, lambda c: page(c, [(text("A", -.26, .24, .56), "#2F6FDC"), (union(*[rbox(x, y-.04, .5, y+.04, .03) for x, y in ((.1, .22), (.1, .04), (-.5, -.16), (-.5, -.34), (-.5, -.52))]), "#98A4C6")]))
     draw(c, "🍷", .54, -.42, .56, .9)
 
 
@@ -126,10 +126,10 @@ def defragment(c):
 
 @picture("check-disk")
 def check_disk(c):
-    base(c, lambda c: drive(c, 0)); badge(c, HOOK_SMALL, "green")
+    base(c, lambda c: drive(c, 0)); badge(c, TICK, "green")
 
 
-HOOK_SMALL = moved(HOOK, 0, 0, .8)
+TICK = CHECK
 
 
 @picture("backup")
@@ -139,7 +139,7 @@ def backup(c):
 
 @picture("test-page")
 def fax_default(c):
-    base(c, "📠"); badge(c, HOOK_SMALL, "green")
+    base(c, "📠"); badge(c, TICK, "green")
 
 
 @picture("fax-network")
@@ -197,7 +197,7 @@ def landscape(c):
 
 @picture("value-text")
 def value_text(c):
-    sign(c, text("ab", 0, 0, 1.2, 1.4), "red")
+    sign(c, text("ab", 0, 0, 1.2, 1.4), "blue")
 
 
 @picture("value-binary")

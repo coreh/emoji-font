@@ -67,12 +67,12 @@ def picture(name, w, h):
 
 
 def ico(images):
-    """An .ico file: bitmaps up to 128 pixels, which everything can read, and PNG for 256."""
+    """An .ico file: bitmaps up to 64 pixels, which everything can read, and PNG above."""
     entries, data = [], []
     at = 6+16*len(images)
     for im in images:
         w, h = im.size
-        if w == 256:
+        if w >= 128:
             f = io.BytesIO(); im.save(f, "PNG", optimize=True); b = f.getvalue()
         else:
             r, g, bl, a = im.transpose(1).split()
