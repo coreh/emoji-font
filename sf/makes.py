@@ -10,7 +10,7 @@ from .gadgets import *
 
 BLACK = T(DARK)
 GENERAL = [(r"\.gen\d(?=\.|$)", ""), (r"\bipodtouch", "ipod.touch"), (r"\bipodshuffle", "ipod.shuffle"), (r"\bhomepodmini", "homepod.mini"), (r"\bairpodspro|\bairpods\.pro", "airpods"),
-           (r"\bairpodsmax|\bairpods\.max", "headphones.over.ear"), (r"^airpods?\.(left|right)", r"earbuds.stemless.\1"), (r"^airpods$|^earpods$", "earbuds.stemless"), (r"\bappletvremote", "av.remote"), (r"\bmacpro(?!\.server)", "pc"),
+           (r"\bairpodsmax|\bairpods\.max", "headphones.over.ear"), (r"^airpods?\.(left|right)", r"earbuds.stemless.\1"), (r"^earpods$", "airpods"), (r"\bappletvremote", "av.remote"), (r"\bmacpro(?!\.server)", "pc"),
            (r"\bairplay(audio|video)", r"airplay.\1"), (r"\bvisionpro", "vision.pro"), (r"\bmacbook", "laptopcomputer"), (r"\bicloud", "cloud"), (r"\bmessage", "bubble.left"),
            (r"^(?:lock\.shield|xserve)(\.raid)?$", "server.rack"), (r"^macpro\.server", "server.rack"), (r"^airport\.ex.*", "wifi.router"), (r"ckeckmark", "checkmark")]
 
@@ -41,7 +41,7 @@ def slate(c, w, h, r, s=1.0):
     ob = m.slab(pic, .02, "white", z=.085, bevel=.006)
     hill = lambda pts: Polygon([*spline(pts), (1.2, -1.2), (-1.2, -1.2)]).intersection(pic)
     m.print(ob, [(pic, "#7FC8F6"), (hill([(-w, -.1*h), (-.3*w, .12*h), (.3*w, -.12*h), (w, .08*h)]), "#4C9BE0"), (hill([(-w, -.42*h), (0, -.2*h), (w, -.5*h)]), "#5DB45A"),
-                 (text("12:30", 0, h*.5, .34, 1.7*w-.24, bold=.01), "#FFFFFF")])
+                 (text("12:30", 0, h*.44, min(.34, h*.5), 1.7*w-.24, bold=.01), "#FFFFFF")])
     m.box(w+.005, h*.4, 0, .05, .26, .07, T("#5A6488"), .02)
 
 
@@ -102,7 +102,7 @@ def wrist_watch(c):
         m.slab(poly((-.36, s*.4), (.36, s*.4), (.27, s*.97), (-.27, s*.97), r=.05), .14, "indigo", z=-.06, bevel=.045)
     m.slab(disc(.62), .24, "steel", bevel=.07)
     for a in (28, -28):
-        m.rod((.58*math.cos(math.radians(a)), .58*math.sin(math.radians(a)), 0), (.74*math.cos(math.radians(a)), .74*math.sin(math.radians(a)), 0), .07, shiny("steel", .5), .02)
+        m.ball(.68*math.cos(math.radians(a)), .68*math.sin(math.radians(a)), 0, (.085, .085, .075), shiny("steel", .5))
     ob = m.slab(disc(.52), .03, "white", z=.125, bevel=.01)
     m.print(ob, [(disc(.52), "#22304F"), *[(rotated(rbox(-.018, .4, .018, .47, .01), a), "#FFFFFF") for a in range(0, 360, 30)],
                  (stroke(arc(0, 0, .34, .34, 90, -140), .05), "#6FE0B0"), (stroke([(0, 0), (-.13, .13)], .06), "#FFFFFF"), (stroke([(0, 0), (.1, .27)], .045), "#FFFFFF"), (ell(0, 0, .045), "#F08A3C")])
@@ -159,6 +159,13 @@ symbol("homepod")(lambda c: cabinet(c, .58, .92, ((-.32, .42), (.5, .24))))
 symbol("homepod.mini")(lambda c: cabinet(c, .62, .62, ((0, .46),)))
 
 
+@symbol("airpods")
+def two_buds(c):
+    from .life import earbud
+    for k in (-1, 1):
+        earbud(c, k, -k*.5, -.03*k, .6, "ball")
+
+
 @symbol("airtag")
 def key_finder(c):
     """A fob for a bunch of keys that can be found again."""
@@ -172,9 +179,9 @@ def key_finder(c):
 @symbol("airpods.chargingcase", "airpods.chargingcase.wireless")
 def bud_case(c):
     m = Gear(c, 0, 0, 0, (14, -14, 0), 1)
-    m.slab(rbox(-.92, -.54, .92, .04, .5).union(rbox(-.92, -.14, .92, .04, .02)), .6, "indigo", bevel=.14)
-    m.slab(rbox(-.92, .08, .92, .5, .4).union(rbox(-.92, .08, .92, .2, .02)), .6, "indigo", bevel=.12)
-    m.box(0, .06, 0, 1.76, .06, .52, BLACK, .01)
+    m.slab(union(rbox(-.92, -.56, .92, .06, .28), rbox(-.92, -.12, .92, .06, .02)), .6, "indigo", bevel=.1)
+    m.slab(union(rbox(-.92, .12, .92, .56, .2), rbox(-.92, .12, .92, .3, .02)), .6, "indigo", bevel=.1)
+    m.box(0, .09, 0, 1.7, .1, .46, BLACK, .01)
     for i in range(4):
         m.ball(-.27+i*.18, -.24, .3, (.045, .045, .025), "green" if i < 3 else "steel")
 

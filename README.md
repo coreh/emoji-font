@@ -71,8 +71,8 @@ The cards have a linen finish, which can be seen from about 768 px.
 
 ## Crayons
 
-`dist/NudgeCrayons.tar.xz` has a wax crayon for a colour picker at eight stages of wear, `crayon-0` (new) to `crayon-7` (a stub), 128 to 1024 px high. All
-stand on the same floor, at the same scale. They are red so that a shader can give them any colour; the dark bands on the paper stay:
+`dist/NudgeCrayons.tar.xz` has a wax crayon for a colour picker at ten stages of wear, `crayon-0` (new) to `crayon-9` (blunt, with torn paper), 128 to 1024 px
+high. The wear is all at the top, for crayons that stand in rows. All stand on the same floor, at the same scale. They are red so that a shader can give them any colour; the dark bands on the paper stay:
 
     mix(tex.ggg, tex.rrr, color.rgb)      // the alpha stays as it is
 
@@ -85,6 +85,9 @@ repeats, and three DLLs Wine doesn't have: `pifmgr.dll` and `moricons.dll`, in t
 `imageres.dll` with the 19 icon numbers whose meaning is known.
 
     python3 apply.py path/to/wine            # then build Wine as usual; git checkout undoes it
+
+For a Wine that is installed already, `by-number/` has the same icons by module and number, such as `shell32.dll/4.ico`. Numbers that share a picture
+share a file: `by-number/numbers.json` says which.
 
     .venv/bin/python build_wine.py --render -j 4 && .venv/bin/python build_wine.py
 

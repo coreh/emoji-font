@@ -161,3 +161,179 @@ icon("x-office-calendar-blank")(lambda c: calendar(c, blank=True))
 def rune(c):
     """The two runes in one, which are the sign of Bluetooth: SF Symbols has no name for it."""
     sign(c, stroke([(-.32, .3), (.31, -.29), (0, -.6), (0, .6), (.31, .29), (-.32, -.3)], .14), "blue", shape=rbox(-.62, -.92, .62, .92, .6))
+
+
+# ---------------------------------------------------------------- more programs
+
+def card(c, x, y, rot, suit, rank, s, z):
+    from games.faces import face
+    m = Model(c, x, y, z, (0, 0, rot), s)
+    w, h = .71, .96
+    ob = m.slab(rbox(-w, -h, w, h, .09), .06, "white", bevel=.02)
+    m.print(ob, [(np.asarray(face(suit, rank, 1.2)), (-w, -h, w, h))], (-w, -h, w, h))
+
+
+@both("org.byo.Solitaire")
+def solitaire(c, small):
+    if small:
+        for x, rot, suit, z in ((-.3, 14, "heart", 0), (.26, -10, "spade", .3)):
+            m = Model(c, x, 0, z, (0, 0, rot), 1)
+            m.slab(rbox(-.58, -.82, .58, .82, .1), .1, "white", bevel=.03)
+            from sf.marks import MARKS
+            m.slab(moved(MARKS["suit."+suit](), 0, 0, .74), .06, paint(RED if suit == "heart" else "#2A2F45"), z=.07, bevel=.025)
+        return
+    card(c, -.42, .0, 20, "hearts", "k", .82, 0)
+    card(c, .04, .08, 2, "clubs", "q", .82, .2)
+    card(c, .46, -.06, -17, "spades", "a", .82, .4)
+
+
+@both("org.byo.Minefield")
+def minefield(c, small):
+    from games import DRAWN as PIECES
+    m = Gear(c, 0, 0, 0, (10, -10, 0), 1)
+    n = 2 if small else 3
+    q = .9/n
+    for i in range(n):
+        for j in range(n):
+            x, y = (i-(n-1)/2)*2*q, (j-(n-1)/2)*2*q
+            flagged = (i, j) == ((0, 1) if small else (0, 2))
+            m.box(x, y, 0, 2*q*.95, 2*q*.95, .2, "lavender" if (i+j) % 2 or small else paint("#C4CEE8"), .05)
+            if not small and (i, j) in ((2, 2), (1, 1), (0, 0)):
+                k, t = {(2, 2): ("2", GREEN), (1, 1): ("3", RED), (0, 0): ("1", BLUE)}[i, j]
+                m.slab(text(k, x, y, .36, .4, bold=.02), .06, paint(t), z=.12, bevel=.02)
+    draw(c, PIECES["flag"], *((-.36, .4, .62) if small else (-.52, .56, .5)), .4)
+    draw(c, PIECES["mine"], *((.4, -.38, .66) if small else (.5, -.46, .6)), .4)
+
+
+@both("org.byo.Contacts")
+def contacts(c, small):
+    m = Gear(c, -.04, 0, 0, (6, -18, 0), 1)
+    m.box(.02, 0, -.14, 1.36, 1.68, .24, "white", .03)
+    m.slab(rbox(-.74, -.92, .72, .92, .1), .1, paint(BLUE), z=.03, bevel=.035)
+    m.box(-.72, 0, -.1, .1, 1.84, .34, paint(BLUE), .045)
+    for y, k in zip((.6, .2, -.2, -.6), (RED, GOLD, GREEN, "#8A5CD0")):
+        m.box(.78, y, -.14, .18, .3, .1, paint(k), .03)
+    k = 1.15 if small else 1
+    m.slab(ell(0, .24*k, .23*k), .12, "white", z=.1, bevel=.05)
+    m.slab(Polygon([*arc(0, -.48*k, .42*k, .44*k, 180, 0)]).buffer(.03), .12, "white", z=.1, bevel=.05)
+
+
+@both("org.byo.Reminders")
+def reminders(c, small):
+    m = page(c, [(rbox(-.6, -.8, -.59, -.79, 0), "#FFFFFF")], amount=.6 if small else .5)
+    for i, y in enumerate((.3, -.36) if small else (.34, -.08, -.5)):
+        s = 1.35 if small else 1
+        done = i < (1 if small else 2)
+        m.slab(ell(-.38, y, .15*s), .07, paint(BLUE) if done else "lavender", z=.06, bevel=.028)
+        m.slab(moved(CHECK, -.38, y, .17*s), .05, "white", z=.1, bevel=.012) if done else m.slab(ell(-.38, y, .1*s), .03, "white", z=.095, bevel=.01)
+        m.slab(rbox(-.08, y-.05*s, .5 if i != 1 else .34, y+.05*s, .048*s), .04, paint(GREY if done else "#7383AE"), z=.045, bevel=.015)
+
+
+@both("org.byo.Screenshot")
+def screenshot(c, small):
+    draw(c, lambda c: monitor(c), 0, .04, .8)
+    m = Model(c, 0, .1, .9)
+    k, w = (.86, .2) if small else (.92, .12)
+    m.slab(union(*[rotated(stroke([(k-.36, k), (k, k), (k, k-.36)], w), a) for a in range(0, 360, 90)]), .14, paint("#F08A3C"), bevel=.05)
+    if not small:
+        draw(c, "📷", .44, -.44, .62, 1.2)
+
+
+@both("org.byo.AudioRecorder")
+def recorder(c, small):
+    draw(c, "🎤" if small else "🎙️", 0 if small else -.2, .02, .96)
+    m = Model(c, .52, -.5, .9, (-5, 8, 0), .52 if small else .44)
+    m.slab(ell(0, 0, .92), .3, "white", bevel=.1); m.slab(ell(0, 0, .56), .2, paint(RED), z=.14, bevel=.08)
+
+
+@both("org.byo.Agents")
+def agents(c, small):
+    """A little robot that talks out of a terminal."""
+    draw(c, lambda c: window(c, [(rbox(-.84, -.7, .84, .44, .001), "#1C2338"), (union(stroke([(-.62, .22), (-.42, .06), (-.62, -.1)], .1), rbox(-.3, -.14, .02, -.05, .02)), "#6FE0B0"),
+                                 *([] if small else [(rbox(-.62, -.36, .1, -.29, .03), "#7D8BB8"), (rbox(-.62, -.52, -.12, -.45, .03), "#7D8BB8")])], bar="#7383AE"), -.08, .12, .9)
+    draw(c, "🤖", .4, -.36, .66 if small else .6, .9)
+
+
+def pane_(c, x, y, s, bar, z, small, w=.92, h=.78):
+    m = Gear(c, x, y, z, (0, 0, 0), s)
+    m.slab(rbox(-w, -h, w, h, .1), .14, "lavender", bevel=.045)
+    ob = m.slab(rbox(-w+.07, -h+.07, w-.07, h-.07, .05), .04, "white", z=.07, bevel=.012)
+    g = [(rbox(-w+.07, h-.38, w-.07, h-.07, .001), bar)]
+    if not small:
+        g += [(rbox(-w+.22, y_-.045, x_, y_+.045, .04), "#BCC7E2") for y_, x_ in ((.12, w-.3), (-.12, w-.5), (-.36, w-.36))]
+    m.print(ob, g)
+
+
+@both("org.byo.AllWindows")
+def all_windows(c, small):
+    for (x, y), k in zip(((-.49, .44), (.49, .44), (-.49, -.44), (.49, -.44)), (BLUE, "#F08A3C", GREEN, "#8A5CD0")):
+        pane_(c, x, y, .5, k, 0, small)
+
+
+@both("org.byo.ShowDesktop")
+def show_desktop(c, small):
+    """The windows have moved out of the way."""
+    draw(c, lambda c: monitor(c), 0, 0, .96)
+    m = Model(c, 0, .16, .9)
+    for a in ((45, 225) if small else (45, 135, 225, 315)):
+        m.slab(rotated(arrow([(.2 if small else .26, 0), (.44 if small else .42, 0)], .14 if small else .1, .4 if small else .28, .26 if small else .19), a), .1, "white", bevel=.035)
+
+
+@both("org.byo.Mail")
+def mail_app(c, small):
+    draw(c, "✉️", -.04, .0, .98)
+    m = Model(c, .56, .46, .9, (-5, 8, 0), .46 if small else .38)
+    m.slab(ell(0, 0, .9), .32, paint("#F08A3C"), bevel=.11)
+    if not small:
+        m.slab(text("1", 0, 0, 1.0, bold=.03), .1, "white", z=.17, bevel=.035)
+
+
+@both("org.byo.Maps")
+def maps(c, small):
+    draw(c, "🗺️", 0, -.12, .98)
+    m = Gear(c, .14, .2, .9, (0, -14, 0), .86 if small else .72)
+    pin = Polygon([*arc(0, .3, .5, .5, 208, -28), (0, -.78)]).buffer(.02).difference(ell(0, .3, .2))
+    m.slab(pin, .3, paint(RED), bevel=.1)
+    m.slab(ell(0, .3, .21), .16, "white", bevel=.05)
+
+
+@both("org.byo.Clipboard")
+def clipboard(c, small):
+    draw(c, "📋", -.12, .04, .96)
+    m = Gear(c, .42, -.36, .8, (0, 0, -8), .52 if not small else .58)
+    m.slab(rbox(-.66, -.82, .66, .82, .08), .14, "white", bevel=.045)
+    m.slab(union(*[rbox(-.42, y-t, x, y+t, t*.9) for y, x, t in (((.3, .42, .09), (-.12, .2, .09)) if small else ((.48, .42, .055), (.2, .42, .055), (-.08, .42, .055), (-.36, .1, .055)))]), .05, paint(BLUE), z=.08, bevel=.018)
+
+
+@both("org.byo.Torrents")
+def torrents(c, small):
+    m = Model(c, 0, 0, 0, (-8, 12, 0), 1)
+    w, hw = (.36, .94) if small else (.32, .84)
+    down, up = (arrow(p, w, hw, .46) for p in ([(-.44, .8), (-.44, -.3)], [(.44, -.8), (.44, .3)]))
+    m.slab(down, .3, paint(BLUE), bevel=.09)
+    m.slab(up, .3, paint("#F08A3C"), bevel=.09)
+
+
+@both("org.byo.VideoEditor")
+def video_editor(c, small):
+    m = Gear(c, -.06, .12, 0, (0, 0, 8), 1)
+    m.slab(rbox(-.92, -.56, .92, .56, .05), .1, T("#3A4262"), bevel=.03)
+    n = 5 if small else 9
+    m.slab(union(*[rbox(x-.62/n, y-.075, x+.62/n, y+.075, .025) for x in np.linspace(-.8, .8, n) for y in (-.43, .43)]), .03, "white", z=.05, bevel=.008)
+    for x, sky, land in ((-.45, "#7FC8F6", "#5DB45A"), (.45, "#FFC46B", "#C8643C")):
+        pic = rbox(x-.4, -.3, x+.4, .3, .03)
+        ob = m.slab(pic, .03, "white", z=.05, bevel=.008)
+        m.print(ob, [(pic, sky), (ell(x+.17, .12, .08), "#FFF2A8"), (Polygon([*arc(x-.1, -.44, .52, .36, 160, 10), (x+.6, -.6), (x-.6, -.6)]).intersection(pic), land)])
+    draw(c, "✂️", .36, -.36, .74 if small else .66, .7)
+
+
+@both("org.byo.ColorPicker")
+def color_picker(c, small):
+    """Crayons in a row, some more worn than others."""
+    from crayons import crayon
+    row = ((-.56, 0, RED, .0), (0, 3, GOLD, .25), (.56, 1, BLUE, .5)) if small else ((-.7, 2, RED, 0), (-.35, 0, "#F08A3C", .1), (0, 5, GOLD, .2), (.35, 1, GREEN, .3), (.7, 3, BLUE, .4))
+    for x, stage, k, z in row:
+        c.depth += z
+        with c.at(x, 0, 1.02 if small else 1.0):
+            crayon(c, stage, pigment=k, wide=1.55 if small else 1.0)
+        c.depth -= z

@@ -123,6 +123,33 @@ def library(dest, name, icons):
 """ + "\n".join(rows))
 
 
+def by_number(dest):
+    """The same icons for a Wine that is built already: by-number/<module>/<number>.ico, and which file each is in numbers.json.
+
+    wine/numbers.json says which icon is where in Wine: a file of its source, or after "=" the picture for a number that repeats a general one.
+    A few of comdlg32 have a name instead of a number.
+    """
+    import json
+    from wine import ICONS, LIBRARIES, SHELL
+    table = json.loads((ROOT/"wine/numbers.json").read_text())
+    table |= {f"{n}.dll": {str(i): what for i, what in icons.items()} for n, icons in LIBRARIES.items()}
+    out = {}
+    for module, icons in table.items():
+        first = {}
+        for i, what in icons.items():
+            if what not in first:
+                first[what] = f"{module}/{i}.ico"
+                to = dest/"by-number"/first[what]
+                to.parent.mkdir(parents=True, exist_ok=True)
+                if what in ICONS:
+                    shutil.copyfile(dest/"files"/what, to)
+                else:
+                    to.write_bytes(ico([picture(what.removeprefix("="), s, s) for s in MANY]))
+            out.setdefault(module, {})[i] = first[what]
+    (dest/"by-number/numbers.json").write_text(json.dumps(out, indent=1)+"\n")
+    return sum(map(len, out.values()))
+
+
 def assemble(dest):
     from wine import ICONS, LIBRARIES, SHELL
     if dest.exists():
@@ -137,8 +164,9 @@ def assemble(dest):
         library(dest, name, icons)
     table = {k: next(Path(p).name for p, v in own.items() if v == w) for k, w in SHELL.items()}
     (dest/"apply.py").write_text((ROOT/"wine/apply.py").read_text().replace("SHELL = {}", "SHELL = {\n"+"".join(f"    {k!r}: {v!r},\n" for k, v in table.items())+"}"))
+    count = by_number(dest)
     licences(dest)
-    print(f"{len(ICONS)} files, {len(own)} more for {len(SHELL)} icons of shell32, and {', '.join(f"{n}.dll with {len(i)}" for n, i in LIBRARIES.items())} in {dest}")
+    print(f"{len(ICONS)} files, {len(own)} more for {len(SHELL)} icons of shell32, and {', '.join(f"{n}.dll with {len(i)}" for n, i in LIBRARIES.items())}; {count} by number, in {dest}")
 
 
 def main():
