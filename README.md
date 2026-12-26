@@ -98,6 +98,11 @@ save its scene with `--blend`, pose the rig and put the file in `overrides/`.
 CBDT/CBLC with PNG strikes at 27, 55 and 109 ppem, reduced to 256 colours each. This works in swash (Parley, Bevy),
 FreeType and Chrome. Apple's CoreText needs an `sbix` build, which does not exist yet.
 
+## Licence
+
+- **The font** (`NudgeEmoji.ttf`): [SIL Open Font License 1.1](OFL.txt).
+- **Everything else**, meaning the code, models, desktop icons and symbols: [MIT](LICENSE).
+
 ## Third-party data
 
 | What | Source | Licence |

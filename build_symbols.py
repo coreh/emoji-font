@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 SIZES = (64, 128)
-from build_icons import render_all, shrink, work      # noqa: E402
+from build_icons import licences, render_all, shrink, work      # noqa: E402
 
 
 def pictures():
@@ -53,6 +53,7 @@ def assemble(dest):
         for n, k in names.items():
             (dest/str(s)/f"{n}.png").symlink_to(f"pictures/{k}.png")
     (dest/"names.json").write_text(json.dumps(dict(sorted(names.items())), indent=0))
+    licences(dest)
     print(f"{len(names)} names, {len(set(names.values()))} pictures in {dest}")
 
 

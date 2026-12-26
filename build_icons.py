@@ -70,6 +70,12 @@ def spinner(size):
     return strip
 
 
+def licences(dest):
+    """The licence of the pictures, and that of the flags some of them show."""
+    shutil.copy(ROOT/"LICENSE", dest/"LICENSE")
+    shutil.copy(ROOT/"assets/flags/LICENSE", dest/"LICENSE.flag-icons")
+
+
 def assemble(dest):
     import imagequant
     import oxipng
@@ -109,6 +115,7 @@ def assemble(dest):
     for d, s, context in dirs:
         text += [f"[{d}]", f"Size={s}", f"Context={context}", *(["Type=Scalable", "MinSize=256", "MaxSize=512"] if s == max(SIZES) else ["Type=Threshold"]), ""]
     (dest/"index.theme").write_text("\n".join(text))
+    licences(dest)
     print(sum(len(n) for _, n in CONTEXTS.values()), "names,", len(set(ICONS.values())), "pictures,", len(SIZES), "sizes in", dest)
 
 

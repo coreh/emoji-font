@@ -64,7 +64,11 @@ def main():
                                for g in blank + glyphs})
     fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT)
     fb.setupNameTable({"familyName": FAMILY, "styleName": "Regular", "version": "Version 0.1",
-                       "psName": FAMILY.replace(" ", "") + "-Regular", "fullName": FAMILY})
+                       "psName": FAMILY.replace(" ", "") + "-Regular", "fullName": FAMILY,
+                       "copyright": "Copyright 2026 Marco Buono (https://github.com/coreh/emoji-font)",
+                       "licenseDescription": "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+                                             "This license is available with a FAQ at: https://openfontlicense.org",
+                       "licenseInfoURL": "https://openfontlicense.org"})
     fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT, usWinDescent=-DESCENT)
     fb.setupPost(keepGlyphNames=False)
     font = fb.font
