@@ -51,7 +51,7 @@ def setup():
     s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = int(os.environ.get("EMOJI_SAMPLES", 24)), True, True
     s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces = 4, 2, 2
     s.cycles.transparent_max_bounces = 16
-    s.render.threads_mode, s.render.threads = "FIXED", 1
+    s.render.threads_mode, s.render.threads = "FIXED", int(os.environ.get("EMOJI_THREADS", 1))
     s.render.resolution_x = s.render.resolution_y = SIZE
     s.render.film_transparent = True
     s.view_settings.view_transform = "Standard"

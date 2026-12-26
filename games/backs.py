@@ -492,11 +492,11 @@ def castle(c, bats):
         im = glow(im, x, y, r, "#FFFFFF", 1)
     for y0, k, s in ((.42, .5, 2.0), (.2, .6, 5.0), (-.05, .5, 8.0)):                     # banks of cloud
         f = y0 + .05*np.sin(X*6+s) + .03*np.sin(X*13+s*2) - Y
-        im = light(im, "#8C8CE0", k*np.exp(-(f/.055)**2)*(np.sin(X*3+s) > -.3)*.8)
+        im = light(im, "#8C8CE0", k*np.exp(-(f/.055)**2)*np.clip(np.sin(X*3+s)*.8 + .4, 0, 1)*.8)
     m = ground(c, im)
-    m.ball(mx, my, -.3, (.17, .17, .05), rich("#FFEFB4"))
+    m.ball(mx, my, -.52, (.17, .17, .05), rich("#FFEFB4"))
     for x, y, r in ((-.05, .05, .036), (.06, -.03, .046), (.0, -.09, .022), (.075, .07, .02), (-.09, -.04, .018)):
-        m.slab(ell(mx+x, my+y, r), .02, tint("#E8CB86"), z=-.245, bevel=.006)
+        m.slab(ell(mx+x, my+y, r), .02, tint("#E8CB86"), z=-.465, bevel=.006)
     stone, slate, glowing = tint("#6E72AE", "#3E4080", "#A9B0E6"), rich("#8A4FC8"), tint("#FFD84A", "#FFB02A", "#FFF4B0")
 
     def bricks(ob, x0, y0, x1, y1, turnover=.05):
@@ -635,7 +635,7 @@ def sleeve(c, tone=0, out=0.0):
     X, Y = grid()
     a = np.arctan2(Y+.25, X+.15)
     im = glow(sky([(-1, "#FFC21E"), (1, "#FFDE2E")]), .12, .2, .6, "#FFF59A", .9)
-    im = light(im, "#FFF6AE", .5*(np.sin(a*15) > 0)*np.clip(np.hypot(X+.15, Y+.25)-.1, 0, 1))
+    im = light(im, "#FFF6AE", .5*(np.sin(a*15 + 1.1) > 0)*np.clip(np.hypot(X+.15, Y+.25)-.1, 0, 1))
     m = ground(c, im)
     T = -36
     turn = lambda x, y: np.array((np.cos(np.radians(T))*x - np.sin(np.radians(T))*y, np.sin(np.radians(T))*x + np.cos(np.radians(T))*y))
