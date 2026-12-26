@@ -1,5 +1,7 @@
 """Signs of user interfaces: arrows between things, lists and paragraphs, panels with parts, layers, pointers, connected points."""
 from .ui import *
+from .kit import hem
+from .shapes import divided
 
 TWINKLE = spark(.74, .3)
 
@@ -317,7 +319,15 @@ SLANTS = union(*[stroke([(x-1.4, -1.4), (x+1.4, 1.4)], .13) for x in np.arange(-
 panel("circle.filled.pattern.diagonalline.rectangle", RECT, lambda: [(ell(0, 0, .44).intersection(SLANTS), "blue"), (ringed(0, 0, .44, .08), "blue")])
 panel("circle.rectangle.filled.pattern.diagonalline", RECT, lambda: [(RECT.buffer(-.13).difference(ell(0, 0, .44)).intersection(SLANTS), "blue"), (ringed(0, 0, .44, .08), "blue")])
 panel("line.3.crossed.swirl.circle", ROUND, lambda: [(rotated(swoosh([(.06, .02), (.36, .2), (.74, .14)], (.2, .16, .05)), a), "blue") for a in range(0, 360, 60)]+[(ell(0, 0, .15), "blue", .05)], color="slate")
-panel("star.leadinghalf.filled", star(0, -.07, 1.02, .52, soft=.06), lambda: [(star(0, -.07, .84, .42, soft=.03).intersection(rbox(-2, -2, 0, 2, .001)), "gold")], color="gold")
+def divided_star(c):
+    """Left half gold, right half empty."""
+    g = moved(star(0, -.04, .72, .32, soft=.04), 0, 0, 1.26)
+    m = Model(c, 0, 0, 0, (-8, 12, 0))
+    m.slab(g, .2, "white", bevel=.06)
+    m.slab(union(hem(g)[0], g.intersection(rbox(-2, -2, 0, 2, .001))), .16, paint("gold"), z=.12, bevel=.04)
+
+
+symbol("star.leadinghalf.filled")(divided_star)
 
 
 # ---------------------------------------------------------------- panels with parts
@@ -334,29 +344,29 @@ for _d in ("up", "down"):
     panel(f"dock.arrow.{_d}.rectangle", RECT, lambda d=_d: [FOOT(), (moved(SMALL[d], 0, .1, 1.05), "blue")])
     panel(f"menubar.arrow.{_d}.rectangle", RECT, lambda d=_d: [HEAD(), (moved(SMALL[d], 0, -.24, 1.05), "blue")])
 for _n, _k in (("left leading", -1), ("right trailing", 1)):
-    panel(" ".join(f"sidebar.squares.{s}" for s in _n.split()), RECT, lambda k=_k: [*[(rbox(k*.68-.12, y-.12, k*.68+.12, y+.12, .03), "blue") for y in (-.36, 0, .36)], (rbox(k*.42-.04, -.58, k*.42+.04, .58, .001), "grey")])
+    panel(" ".join(f"sidebar.squares.{s}" for s in _n.split()), RECT, lambda k=_k: [*[(rbox(k*.61-.11, y-.11, k*.61+.11, y+.11, .03), "blue") for y in (-.33, 0, .33)], (rbox(k*.35-.04, -.6, k*.35+.04, .6, .001), "grey")])
 panel("rectangle.roundedbottom", union(rbox(-.96, -.7, .96, .7, .5), rbox(-.96, 0, .96, .7, .1)), color="blue")
 panel("rectangle.roundedtop", union(rbox(-.96, -.7, .96, .7, .5), rbox(-.96, -.7, .96, 0, .1)), color="blue")
 ANGLED = lambda k: affinity.scale(union(poly((-.72, .9), (.12, .9), (.72, .3), (.72, -.9), (-.72, -.9), r=.16)), k, 1, origin=(0, 0))
 panel("line.3.horizontal.button.angledtop.vertical.right", ANGLED(1), lambda: [(bar(-.4, y, .4, .15), "blue") for y in (.16, -.16, -.48)])
 panel("rectangle.on.rectangle.button.angledtop.vertical.left", ANGLED(-1), lambda: [(rbox(-.42, -.18, .22, .28, .07), "grey"), (rbox(-.18, -.5, .46, -.02, .07), "blue", .06)])
-panel("uiwindow.split.2x1", RECT, lambda: [HEAD(), (rbox(-.86, -.56, -.06, .22, .05), "grey"), (rbox(.06, -.56, .86, .22, .05), "grey")])
-panel("mosaic", SQ, lambda: [(rbox(*b, .03), k) for b, k in (((-.72, .06, -.28, .72), "blue"), ((-.72, -.72, -.28, -.06), "green"), ((-.16, .32, .24, .72), "gold"), ((.36, .32, .72, .72), "red"), ((-.16, -.32, .72, .2), "blue"), ((-.16, -.72, .24, -.44), "red"), ((.36, -.72, .72, -.44), "green"))])
-panel("aspectratio", RECT, lambda: [(rbox(-.82, -.54, .3, .2, .05), "blue"), (bar(-.82, .42, .82, .1), "grey"), (rbox(.56, -.54, .66, .28, .04), "grey")])
-panel("appwindow.swipe.rectangle", RECT, lambda: [(rbox(-.82, -.54, .26, .54, .05), "blue"), (rbox(.4, -.54, .84, .54, .05), "grey")])
+panel("uiwindow.split.2x1", RECT, lambda: [HEAD(), (rbox(-.71, -.44, -.06, .2, .05), "grey"), (rbox(.06, -.44, .71, .2, .05), "grey")])
+symbol("mosaic")(lambda c: divided(c, SQ, [[(-.22, -.9), (-.22, .9)], [(-.9, .0), (-.22, .0)], [(-.22, .27), (.9, .27)], [(-.22, -.38), (.9, -.38)], [(.32, .27), (.32, .9)], [(.32, -.38), (.32, -.9)]]))
+symbol("aspectratio")(lambda c: divided(c, RECT, [[(-.96, .28), (.36, .28), *arc(.36, .12, .16, .16, 90, 0), (.52, -.7)], [(.02, .28), (.02, -.7)]]))
+panel("appwindow.swipe.rectangle", RECT, lambda: [(rbox(-.7, -.44, .2, .44, .05), "blue"), (rbox(.34, -.44, .7, .44, .05), "grey")])
 panel("filemenu.and.selection", RECT, lambda: [(bar(-.7, .38, .1), "grey"), (rbox(-.82, -.14, .82, .16, .05), "blue"), (bar(-.7, -.38, .4), "grey")])
-panel("list.dash.header.rectangle", RECT, lambda: [HEAD(), *[(bar(-.72, y, -.56), "blue") for y in (.1, -.18, -.46)], *[(bar(-.4, y, .7), "grey") for y in (.1, -.18, -.46)]])
+panel("list.dash.header.rectangle", RECT, lambda: [HEAD(), *[(bar(-.72, y, -.56), "blue") for y in (.12, -.13, -.38)], *[(bar(-.4, y, .7), "grey") for y in (.12, -.13, -.38)]])
 panel("text.rectangle", RECT, lambda: [(bar(-.7, .3, .7, .15), "blue"), (bar(-.7, 0, .7, .15), "grey"), (bar(-.7, -.3, .2, .15), "grey")])
 panel("square.text.square", SQ, lambda: [(rbox(-.6, .12, -.08, .62, .07), "blue"), (bar(.08, .5, .62), "grey"), (bar(.08, .22, .62), "grey"), (bar(-.6, -.16, .62), "grey"), (bar(-.6, -.46, .3), "grey")])
 panel("heart.text.square", SQ, lambda: [(heart(-.3, .3, .34), "red"), (bar(.16, .42, .62), "slate"), (bar(.16, .16, .62), "slate"), (bar(-.6, -.2, .62), "slate"), (bar(-.6, -.5, .3), "slate")])
-panel("tablecells", RECT, lambda: [(rbox(x-.38, y-.14, x+.38, y+.14, .03), "blue" if y > .2 else "grey") for x in (-.43, .43) for y in (.38, .0, -.38)])
-panel("square.split.bottomrightquarter", SQ, lambda: [(rbox(.0, -.7, .7, .0, .08), "blue")])
+symbol("tablecells")(lambda c: divided(c, RECT, [[(0, -.7), (0, .7)], [(-.96, .23), (.96, .23)], [(-.96, -.23), (.96, -.23)]]))
+symbol("square.split.bottomrightquarter")(lambda c: divided(c, SQ, [[(.9, 0), (.12, 0), *arc(.12, -.12, .12, .12, 90, 180), (0, -.9)]]))
 TRI = poly((-.7, -.7), (.7, -.7), (.7, .7), r=.05)
-panel("square.split.diagonal", SQ, lambda: [(moved(TRI, .04, -.04, .94), "blue"), (rotated(moved(TRI, .04, -.04, .94), 180), "grey")])
-panel("square.split.diagonal.2x2", SQ, lambda: [(rotated(poly((-.56, -.68), (.56, -.68), (0, -.12), r=.04), a), "blue" if a % 180 == 0 else "grey") for a in range(0, 360, 90)])
+symbol("square.split.diagonal")(lambda c: divided(c, SQ, [[(-.8, -.8), (.8, .8)]]))
+symbol("square.split.diagonal.2x2")(lambda c: divided(c, SQ, [[(-.8, -.8), (.8, .8)], [(-.8, .8), (.8, -.8)]]))
 RT = FORMS["righttriangle"]
-panel("righttriangle.split.diagonal", mirrored(RT), lambda: [(soft(mirrored(RT).buffer(-.13).intersection(q)), k) for q, k in ((poly((.86, -.82), (-.2, .24), (-2, -2), (.86, -2)).buffer(-.03), "blue"), (poly((.86, -.82), (-.2, .24), (0, 2), (2, 2)).buffer(-.03), "grey"))])
-panel("inset.filled.pano", soft(union(rbox(-.98, -.72, .98, .72, .04)).difference(ell(0, 1.62, 1.6, 1.1)).difference(ell(0, -1.62, 1.6, 1.1)), .05), lambda: [(rbox(-.8, -.54, .8, .54, .04).difference(ell(0, 1.44, 1.6, 1.1)).difference(ell(0, -1.44, 1.6, 1.1)), "blue")])
+symbol("righttriangle.split.diagonal")(lambda c: divided(c, mirrored(RT), [[(.9, -.86), (-.1, .14)]]))
+panel("inset.filled.pano", soft(union(rbox(-.98, -.72, .98, .72, .04)).difference(ell(0, 1.62, 1.6, 1.1)).difference(ell(0, -1.62, 1.6, 1.1)), .05), lambda: [(rbox(-.75, -.49, .75, .49, .04).difference(ell(0, 1.39, 1.6, 1.1)).difference(ell(0, -1.39, 1.6, 1.1)), "blue")])
 SHOT = lambda c: pane(c, RECT, [(RECT.buffer(-.24), "blue")])
 symbol("inset.filled.rectangle.and.pointer.arrow")(lambda c: (mini(c, SHOT, -.06, .1, .92), cursor(c, .48, -.4, .66, .5)))
 symbol("inset.filled.rectangle.and.person")(lambda c: (mini(c, SHOT, -.06, .1, .92), bust(c, .46, -.36, .6)))

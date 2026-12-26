@@ -77,7 +77,7 @@ def soft(g, r=.04):
 @family(rf"({FORM})\.({PART})\.(?:inset|inset\.filled)(?:\.arrow\.(left|right|leading|trailing))?")
 def inset_part(c, m):
     f = FORMS[m[1]]
-    inner = f.buffer(-.21)
+    inner = f.buffer(-.235)
     marks = [(soft(g), "blue") for g in region(inner, [m[2]], .045)]
     pane(c, f, marks)
     if m[3]:
@@ -90,7 +90,7 @@ def inset_part(c, m):
 def inset_parts(c, m):
     parts = m[1].split(".")
     f = FORMS[m[3]]
-    marks = [(soft(g), "blue") for g in region(f.buffer(-.21), parts, .045)]
+    marks = [(soft(g), "blue") for g in region(f.buffer(-.235), parts, .045)]
     pane(c, f, marks)
     if m[2]:
         g = marks[0][0].bounds
@@ -171,7 +171,20 @@ def cells(form, n, k, gap=.05):
 @family(r"(square|rectangle|squareshape|rectangle\.portrait)\.split\.(\d)x(\d)")
 def split(c, m):
     f = FORMS[m[1]]
-    pane(c, f, [(soft(g), "blue") for g in cells(f.buffer(-.12), int(m[2]), int(m[3]))])
+    x0, y0, x1, y1 = f.bounds
+    n, k = int(m[2]), int(m[3])
+    divided(c, f, [[(x0+(x1-x0)*i/n, y0), (x0+(x1-x0)*i/n, y1)] for i in range(1, n)]+[[(x0, y0+(y1-y0)*j/k), (x1, y0+(y1-y0)*j/k)] for j in range(1, k)])
+
+
+def divided(c, form, lines):
+    """A shape cut up by lines: one frame with the lines in it, or, filled, the pieces alone with gaps between them."""
+    cut = lambda w: union(*[LineString(p).buffer(w/2, cap_style="square") for p in lines])
+    m = Model(c, 0, 0, 0, (-7, 9, 0), 1.05)
+    if MODE[0] == "fill":
+        m.slab(soft(form.difference(cut(.15)), .05), .26, paint("blue"), bevel=.06)
+    else:
+        m.slab(union(form.difference(form.buffer(-.13)), cut(.12).intersection(form)), .26, paint("blue"), bevel=.05)
+        m.slab(form.buffer(-.07), .16, "white", bevel=.02)
 
 
 CELL = [a+b for a in ("top", "middle", "bottom") for b in ("left", "middle", "right")]
@@ -240,7 +253,7 @@ def die(c, m):
 def battery(c, m):
     q = int(m[1])/100
     k = "red" if q <= .25 else "yellow" if q <= .5 else "green"
-    b = pane(c, moved(rbox(-.96, -.5, .84, .5, .18), 0, 0), [(rbox(-.78, -.32, -.78+1.44*q, .32, .06), k)] if q else [])
+    b = pane(c, moved(rbox(-.96, -.5, .84, .5, .18), 0, 0), [(rbox(-.73, -.27, -.73+1.34*q, .27, .05), k)] if q else [])
     b.slab(rbox(.86, -.2, 1.0, .2, .07), .22, paint("slate"), bevel=.05)
     if m[2]:
         b.slab(moved(MARKS["bolt"](), -.06, 0, .95), .16, paint("gold"), z=.24, bevel=.05)

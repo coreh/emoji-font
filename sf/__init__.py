@@ -298,7 +298,7 @@ def drawing(key):
     return draw_it
 
 
-FORMED = {"MODE", "sign", "stand", "on_plate", "stacked", "crop", "layered", "pane", "say"}      # the functions that know both forms
+FORMED = {"MODE", "sign", "stand", "on_plate", "stacked", "crop", "layered", "divided", "pane", "say"}      # the functions that know both forms
 
 
 @lru_cache(None)
@@ -340,6 +340,8 @@ ON_PLATE = re.compile(r"\.(circle|square|app|rectangle|capsule|diamond|triangle|
 def both_forms(name):
     """Whether a (plain) name is drawn as an outline, and differently with ".fill"."""
     if re.search(r"filled|inverse|^(fuelpump|ev\.charger)\.arrow", name) or not (name in _filled_names() or ON_PLATE.search(name)):
+        return False
+    if "split" not in name and re.search(r"half|third|quarter|inset", name):        # ".fill" is about that part, and the picture has it
         return False
     return name not in SAME and _formed(resolve(name))
 
