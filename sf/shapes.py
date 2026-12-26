@@ -1,6 +1,7 @@
 """Families of plain geometry: half-filled shapes, panels with parts marked, grids, stacks, dashed outlines, dice, batteries, dials, moon phases."""
 from . import HEX, OCT, SHIELD, SKY, color_of, family, flat, resolve, symbol, when
 from .kit import *
+from .kit import MODE, SWAP
 
 PENT = Polygon([(math.cos(a), math.sin(a)) for a in np.radians(np.arange(90, 450, 72))])
 FORMS = {"circle": disc(.9), "square": rbox(-.86, -.86, .86, .86, .2), "app": rbox(-.86, -.86, .86, .86, .36), "squareshape": rbox(-.86, -.86, .86, .86, .06),
@@ -57,6 +58,11 @@ def shbox(x0, y0, x1, y1):
 def pane(c, form, marks=(), color="slate", tilt=(-7, 9, 0), s=1.05, border=.12, face="white"):
     """A framed white panel with coloured parts raised on it: marks are (outline, colour)."""
     m = Model(c, 0, 0, 0, tilt, s)
+    if MODE[0] == "fill" and face == "white":
+        m.slab(form, .26, paint("blue" if color == "grey" else color), bevel=.06)
+        for g, k in marks:
+            m.slab(g, .1, paint(SWAP.get(k, k)), z=.12, bevel=.035)
+        return m
     m.slab(form.difference(form.buffer(-border)), .26, paint(color), bevel=.06)
     m.slab(form.buffer(-border*.6), .16, face, bevel=.02)
     for g, k in marks:

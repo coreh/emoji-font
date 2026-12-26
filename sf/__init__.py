@@ -129,6 +129,9 @@ def stand(c, name, s=1.0):
     if MODE[0] != "outline":
         return glyph(c, g, k)
     m = Model(c, 0, 0, 0, (-8, 12, 0))
+    if len(holes := [h for p in getattr(g, "geoms", [g]) for h in p.interiors]):          # cut-outs become signs on the white
+        g = union(*[Polygon(p.exterior) for p in getattr(g, "geoms", [g])])
+        m.slab(union(*[Polygon(h) for h in holes]).buffer(.02), .1, paint(k), z=.12, bevel=.04)
     rim, _ = hem(g)
     m.slab(g, .2, "white", bevel=min(.06, .4*min(maximum_inscribed_circle(p).length for p in getattr(g, "geoms", [g]))))
     m.slab(rim, .16, paint(k), z=.12, bevel=.04)
@@ -329,7 +332,7 @@ ON_PLATE = re.compile(r"\.(circle|square|app|rectangle|capsule|diamond|triangle|
 @lru_cache(None)
 def both_forms(name):
     """Whether a (plain) name is drawn as an outline, and differently with ".fill"."""
-    if re.search(r"filled|inverse", name) or not (name in _filled_names() or ON_PLATE.search(name)):
+    if re.search(r"filled|inverse|^(fuelpump|ev\.charger)\.arrow", name) or not (name in _filled_names() or ON_PLATE.search(name)):
         return False
     return name not in SAME and _formed(resolve(name))
 

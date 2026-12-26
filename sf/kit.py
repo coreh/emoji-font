@@ -13,6 +13,9 @@ from .marks import MARKS                        # noqa: F401
 MODE = [None]                                   # "outline" or "fill" while a picture is drawn whose name has both forms
 
 
+SWAP = {**dict.fromkeys(("blue", "slate", "royal", "indigo", "#98A4C6", "#4A86E8"), "white"), "grey": "#BCD6FA"}        # signs on a panel that is filled
+
+
 def light(color):
     """Pale version of a sign colour, for rims."""
     h = SIGN.get(color, color).lstrip("#")
