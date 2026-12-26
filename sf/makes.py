@@ -188,10 +188,22 @@ def bud_case(c):
 
 # ---------------------------------------------------------------- what they do
 
+def flat_tv(c):
+    m = Gear(c, 0, .06, 0, (4, -14, 0), 1)
+    m.slab(rbox(-.96, -.58, .96, .58, .05), .1, BLACK, bevel=.03)
+    pic = rbox(-.9, -.51, .9, .52, .02)
+    ob = m.slab(pic, .02, "white", z=.055, bevel=.005)
+    hill = lambda pts: Polygon([*spline(pts), (1.2, -1.2), (-1.2, -1.2)]).intersection(pic)
+    m.print(ob, [(pic, "#7FC8F6"), (rbox(-1, -.2, 1, .06, 0).intersection(pic), "#B8E4FA"), (ell(-.5, .24, .13), "#FFE066"), (hill([(-1, -.2), (-.45, .1), (-.1, -.12), (.3, .2), (1, -.16)]), "#5F9FD0"),
+                 (hill([(-1, -.26), (-.3, -.1), (.3, -.32), (1, -.12)]), "#5DB45A")])
+    for x in (-.6, .6):                                      # two slender feet
+        m.rod((x, -.56, 0), (x+.05*np.sign(x), -.74, .16), .03, shiny("steel", .5), .01); m.rod((x, -.56, 0), (x+.05*np.sign(x), -.74, -.16), .03, shiny("steel", .5), .01)
+
+
 @symbol("airplay.video")
 def picture_sent(c):
     side_waves(c, (.82, .97), "blue", 30, .055, 0)
-    draw(c, "📺", 0, 0, .72)
+    draw(c, flat_tv, 0, 0, .7)
 
 
 @symbol("airplay.audio")
