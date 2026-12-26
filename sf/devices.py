@@ -985,7 +985,7 @@ symbol("airpods")(lambda c: resolve("earbuds")(c))
 @symbol("macmini", "macmini.fill")
 def small_computer(c):
     m = Gear(c, 0, -.06, 0, (0, 0, 0), 1).pose(("Y", 0), ("X", -62))
-    m.slab(rbox(-.88, -.88, .88, .88, .26), .5, "silver", bevel=.06)
+    m.slab(rbox(-.88, -.88, .88, .88, .26), .5, "steel", bevel=.06)
     m.slab(rbox(-.8, -.8, .8, .8, .24), .1, BLACKISH, z=-.3, bevel=.02)
     m.slab(union(*[rbox(x-.05, -.26, x+.05, .26, .049) for x in (-.24, 0, .24)]), .02, paint("#B4BED6"), z=.255, bevel=.006)
     m.ball(.62, -.885, -.08, (.035, .02, .035), "green")
@@ -1000,6 +1000,6 @@ def room_speaker(c):
     for i in range(9):                                       # rows of the cloth
         y = -.7+i*.16
         r = float(np.interp(y, (-.86, -.76, -.3, .24, .68, .78), (.44, .62, .76, .76, .62, .44)))
-        m.ring(0, y, 0, r, .017, paint("#8E9AC2"), (90, 0, 0))
+        m.ring(0, y, 0, r, .017, paint("#8E9AC2"))
     m.lathe([(.44, .765), (.44, .8), (.01, .81)], BLACKISH, bevel=.01)
     m.lathe([(.3, .8), (.3, .815), (.01, .82)], paint("#8FD3FF"), bevel=.004)

@@ -55,8 +55,8 @@ def slate(c, w, h, r, color=BLACK, sky="#4A90F0", grid=(3, 2), rim=.09, s=1.0, x
 DEVICES = {"iphone": (.5, .96, .17, (3, 3)), "ipad": (.7, .95, .12, (3, 2)), "ipod.touch": (.48, .94, .12, (3, 3))}
 for _n, (_w, _h, _r, _g) in DEVICES.items():
     if _n not in DRAWN:
-        symbol(_n + (".upright" if _n == "iphone" else ""))(lambda c, w=_w, h=_h, r=_r, g=_g, n=_n: slate(c, w, h, r, "silver" if "ipod" in n else BLACK, grid=g, button="ipod" in n))
-    symbol(_n+".landscape")(lambda c, w=_w, h=_h, r=_r, n=_n: slate(c, h, w, r, "silver" if "ipod" in n else BLACK, grid=(5, 1), button="ipod" in n))
+        symbol(_n + (".upright" if _n == "iphone" else ""))(lambda c, w=_w, h=_h, r=_r, g=_g, n=_n: slate(c, w, h, r, "steel" if "ipod" in n else BLACK, grid=g, button="ipod" in n))
+    symbol(_n+".landscape")(lambda c, w=_w, h=_h, r=_r, n=_n: slate(c, h, w, r, "steel" if "ipod" in n else BLACK, grid=(5, 1), button="ipod" in n))
 
 
 @symbol("ipod")
@@ -103,7 +103,7 @@ def tv_box(c):
 @symbol("appletvremote")
 def remote(c):
     m = Gear(c, 0, 0, 0, (4, -18, -20), 1)
-    m.slab(rbox(-.29, -.98, .29, .98, .16), .2, "silver", bevel=.06)
+    m.slab(rbox(-.29, -.98, .29, .98, .16), .2, "steel", bevel=.06)
     m.slab(disc(.215).difference(disc(.11)), .04, BLACK, loc=(0, .56, .1), bevel=.014)
     m.slab(disc(.1), .04, BLACK, loc=(0, .56, .1), bevel=.014)
     for x, y in ((-.11, .2), (.11, .2), (-.11, -.04), (-.11, -.28)):
@@ -114,7 +114,7 @@ def remote(c):
 @symbol("macstudio")
 def cube_computer(c):
     m = Gear(c, 0, -.02, 0, (0, 0, 0), 1).pose(("X", -66))
-    m.slab(rbox(-.8, -.8, .8, .8, .26), .98, "silver", bevel=.07)
+    m.slab(rbox(-.8, -.8, .8, .8, .26), .98, "steel", bevel=.07)
     for x in (-.44, -.24):
         m.box(x, -.805, -.28, .11, .02, .05, BLACK, .008)
     m.box(.02, -.805, -.28, .22, .02, .035, BLACK, .008)
@@ -124,7 +124,7 @@ def cube_computer(c):
 @symbol("macpro")
 def tower(c):
     m = Gear(c, 0, 0, 0, (10, -26, 0), 1)
-    m.box(0, -.02, 0, .94, 1.5, 1.1, "silver", .1)
+    m.box(0, -.02, 0, .94, 1.5, 1.1, "steel", .1)
     m.slab(rbox(-.38, -.68, .38, .66, .06), .02, BLACK, z=.555, bevel=.006)
     m.slab(union(*[ell(-.27+i*.18+(j % 2)*.09, -.56+j*.156, .068) for j in range(8) for i in range(4 if j % 2 == 0 else 3)]), .02, paint("#B4BED6"), z=.57, bevel=.006)
     for z in (-.4, .4):
@@ -138,7 +138,7 @@ def round_speaker(c):
     m = Gear(c, 0, 0, 0, (24, 0, 0), 1)
     m.ball(0, 0, 0, (.84, .74, .84), paint("#6F7CA6"))
     for y in np.arange(-.56, .5, .14):
-        m.ring(0, y, 0, .845*math.sqrt(1-(y/.75)**2), .016, paint("#8E9AC2"), (90, 0, 0))
+        m.ring(0, y, 0, .845*math.sqrt(1-(y/.75)**2), .016, paint("#8E9AC2"))
     m.lathe([(.5, .575), (.48, .63), (.01, .66)], BLACK, bevel=.01)
     m.lathe([(.32, .646), (.3, .662), (.01, .67)], paint("#8FD3FF"), bevel=.004)
 
