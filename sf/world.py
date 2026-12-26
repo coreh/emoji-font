@@ -180,7 +180,7 @@ def moon_moves(c, m):
     with c.at(-.24, .22, .66):
         draw(c, "🌙")
     Model(c, 0, -.62, .35).tube([(-.9, 0, 0), (.9, 0, 0)], .07, "blue")
-    Model(c, .5, .02, .4, (-6, 10, 0), .56).slab(UP if m[1] == "rise" else DOWN, .34, paint("green" if m[1] == "rise" else "red"), bevel=.09)
+    Model(c, .5, .02, .4, (-6, 10, 0), .56).slab(UP if m[1] == "rise" else DOWN, .34, paint("blue" if m[1] == "rise" else "blue"), bevel=.09)
 
 
 @symbol("moon.stars")
@@ -251,7 +251,7 @@ def tide(c, m):
     a = arrow([(0, -.9), (0, .3)], .24, .7, .5) if up_ else arrow([(0, .3), (0, -.44)], .24, .7, .5)
     if up_:
         a = moved(a, 0, -.12)
-    Model(c, 0, 0, .4, (-6, 10, 0), 1).slab(a, .2, paint("green" if up_ else "red"), bevel=.06)
+    Model(c, 0, 0, .4, (-6, 10, 0), 1).slab(a, .2, paint("blue" if up_ else "blue"), bevel=.06)
 
 
 # ---------------------------------------------------------------- buildings and tents
@@ -547,7 +547,7 @@ def clock_at(c, s=.64):
 @symbol("clock.arrow.2.circlepath", "clock.arrow.trianglehead.2.counterclockwise.rotate.90")
 def clock_sync(c):
     g = union(*[rotated(arrow(arc(0, 0, .82, .82, 22, 158), .17, .48, .34), a) for a in (0, 180)])
-    glyph(c, g, "green", depth=.2)
+    glyph(c, g, "blue", depth=.2)
     clock_at(c, .6)
 
 
@@ -600,7 +600,7 @@ def locked_heart(c):
 @family(r"lock\.(open\.)?rotation(\.open)?")
 def rotation_lock(c, m):
     open_ = m[1] or m[2]
-    glyph(c, arrow(arc(0, 0, .82, .82, 64, -238, 60), .17, .5, .34), "green" if open_ else "red", depth=.2)
+    glyph(c, arrow(arc(0, 0, .82, .82, 64, -238, 60), .17, .5, .34), "blue" if open_ else "blue", depth=.2)
     draw(c, "🔓" if open_ else "🔒", -.02, 0, .5, .3)
 
 
@@ -809,13 +809,13 @@ def torch_off(c):
 
 @symbol("purchased")
 def purchased(c):
-    glyph(c, arrow([(-.32, .3), (-.32, -.42)], .22, .66, .46), "green")
-    glyph(c, stroke([(-.32, .3), *arc(.06, .38, .38, .42, 170, -80), (.02, -.04)], .22), "green")
+    glyph(c, arrow([(-.32, .3), (-.32, -.42)], .22, .66, .46), "blue")
+    glyph(c, stroke([(-.32, .3), *arc(.06, .38, .38, .42, 170, -80), (.02, -.04)], .22), "blue")
 
 
 @symbol("mount")
 def mount(c):
-    glyph(c, [(poly((-.62, .42), (.62, .42), (0, .94), r=.05), "green"), (rbox(-.78, .08, .78, .24, .06), "slate"), (rbox(-.78, -.24, .78, -.08, .06), "slate"), (poly((-.62, -.42), (.62, -.42), (0, -.94), r=.05), "red")])
+    glyph(c, [(poly((-.62, .42), (.62, .42), (0, .94), r=.05), "blue"), (rbox(-.78, .08, .78, .24, .06), "slate"), (rbox(-.78, -.24, .78, -.08, .06), "slate"), (poly((-.62, -.42), (.62, -.42), (0, -.94), r=.05), "blue")])
 
 
 # ---------------------------------------------------------------- flags
@@ -856,7 +856,7 @@ def crossed_flags(c, m):
 @symbol("flag.pattern.checkered.lc")
 def launch(c):
     draw(c, "🏁", -.02, .26, .74)
-    Model(c, .36, -.6, .8, (-6, 10, 0), 1).slab(text("LC", 0, 0, .56), .24, paint("red"), bevel=.07)
+    Model(c, .36, -.6, .8, (-6, 10, 0), 1).slab(text("LC", 0, 0, .56), .24, paint("blue"), bevel=.07)
 
 
 # ---------------------------------------------------------------- solids
@@ -916,7 +916,7 @@ def torus(c): Gear(c, 0, 0, 0, (38, 0, 0), 1).ring(0, 0, 0, .6, .33, "purple")
 @symbol("shippingbox.and.arrow.backward")
 def send_back(c):
     draw(c, "📦", .22, .04, .82)
-    Model(c, -.52, -.42, .9, (-6, 10, 0), .6).slab(LEFT, .34, paint("green"), bevel=.09)
+    Model(c, -.52, -.42, .9, (-6, 10, 0), .6).slab(LEFT, .34, paint("blue"), bevel=.09)
 
 
 HEXF = Polygon([(.96*math.cos(a), .96*math.sin(a)) for a in np.radians(np.arange(30, 390, 60))]).buffer(-.1).buffer(.1)

@@ -844,7 +844,7 @@ symbol("robotic.vacuum")(vacuum)
 @symbol("robotic.vacuum.and.arrowtriangle.up")
 def vacuum_go(c):
     vacuum(c, -.32, .84)
-    glyph(c, poly((-.34, .42), (.34, .42), (0, .94), r=.05), "green")
+    glyph(c, poly((-.34, .42), (.34, .42), (0, .94), r=.05), "blue")
 
 
 @symbol("robotic.vacuum.and.ellipsis")
@@ -924,20 +924,20 @@ def ceiling_fan_light(c):
 @symbol("fan.badge.automatic")
 def fan_auto(c):
     base(c, fan)
-    badge(c, text("A", 0, .02, 1.05), "green")
+    badge(c, text("A", 0, .02, 1.05), "blue")
 
 
 @symbol("fan.badge.arrow.up.and.down.and.arrow.left.and.right")
 def fan_four_ways(c):
     base(c, fan)
-    badge(c, moved(MARKS["arrow.4"](), 0, 0, 1.0), "green")
+    badge(c, moved(MARKS["arrow.4"](), 0, 0, 1.0), "blue")
 
 
 @symbol("fan.oscillation")
 def fan_turning(c):
     fan(c, 0, .22, .74)
     ringy = lambda a0, a1: arrow([(.74*math.cos(t), .3*math.sin(t)) for t in np.radians(np.linspace(a0, a1, 20))], .13, .36, .26)
-    Model(c, 0, -.7, .2, (-6, 8, 0)).slab(union(ringy(258, 212), mirrored(ringy(258, 212))), .16, paint("green"), bevel=.05)
+    Model(c, 0, -.7, .2, (-6, 8, 0)).slab(union(ringy(258, 212), mirrored(ringy(258, 212))), .16, paint("blue"), bevel=.05)
 
 
 def open_ring():

@@ -344,7 +344,7 @@ def paddle(c, m):
     blade = Polygon(spline([(-.02, .94), (.3, .8), (.2, .44), (.12, 0), (.18, -.5), (.24, -.7), (-.12, -.94), (-.36, -.66), (-.52, 0), (-.36, .6)], closed=True)).buffer(-.03).buffer(.03)
     b.slab(f(moved(rbox(.0, -.24, .56, .14, .07), 0, 0)), .22, SLATE, z=-.06, bevel=.07)
     b.slab(f(blade), .24, "steel", bevel=.1)
-    b.slab(f(moved(MINUS if q > 0 else PLUS, -.16, .1, .3)), .08, paint("red" if q > 0 else "green"), z=.12, bevel=.03)
+    b.slab(f(moved(MINUS if q > 0 else PLUS, -.16, .1, .3)), .08, paint("blue" if q > 0 else "blue"), z=.12, bevel=.03)
 
 
 @symbol("gearshift.layout.sixspeed")

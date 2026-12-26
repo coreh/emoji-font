@@ -338,7 +338,7 @@ def lined_up(c, m):
         turn = lambda g: affinity.affine_transform(g, [0, 1, 1, 0, 0, 0])
         blocks, line = [turn(g) for g in blocks], turn(line)
     glyph(c, [(g, "blue") for g in blocks])
-    Model(c, 0, 0, 0, (-8, 12, 0)).slab(line, .1, paint("red"), z=-.1 if k == 0 else 0, bevel=.03)
+    Model(c, 0, 0, 0, (-8, 12, 0)).slab(line, .1, paint("grey"), z=-.1 if k == 0 else 0, bevel=.03)
 
 
 # ---------------------------------------------------------------- sliders

@@ -71,9 +71,9 @@ def network(name, lit, mark, color, **kw):
     def fn(c):
         pair(c, lit); badge(c, mark, color, x=.58, y=-.56, r=.4, z=1.2)
 
-network("network-receive", (ON, "#8CCBF8"), DOWN, "green")
+network("network-receive", (ON, "#8CCBF8"), DOWN, "blue")
 network("network-transmit", ("#8CCBF8", ON), UP, "blue")
-network("network-transmit-receive", (ON, ON), union(moved(UP, -.4, .06, .72), moved(DOWN, .4, -.06, .72)), "orange")
+network("network-transmit-receive", (ON, ON), union(moved(UP, -.4, .06, .72), moved(DOWN, .4, -.06, .72)), "blue")
 network("network-error", (OFF, OFF), BANG, "red")
 network("network-offline", (OFF, OFF), CROSS, "red")
 
@@ -83,7 +83,7 @@ def printer_error(c):
 
 @icon("printer-printing")
 def printing(c):
-    base(c, "🖨️"); badge(c, RIGHT, "green")
+    base(c, "🖨️"); badge(c, RIGHT)
 
 @icon("sync-error")
 def sync_error(c):

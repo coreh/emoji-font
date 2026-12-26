@@ -4,9 +4,11 @@ SAME says which emoji already is the icon a name asks for; the other names are d
 ICONS maps every name to its key: an emoji key, or the icon's own name.
 """
 from emoji import REGISTRY, key
+from emojikit.signs import one_blue
 
-from .spec import SPEC
+from .spec import EXTRA, SPEC
 
+one_blue()
 DRAWN = {}
 
 
@@ -21,7 +23,6 @@ def icon(*names):
 
 
 SAME = {k: v for k, v in (line.split() for line in """
-    document-open 📂
     document-print 🖨️
     edit-clear 🧹
     edit-cut ✂️
@@ -36,14 +37,10 @@ SAME = {k: v for k, v in (line.split() for line in """
     go-next ➡️
     go-previous ⬅️
     go-up ⬆️
-    help-about ℹ️
     help-contents 📖
-    help-faq ❓
     insert-image 🖼️
     insert-link 🔗
     insert-object 🧩
-    list-add ➕
-    list-remove ➖
     media-eject ⏏️
     media-playback-pause ⏸️
     media-playback-start ▶️
@@ -57,12 +54,10 @@ SAME = {k: v for k, v in (line.split() for line in """
     system-search 🔎
     view-refresh 🔄
 
-    accessories-character-map 🔣
     accessories-screenshot-tool 📸
     accessories-text-editor 📝
     help-browser 🛟
     multimedia-volume-control 🎚️
-    preferences-desktop-accessibility ♿
     preferences-desktop-keyboard ⌨️
     preferences-desktop-locale 🌐
     preferences-desktop-multimedia 🎧
@@ -86,7 +81,6 @@ SAME = {k: v for k, v in (line.split() for line in """
     preferences-desktop-personal 👤
     preferences-other 🔧
     preferences-system ⚙️
-    preferences-system-network 🛜
     system-help 🛟
 
     audio-input-microphone 🎤
@@ -100,13 +94,10 @@ SAME = {k: v for k, v in (line.split() for line in """
     media-floppy 💾
     media-optical 💿
     media-tape 📼
-    network-wireless 🛜
     phone 📱
     printer 🖨️
 
     emblem-default ✅
-    emblem-documents 📄
-    emblem-downloads 📥
     emblem-favorite ⭐
     emblem-important ❗
     emblem-mail ✉️
@@ -119,12 +110,10 @@ SAME = {k: v for k, v in (line.split() for line in """
     audio-x-generic 🎵
     image-x-generic 🖼️
     package-x-generic 📦
-    text-x-generic 📄
     video-x-generic 🎞️
     x-office-address-book 📇
     x-office-calendar 📅
 
-    folder 📁
     start-here 🫨
     user-bookmarks 🔖
 
@@ -135,11 +124,8 @@ SAME = {k: v for k, v in (line.split() for line in """
     audio-volume-muted 🔇
     battery-low 🪫
     dialog-error ⛔
-    dialog-information ℹ️
     dialog-password 🔑
-    dialog-question ❓
     dialog-warning ⚠️
-    folder-open 📂
     mail-attachment 📎
     mail-unread ✉️
     media-playlist-repeat 🔁
@@ -180,19 +166,32 @@ SAME = {k: v for k, v in (line.split() for line in """
     face-worried 😟
 """.splitlines() if line.strip())}
 
+ALIAS = {k: v for k, v in (line.split() for line in """
+    folder-bookmark folder-favorites
+    folder-code folder-development
+    folder-downloads folder-download
+    folder-image folder-pictures
+    folder-images folder-pictures
+    folder-network folder-remote
+    folder-package folder-archive
+    folder-public folder-publicshare
+    folder-sound folder-music
+    folder-video folder-videos
+""".splitlines() if line.strip())}              # other names for a drawn icon
+
 FRAMES = 8                                      # of the process-working spinner, drawn as process-working-0 ...
 
 from . import actions, desktop, state           # noqa: E402,F401  (they register themselves)
 
 FLAGS = {"flag-" + "".join(chr(int(c, 16) - 0x1F1E6 + 97) for c in k.split("-")): k for k in REGISTRY
          if len(k.split("-")) == 2 and all(0x1F1E6 <= int(c, 16) <= 0x1F1FF for c in k.split("-"))}
-CONTEXTS = {**SPEC, "intl": ("International", sorted(FLAGS))}
-ICONS = {**{n: key(e) for n, e in SAME.items()}, **{n: n for n in DRAWN if not n.startswith("process-working")}, **FLAGS}
+CONTEXTS = {**{d: (c, sorted(ns + EXTRA.get(d, []))) for d, (c, ns) in SPEC.items()}, "intl": ("International", sorted(FLAGS))}
+ICONS = {**{n: key(e) for n, e in SAME.items()}, **{n: n for n in DRAWN if not n.startswith("process-working")}, **ALIAS, **FLAGS}
 
 
 def check():
     """Problems with the tables, as text; empty when every name of the specification has exactly one picture."""
-    names = {n for _, ns in SPEC.values() for n in ns} - {"process-working"}
-    return ([f"no icon: {n}" for n in sorted(names - set(ICONS))] + [f"not in the specification: {n}" for n in sorted({*SAME, *DRAWN} - names)
+    names = {n for d, ns in ((d, ns) for d, (_, ns) in CONTEXTS.items() if d != "intl") for n in ns} - {"process-working"}
+    return ([f"no icon: {n}" for n in sorted(names - set(ICONS))] + [f"not in the specification: {n}" for n in sorted({*SAME, *DRAWN, *ALIAS} - names)
              if not n.startswith("process-working")] + [f"both drawn and borrowed: {n}" for n in sorted(set(SAME) & set(DRAWN))]
             + [f"no such emoji: {n} {SAME[n]}" for n in SAME if key(SAME[n]) not in REGISTRY])

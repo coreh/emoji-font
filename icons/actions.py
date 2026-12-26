@@ -18,9 +18,15 @@ plated("go-bottom", rotated(TO_END, -90))
 plated("go-jump", union(arrow([(-.5, -.1), *arc(-.04, -.1, .46, .46, 170, 10), (.42, -.12)], .24, .7, .44), ell(-.5, -.4, .14)))
 
 
+icon("list-add")(lambda c: draw(c, "➕"))
+icon("list-remove")(lambda c: draw(c, "➖"))
+icon("help-about", "dialog-information")(lambda c: draw(c, "ℹ️"))
+icon("help-faq", "dialog-question")(lambda c: glyph(c, text("?", 0, 0, 1.76), "blue"))
+
+
 # ---------------------------------------------------------------- making and saving
 
-for _n, _what in (("address-book-new", "📇"), ("appointment-new", "📅"), ("contact-new", "👤"), ("folder-new", "📁")):
+for _n, _what in (("address-book-new", "📇"), ("appointment-new", "📅"), ("contact-new", "👤"), ("folder-new", shut_folder)):
     @icon(_n)
     def new_thing(c, what=_what):
         base(c, what); badge(c, PLUS)
@@ -40,7 +46,7 @@ def new_mail(c):
 
 @icon("document-open-recent")
 def open_recent(c):
-    base(c, "📂"); clock(c)
+    base(c, open_folder); clock(c)
 
 @icon("document-page-setup")
 def page_setup(c):
@@ -58,11 +64,11 @@ def properties(c):
 
 @icon("document-revert")
 def revert(c):
-    base(c, page); badge(c, BACK, "orange")
+    base(c, page); badge(c, BACK)
 
 def saving(c, up):
     drive(c, -.42)
-    arrow_out(c, UP if up else DOWN, "blue" if up else "green", -.02, .46, .66)
+    arrow_out(c, UP if up else DOWN, "blue", -.02, .46, .66)
 
 icon("document-save")(lambda c: saving(c, False))
 icon("document-send")(lambda c: saving(c, True))
@@ -111,7 +117,7 @@ def rows(*spans):
     return union(*[rbox(a, .435-i*.25, b, .565-i*.25, .05) for i, (a, b) in enumerate(spans)])
 
 def text_plate(name, mark):
-    plated(name, mark, "white", "royal")
+    plated(name, mark, "white", "blue")
 
 L, H = -.6, .6
 text_plate("format-justify-left", rows((L, H), (L, .1), (L, H), (L, -.04), (L, .34)))
@@ -120,19 +126,19 @@ text_plate("format-justify-center", rows((L, H), (-.34, .34), (L, H), (-.26, .26
 text_plate("format-justify-fill", rows(*[(L, H)]*5))
 DENTED = rows((L, H), (.02, H), (.02, H), (.02, H), (L, H))
 WEDGE = poly((-.6, .24), (-.6, -.24), (-.2, 0), r=.03)
-text_plate("format-indent-more", [(DENTED, "royal"), (WEDGE, "green")])
-text_plate("format-indent-less", [(DENTED, "royal"), (moved(rotated(WEDGE, 180), -.8, 0), "red")])
+text_plate("format-indent-more", [(DENTED, "blue"), (WEDGE, "blue")])
+text_plate("format-indent-less", [(DENTED, "blue"), (moved(rotated(WEDGE, 180), -.8, 0), "blue")])
 text_plate("format-text-bold", lambda: text("B", 0, 0, 1.1, bold=.05))
 text_plate("format-text-italic", affinity.skew(union(rbox(-.11, -.5, .11, .5, .02), rbox(-.32, .4, .32, .56, .03), rbox(-.32, -.56, .32, -.4, .03)), 14, origin=(0, 0)))
-text_plate("format-text-underline", lambda: [(text("U", 0, .14, .86), "royal"), (rbox(-.52, -.62, .52, -.48, .05), "red")])
+text_plate("format-text-underline", lambda: [(text("U", 0, .14, .86), "blue"), (rbox(-.52, -.62, .52, -.48, .05), "blue")])
 @icon("format-text-strikethrough")
 def struck(c):
-    m = sign(c, text("S", 0, 0, 1.08), "white", "royal")
-    m.slab(rbox(-.64, -.08, .64, .08, .05), .08, paint("red"), z=.2, bevel=.03)
+    m = sign(c, text("S", 0, 0, 1.08), "white", "blue")
+    m.slab(rbox(-.64, -.08, .64, .08, .05), .08, paint("blue"), z=.2, bevel=.03)
 
 PILCROW = union(ell(-.12, .34, .26), rbox(-.12, .08, .08, .6, .01), rbox(-.04, -.1, .08, .6, .02), rbox(.18, -.1, .3, .6, .02), rbox(-.12, .47, .38, .6, .03))
-text_plate("format-text-direction-ltr", [(PILCROW, "royal"), (moved(RIGHT, 0, -.44, .54), "green")])
-text_plate("format-text-direction-rtl", [(PILCROW, "royal"), (moved(LEFT, 0, -.44, .54), "green")])
+text_plate("format-text-direction-ltr", [(PILCROW, "blue"), (moved(RIGHT, 0, -.44, .54), "blue")])
+text_plate("format-text-direction-rtl", [(PILCROW, "blue"), (moved(LEFT, 0, -.44, .54), "blue")])
 
 @icon("insert-text")
 def insert_text(c):
@@ -156,7 +162,7 @@ def flip(c, turn=0):
     m.slab(rotated(TRIANGLE, turn), .26, paint("blue"), bevel=.07)
     m.slab(rotated(affinity.scale(TRIANGLE, -1, 1, origin=(0, 0)), turn), .26, "lavender", bevel=.07)
     for y in (-.76, -.38, 0, .38, .76):
-        m.slab(rotated(rbox(-.045, y-.12, .045, y+.12, .03), turn), .14, "red", bevel=.03)
+        m.slab(rotated(rbox(-.045, y-.12, .045, y+.12, .03), turn), .14, paint("grey"), bevel=.03)
 
 icon("object-flip-horizontal")(flip)
 icon("object-flip-vertical")(lambda c: flip(c, -90))
@@ -165,7 +171,7 @@ def rotate(c, k):
     m = Model(c, 0, 0, 0, (-8, 12, 0))
     m.slab(moved(rotated(rbox(-.46, -.46, .46, .46, .06), k*14), 0, -.36), .26, "lavender", bevel=.07)
     g = arrow(arc(0, -.3, .86, .86, 14, 112), .22, .6, .4)
-    m.slab(g if k > 0 else affinity.scale(g, -1, 1, origin=(0, 0)), .26, paint("green"), z=.1, bevel=.07)
+    m.slab(g if k > 0 else affinity.scale(g, -1, 1, origin=(0, 0)), .26, paint("blue"), z=.1, bevel=.07)
 
 icon("object-rotate-left")(lambda c: rotate(c, 1))
 icon("object-rotate-right")(lambda c: rotate(c, -1))
@@ -183,14 +189,14 @@ mail_with("mail-mark-important", BANG, "red")
 mail_with("mail-mark-junk", CROSS, "red")
 mail_with("mail-mark-notjunk", CHECK, "green")
 mail_with("mail-mark-unread", star(0, 0, .74, .32, soft=.03), "orange", x=.62, y=.42, r=.36)
-mail_with("mail-reply-sender", BACK, "purple")
-mail_with("mail-replied", BACK, "purple", open_mail)
-mail_with("mail-send-receive", moved(spin_arrows(), 0, 0, 1.12), "green")
+mail_with("mail-reply-sender", BACK, "blue")
+mail_with("mail-replied", BACK, "blue", open_mail)
+mail_with("mail-send-receive", moved(spin_arrows(), 0, 0, 1.12), "blue")
 icon("mail-mark-read", "mail-read")(open_mail)
 
 @icon("mail-reply-all")
 def reply_all(c):
-    draw(c, mail, -.18, .24, .76, -.6); draw(c, mail, .04, -.04, .8, .2); badge(c, BACK, "purple", z=1.2)
+    draw(c, mail, -.18, .24, .76, -.6); draw(c, mail, .04, -.04, .8, .2); badge(c, BACK, "blue", z=1.2)
 
 @icon("mail-send")
 def send(c):
@@ -207,11 +213,11 @@ plated("system-reboot", union(arrow(arc(0, -.06, .47, .47, 58, -208), .2, .54, .
 
 @icon("system-log-out")
 def log_out(c):
-    draw(c, "🚪", -.2, .04, .92); arrow_out(c, RIGHT, "green", .46, -.16, .52, .9)
+    draw(c, "🚪", -.2, .04, .92); arrow_out(c, RIGHT, "blue", .46, -.16, .52, .9)
 
 @icon("application-exit")
 def leave(c):
-    base(c, window, .94); badge(c, moved(RIGHT, .02, 0, 1.05), "red")
+    base(c, window, .94); badge(c, moved(RIGHT, .02, 0, 1.05))
 
 @icon("system-lock-screen")
 def lock_screen(c):
@@ -220,7 +226,7 @@ def lock_screen(c):
 
 @icon("system-run")
 def run(c):
-    base(c, "⚙️", .94); badge(c, poly((-.34, .54), (-.34, -.54), (.58, 0), r=.05), "green")
+    base(c, "⚙️", .94); badge(c, poly((-.34, .54), (-.34, -.54), (.58, 0), r=.05))
 
 
 # ---------------------------------------------------------------- windows and views
@@ -232,8 +238,8 @@ plated("view-restore", union(*[rotated(moved(rotated(CORNER, 180, (.33, .33)), .
 def bars(widths):
     return union(*[rbox(-.66, .415-i*.3, -.66+w, .585-i*.3, .05) for i, w in enumerate(widths)])
 
-plated("view-sort-ascending", union(bars((.24, .4, .56, .72)), moved(DOWN, .42, .04, .76)), "slate")
-plated("view-sort-descending", union(bars((.72, .56, .4, .24)), moved(DOWN, .42, .04, .76)), "slate")
+plated("view-sort-ascending", union(bars((.24, .4, .56, .72)), moved(DOWN, .42, .04, .76)), "blue")
+plated("view-sort-descending", union(bars((.72, .56, .4, .24)), moved(DOWN, .42, .04, .76)), "blue")
 plated("window-close", CROSS, "red")
 
 
@@ -243,7 +249,7 @@ def zoom(name, mark, color):
         magnifier(c, 1)
         Gear(c, -.2, .2, .22, (0, -10, 0), .52).slab(mark() if callable(mark) else mark, .2, paint(color), bevel=.06)
 
-zoom("zoom-in", PLUS, "green")
-zoom("zoom-out", MINUS, "red")
-zoom("zoom-original", lambda: text("1:1", 0, 0, .72, 1.5), "indigo")
+zoom("zoom-in", PLUS, "blue")
+zoom("zoom-out", MINUS, "blue")
+zoom("zoom-original", lambda: text("1:1", 0, 0, .72, 1.5), "blue")
 zoom("zoom-fit-best", union(*[rotated(union(rbox(.26, .56, .74, .74, .05), rbox(.56, .26, .74, .74, .05)), a) for a in range(0, 360, 90)]), "blue")

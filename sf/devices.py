@@ -67,7 +67,7 @@ def press_top(c):
     m = Gear(c, 0, -.46, 0, (22, -12, 0), 1)
     m.box(0, -.24, 0, 1.8, .24, .9, "white", .09)
     m.box(0, -.02, 0, 1.4, .3, .62, "blue", .12)
-    Model(c, 0, .5, .3, (-6, 10, 0), .56).slab(DOWN, .34, paint("green"), bevel=.09)
+    Model(c, 0, .5, .3, (-6, 10, 0), .56).slab(DOWN, .34, paint("blue"), bevel=.09)
 
 
 @family(r"button\.vertical\.(left|right)\.press")
@@ -76,7 +76,7 @@ def press_side(c, m):
     g = Gear(c, k*.42, 0, 0, (8, k*40, 0), 1)
     g.box(k*.12, 0, 0, .3, 1.8, .9, "white", .09)
     g.box(-k*.12, 0, 0, .3, 1.36, .6, "blue", .12)
-    Model(c, -k*.48, 0, .3, (-6, 10, 0), .56).slab(RIGHT if k > 0 else LEFT, .34, paint("green"), bevel=.09)
+    Model(c, -k*.48, 0, .3, (-6, 10, 0), .56).slab(RIGHT if k > 0 else LEFT, .34, paint("blue"), bevel=.09)
 
 
 PAD = poly((-.27, .94), (.27, .94), (.27, .44), (0, .16), (-.27, .44), r=.07)
@@ -86,7 +86,7 @@ PAD = poly((-.27, .94), (.27, .94), (.27, .44), (0, .16), (-.27, .44), r=.07)
 def dpad(c, m):
     out = []
     for d, a in (("up", 0), ("left", 90), ("down", 180), ("right", 270)):
-        out.append((rotated(PAD, a), "red" if d == m[1] else "slate"))
+        out.append((rotated(PAD, a), "blue" if m[1] in (d, None) else "grey"))
     glyph(c, out)
 
 
@@ -114,7 +114,7 @@ def joystick(c, m): thumbstick(c, m[1].upper(), .04, 1.1)
 @family(r"([lr])\.joystick(?:\.press)?\.down")
 def joystick_press(c, m):
     thumbstick(c, m[1].upper(), -.3, .92)
-    Model(c, 0, .66, .8, (-6, 10, 0), .44).slab(DOWN, .4, paint("green"), bevel=.1)
+    Model(c, 0, .66, .8, (-6, 10, 0), .44).slab(DOWN, .4, paint("blue"), bevel=.1)
 
 
 @family(r"([lr])\.joystick\.tilt\.(up|down|left|right)")
@@ -126,7 +126,7 @@ def joystick_tilt(c, m):
     g.slab(disc(.58), .1, BLACKISH, z=.08, bevel=.03)
     g.slab(moved(disc(.46), dx*.15, dy*.15), .26, T("#5B62B8"), z=.24, bevel=.08)
     g.slab(moved(text(m[1].upper(), 0, 0, .5), dx*.15, dy*.15), .06, "white", z=.38, bevel=.02)
-    Model(c, dx*.78, dy*.78, .2, (-6, 10, 0), .32).slab(rotated(MARKS["arrowtriangle.right"](), a), .5, paint("green"), bevel=.12)
+    Model(c, dx*.78, dy*.78, .2, (-6, 10, 0), .32).slab(rotated(MARKS["arrowtriangle.right"](), a), .5, paint("blue"), bevel=.12)
 
 
 def stick(c, x=0, y=0, s=1.0):
@@ -155,7 +155,7 @@ def arcade(c, m):
             a = (a[0], .62, .46 if d == "up" else -.46)
         if d == "up" and len(ds) == 1:
             a = (90, .62, .46)
-        Model(c, a[1], a[2], .4, (-6, 10, 0), .36).slab(rotated(RIGHT, a[0]), .5, paint("green"), bevel=.12)
+        Model(c, a[1], a[2], .4, (-6, 10, 0), .36).slab(rotated(RIGHT, a[0]), .5, paint("blue"), bevel=.12)
 
 
 @symbol("arcade.stick.console")
@@ -223,7 +223,7 @@ MID = {"desktopcomputer": .3, "display": .22, "laptopcomputer": .12}
 @family(rf"({COMP})\.and\.arrow\.down")
 def download(c, m):
     COMPUTERS[m[1]](c, [])
-    Model(c, -.02, .44, .5, (-6, 10, 0), .56).slab(DOWN, .34, paint("green"), bevel=.09)
+    Model(c, -.02, .44, .5, (-6, 10, 0), .56).slab(DOWN, .34, paint("blue"), bevel=.09)
 
 
 @family(rf"lock\.(open\.)?({COMP})")
@@ -232,9 +232,9 @@ def locked_computer(c, m):
     draw(c, "🔓" if m[1] else "🔒", -.03, MID[m[2]]+(.02 if m[1] else .0), .46, .4)
 
 
-CROSSHAIR = [(union(*[rotated(rbox(.44, -.085, .92, .085, .04), a) for a in range(0, 360, 90)]), "blue"), (ell(0, 0, .28), "red")]
+CROSSHAIR = [(union(*[rotated(rbox(.44, -.085, .92, .085, .04), a) for a in range(0, 360, 90)]), "blue"), (ell(0, 0, .28), "blue")]
 symbol("dot.crosshair")(lambda c: glyph(c, CROSSHAIR))
-symbol("dot.scope")(lambda c: glyph(c, [(union(ringed(0, 0, .56, .17), *[rotated(rbox(.36, -.075, .94, .075, .04), a) for a in range(0, 360, 90)]), "blue"), (ell(0, 0, .15), "red")]))
+symbol("dot.scope")(lambda c: glyph(c, [(union(ringed(0, 0, .56, .17), *[rotated(rbox(.36, -.075, .94, .075, .04), a) for a in range(0, 360, 90)]), "blue"), (ell(0, 0, .15), "blue")]))
 
 
 @family(rf"dot\.scope\.({COMP})")
@@ -412,9 +412,9 @@ def drive_person(c):
 def drive_line(c):
     on_drive(c, .3, .94)
     m = Model(c, 0, -.74, .3)
-    m.tube([(-.92, 0, 0), (.92, 0, 0)], .075, paint("green"))
-    m.tube([(0, 0, 0), (0, .34, -.1)], .075, paint("green"))
-    m.ball(0, 0, .02, .17, paint("green"))
+    m.tube([(-.92, 0, 0), (.92, 0, 0)], .075, paint("blue"))
+    m.tube([(0, 0, 0), (0, .34, -.1)], .075, paint("blue"))
+    m.ball(0, 0, .02, .17, paint("blue"))
 
 
 # ---------------------------------------------------------------- keyboards
@@ -433,7 +433,7 @@ def key_board(c, x=0, y=0, w=.94, h=.6, arrow_=0, s=1.0):
         x0, y0, x1, y1 = g.bounds
         m.box((x0+x1)/2, (y0+y1)/2, .1, x1-x0, y1-y0, .1, "white", .03)
     if arrow_:
-        m.slab(moved(rotated(MARKS["arrowtriangle.right"](), 0 if arrow_ > 0 else 180), -arrow_*(w-.36), 0, .5), .16, paint("green"), z=.12, bevel=.05)
+        m.slab(moved(rotated(MARKS["arrowtriangle.right"](), 0 if arrow_ > 0 else 180), -arrow_*(w-.36), 0, .5), .16, paint("blue"), z=.12, bevel=.05)
 
 
 @family(r"keyboard\.onehanded\.(left|right)")
@@ -443,13 +443,13 @@ def one_hand(c, m): key_board(c, arrow_=-1 if m[1] == "left" else 1)
 @symbol("keyboard.chevron.compact.down")
 def keyboard_hide(c):
     key_board(c, 0, .26, h=.58)
-    glyph(c, stroke([(-.5, -.56), (0, -.8), (.5, -.56)], .2), "green")
+    glyph(c, stroke([(-.5, -.56), (0, -.8), (.5, -.56)], .2), "blue")
 
 
 @symbol("keyboard.chevron.compact.left")
 def keyboard_left(c):
     key_board(c, .2, 0, w=.76, h=.6)
-    glyph(c, stroke([(-.72, .44), (-.88, 0), (-.72, -.44)], .17), "green")
+    glyph(c, stroke([(-.72, .44), (-.88, 0), (-.72, -.44)], .17), "blue")
 
 
 # ---------------------------------------------------------------- printers
@@ -481,7 +481,7 @@ def receiver_(c, x=-.14, y=-.1, s=.86):
 @family(r"phone\.arrow\.(down\.left|right|up\.right)")
 def call(c, m):
     receiver_(c)
-    g, k = {"down.left": (rotated(RIGHT, 225), "green"), "right": (RIGHT, "orange"), "up.right": (rotated(RIGHT, 45), "royal")}[m[1]]
+    g, k = {"down.left": (rotated(RIGHT, 225), "blue"), "right": (RIGHT, "blue"), "up.right": (rotated(RIGHT, 45), "royal")}[m[1]]
     Model(c, .52, .5, .8, (-6, 10, 0), .48).slab(g, .34, paint(k), bevel=.09)
 
 
@@ -498,25 +498,25 @@ def phone_link(c):
     receiver_(c)
     m = Model(c, .3, .26, .6)
     for r in (.16, .4, .64):
-        bow_wave(m, 0, 0, r, 45, 36, .06, paint("green"))
+        bow_wave(m, 0, 0, r, 45, 36, .06, paint("blue"))
 
 
 @symbol("phone.pause")
 def phone_hold(c):
     receiver_(c)
-    Model(c, .54, .54, .8, (-6, 10, 0), .62).slab(MARKS["pause"](), .34, paint("orange"), bevel=.09)
+    Model(c, .54, .54, .8, (-6, 10, 0), .62).slab(MARKS["pause"](), .34, paint("blue"), bevel=.09)
 
 
 @symbol("phone.and.waveform")
 def phone_wave(c):
     receiver_(c)
-    Model(c, .5, .5, .8, (-6, 10, 0), .62).slab(MARKS["waveform"](), .3, paint("green"), bevel=.05)
+    Model(c, .5, .5, .8, (-6, 10, 0), .62).slab(MARKS["waveform"](), .3, paint("blue"), bevel=.05)
 
 
 @symbol("bell.and.waveform")
 def bell_wave(c):
     draw(c, "🔔", -.2, .08, .82)
-    Model(c, .46, -.5, .8, (-6, 10, 0), .7).slab(MARKS["waveform"](), .3, paint("green"), bevel=.05)
+    Model(c, .46, -.5, .8, (-6, 10, 0), .7).slab(MARKS["waveform"](), .3, paint("blue"), bevel=.05)
 
 
 def number_keys(m, y0, w=.56, gap=.19, z=.16, mat="white"):
@@ -581,10 +581,10 @@ def filters(c):
 
 FRAMING = rbox(-.96, -.7, .96, .7, .16).difference(rbox(-.8, -.54, .8, .54, .06)).difference(union(rbox(-.09, -1, .09, 1, .001), rbox(-1, -.09, 1, .09, .001)))
 _ringg = lambda r, w=.13: ringed(0, 0, r, w)
-METER = {"spot": [(ell(0, 0, .22), "red")], "partial": [(_ringg(.32), "red")], "center.weighted": [(_ringg(.36), "blue"), (ell(0, 0, .17), "red")],
-         "center.weighted.average": [(rbox(-.7, -.44, .7, .44, .1), "blue")], "multispot": [(union(*[ell(x, y, .12) for x, y in ((0, 0), (.34, 0), (-.34, 0), (0, .3), (0, -.3))]), "red")],
+METER = {"spot": [(ell(0, 0, .22), "blue")], "partial": [(_ringg(.32), "blue")], "center.weighted": [(_ringg(.36), "blue"), (ell(0, 0, .17), "blue")],
+         "center.weighted.average": [(rbox(-.7, -.44, .7, .44, .1), "blue")], "multispot": [(union(*[ell(x, y, .12) for x, y in ((0, 0), (.34, 0), (-.34, 0), (0, .3), (0, -.3))]), "blue")],
          "matrix": [*[(Polygon([(k*.05, q*.05), (k*.7, q*.05), (k*.7, q*.44), (k*.05, q*.44)]).difference(ell(0, 0, .36)).buffer(-.01), "blue") for q in (1, -1) for k in (-1, 1)], (ell(0, 0, .22), "red")],
-         "none": [(rbox(-.4, -.08, .4, .08, .05), "slate")], "unknown": [(text("?", 0, 0, .74), "purple")]}
+         "none": [(rbox(-.4, -.08, .4, .08, .05), "slate")], "unknown": [(text("?", 0, 0, .74), "blue")]}
 
 
 @family(r"camera\.metering\.(" + "|".join(sorted(map(re.escape, METER), key=len, reverse=True)) + ")")
@@ -601,14 +601,14 @@ def camera_pictures(c):
 @symbol("camera.rotate")
 def camera_turn(c):
     g = union(*[rotated(arrow(arc(0, 0, .82, .82, 158, 30), .16, .46, .32), a) for a in (0, 180)])
-    glyph(c, g, "green", depth=.2)
+    glyph(c, g, "blue", depth=.2)
     draw(c, "📷", 0, 0, .58, .3)
 
 
 @symbol("camera.shutter.button")
 def shutter(c):
     draw(c, "📷", 0, -.18, .92)
-    glyph(c, moved(DOWN, .5, .68, .4), "green")
+    glyph(c, moved(DOWN, .5, .68, .4), "blue")
 
 
 # ---------------------------------------------------------------- sound
@@ -758,7 +758,7 @@ def speaker_sleep(c):
 def speaker_ways(c):
     draw(c, "🔉", 0, 0, .56)
     for a in range(0, 360, 90):
-        Model(c, .8*math.cos(R(a)), .8*math.sin(R(a)), .4, (-6, 10, 0), .3).slab(rotated(MARKS["arrowtriangle.right"](), a), .5, paint("green"), bevel=.12)
+        Model(c, .8*math.cos(R(a)), .8*math.sin(R(a)), .4, (-6, 10, 0), .3).slab(rotated(MARKS["arrowtriangle.right"](), a), .5, paint("blue"), bevel=.12)
 
 
 @symbol("pianokeys.inverse")
@@ -842,12 +842,12 @@ def sensor(c):
     for x in (-.0, .2, .4):
         m.box(x, .42, .15, .08, .44, .04, "blue", .02)
     m.ball(-.4, -.5, .15, .07, "green")
-    side_waves(c, (.62, .84), "green", 34, .06, .2, (0,), .06, 0)
+    side_waves(c, (.62, .84), "blue", 34, .06, .2, (0,), .06, 0)
 
 
 @symbol("sensor.radiowaves.left.and.right")
 def sensor_round(c):
-    side_waves(c, (.79, .95), "green", 30, .055, 0)
+    side_waves(c, (.79, .95), "blue", 30, .055, 0)
     m = up(c, 0, 0, 0, 1, -10, 6)
     m.slab(disc(.6), .28, "white", bevel=.1)
     m.slab(disc(.32), .1, "blue", z=.14, bevel=.04)
@@ -858,7 +858,7 @@ def sensor_tag(c):
     m = up(c, -.28, 0, 0, 1, -14, 6)
     m.slab(disc(.66).difference(ell(0, .4, .13)), .24, "blue", bevel=.08)
     m.slab(disc(.4).difference(ell(0, .4, .2)), .06, "white", z=.12, bevel=.02)
-    side_waves(c, (.62, .82), "green", 34, .06, .2, (0,), .1, 0)
+    side_waves(c, (.62, .82), "blue", 34, .06, .2, (0,), .1, 0)
 
 
 @symbol("firewall")
@@ -886,7 +886,7 @@ def hotspot(c):
     m = Gear(c, 0, 0, 0, (0, -8, 24), 1)
     for x, k in ((-.4, 1), (.4, -1)):
         p = np.array(rbox(x-.5, -.26, x+.5, .26, .26).simplify(.001).segmentize(.05).exterior.coords)[:-1]
-        m.tube([(a, b, k*.5*b) for a, b in p], .1, paint("green"), True)
+        m.tube([(a, b, k*.5*b) for a, b in p], .1, paint("blue"), True)
 
 
 symbol("personalhotspot")(hotspot)
@@ -894,20 +894,20 @@ symbol("personalhotspot")(hotspot)
 
 # ---------------------------------------------------------------- dots, frames, waves
 
-symbol("dot.square")(lambda c: pane(c, rbox(-.86, -.86, .86, .86, .24), [(ell(0, 0, .3), "red")]))
-symbol("dot.squareshape")(lambda c: pane(c, rbox(-.86, -.86, .86, .86, .05), [(ell(0, 0, .3), "red")]))
+symbol("dot.square")(lambda c: pane(c, rbox(-.86, -.86, .86, .86, .24), [(ell(0, 0, .3), "blue")]))
+symbol("dot.squareshape")(lambda c: pane(c, rbox(-.86, -.86, .86, .86, .05), [(ell(0, 0, .3), "blue")]))
 
 
 @symbol("dot.squareshape.split.2x2")
 def dot_split(c):
     f = rbox(-.86, -.86, .86, .86, .05)
     ticks = union(*[rotated(rbox(.42, -.06, .8, .06, .01), a) for a in range(0, 360, 90)])
-    pane(c, f, [(ticks, "slate"), (ell(0, 0, .3), "red")])
+    pane(c, f, [(ticks, "slate"), (ell(0, 0, .3), "blue")])
 
 
 CORNERS = union(*[rotated(stroke([(.5, .86), (.72, .86), *arc(.72, .72, .14, .14, 90, 0), (.86, .5)], .15), a) for a in range(0, 360, 90)])
-symbol("dot.viewfinder")(lambda c: glyph(c, [(CORNERS, "slate"), (ell(0, 0, .3), "red")]))
-symbol("dot.circle.viewfinder")(lambda c: glyph(c, [(CORNERS, "slate"), (ringed(0, 0, .46, .14), "blue"), (ell(0, 0, .24), "red")]))
+symbol("dot.viewfinder")(lambda c: glyph(c, [(CORNERS, "slate"), (ell(0, 0, .3), "blue")]))
+symbol("dot.circle.viewfinder")(lambda c: glyph(c, [(CORNERS, "slate"), (ringed(0, 0, .46, .14), "blue"), (ell(0, 0, .24), "blue")]))
 symbol("dot.radiowaves.up.forward")(lambda c: glyph(c, [(ell(-.66, -.66, .2), "orange"), *[(stroke(arc(-.66, -.66, r, r, 2, 88), .22), "orange") for r in (.52, .94, 1.36)]]))
 symbol("radiowaves.right")(lambda c: glyph(c, [(stroke(arc(-.62, 0, r, r, -44, 44), .19), "blue") for r in (.42, .82, 1.22)]))
 symbol("radiowaves.left")(lambda c: glyph(c, [(mirrored(stroke(arc(-.62, 0, r, r, -44, 44), .19)), "blue") for r in (.42, .82, 1.22)]))
@@ -917,7 +917,7 @@ POINTER_ = poly((-.44, .82), (-.44, -.56), (-.14, -.3), (.1, -.84), (.34, -.72),
 
 
 def spot_ring(c):
-    glyph(c, [(ringed(-.08, .08, .7, .18), "blue"), (ell(-.08, .08, .26), "red")])
+    glyph(c, [(ringed(-.08, .08, .7, .18), "blue"), (ell(-.08, .08, .26), "blue")])
 
 
 @symbol("dot.circle.and.pointer.arrow", "dot.circle.and.cursorarrow")
@@ -948,7 +948,7 @@ def card_numbers(c):
     bank_card(c, -.04, .14, .94)
     m = Model(c, .34, -.46, .6, (-6, 10, 0), .62)
     m.slab(text("123", 0, 0, .86, 1.6).buffer(.12), .2, "white", bevel=.05)
-    m.slab(text("123", 0, 0, .86, 1.6), .2, paint("red"), z=.08, bevel=.06)
+    m.slab(text("123", 0, 0, .86, 1.6), .2, paint("blue"), z=.08, bevel=.06)
 
 
 @symbol("creditcard.rewards")

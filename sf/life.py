@@ -34,7 +34,7 @@ def talk(c, content=None):
         sign(c, [], "blue", shape=speech(-1))
     c.depth += .4
     with c.at(.26, -.2, .72):
-        sign(c, content or [], "green", shape=speech(1))
+        sign(c, content or [], "grey", shape=speech(1))
     c.depth -= .4
 
 
@@ -286,7 +286,7 @@ DROP = union(ell(0, -.3, .58), poly((-.54, -.1), (0, .95), (.54, -.1), r=.02)).b
 @symbol("drop.degreesign")
 def warm_water(c):
     draw(c, "💧", -.16, -.06, .92)
-    Model(c, .62, .62, .1, TILT).slab(ringed(0, 0, .2, .13), .2, paint("red"), bevel=.06)
+    Model(c, .62, .62, .1, TILT).slab(ringed(0, 0, .2, .13), .2, paint("blue"), bevel=.06)
 
 
 @symbol("drop.halffull")
@@ -592,13 +592,13 @@ def pair_of_shoes(c):
 @symbol("shoe.arrow.trianglehead.up.and.down")
 def bounce(c):
     draw(c, "👟", .16, 0, .84)
-    Model(c, -.8, -.1, .3, TILT).slab(arrow([(0, -.34), (0, .34)], .13, .36, .27, both=True), .2, paint("green"), bevel=.05)
+    Model(c, -.8, -.1, .3, TILT).slab(arrow([(0, -.34), (0, .34)], .13, .36, .27, both=True), .2, paint("blue"), bevel=.05)
 
 
 @symbol("shoe.arrow.trianglehead.up.right")
 def push_off(c):
     draw(c, "👟", .14, .1, .86)
-    Model(c, -.56, -.6, .5, TILT).slab(arrow([(-.32, -.28), (.1, .1)], .15, .42, .32), .2, paint("green"), bevel=.05)
+    Model(c, -.56, -.6, .5, TILT).slab(arrow([(-.32, -.28), (.1, .1)], .15, .42, .32), .2, paint("blue"), bevel=.05)
 
 
 # ---------------------------------------------------------------- food, drink, parties
@@ -751,7 +751,7 @@ def ammonite(c):
 
 @symbol("leaf.arrow.triangle.circlepath")
 def renewable(c):
-    glyph(c, mirrored(ORBIT), "green", depth=.2)
+    glyph(c, mirrored(ORBIT), "blue", depth=.2)
     draw(c, "🌿", 0, 0, .56, .3)
 
 

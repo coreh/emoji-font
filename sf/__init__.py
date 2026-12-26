@@ -74,13 +74,12 @@ def plain(name):
 
 # ---------------------------------------------------------------- colours of flat signs
 
-COLOR = [(r"xmark|minus|stop|delete|nosign|heart|record|clear|poweroff|power", "red"), (r"plus|checkmark|play|poweron|forward$|backward$|goforward|gobackward", "green"),
-         (r"exclamationmark|bolt|star$|warning|sparkle", "gold"), (r".*(sign)$", "green"), (r"questionmark|info|arrow|chevron|return", "blue"),
-         (r"[a-z]$|\d+$|[lrz][lrbstcm1-4]\d?$", "indigo"), (r"text|list|bold|italic|underline|strike|character", "royal"), (r"staroflife|cross", "red")]
+COLOR = [(r"xmark|delete|nosign|heart|record|clear|poweroff|power$|power\.|cross", "red"), (r"checkmark", "green"),       # red and green only where they mean it
+         (r"exclamationmark|bolt|star$|warning|sparkle", "gold"), (r"parkingsign$|.*[a-z](?<!paragraph)(?<!number)sign$", "green")]
 
 
 def color_of(name):
-    return next((c for p, c in COLOR if re.match(p, name)), "slate")
+    return next((c for p, c in COLOR if re.match(p, name)), "blue")
 
 
 def flat(name):
@@ -113,7 +112,7 @@ SHAPES["button.roundedbottom.horizontal"] = SHAPES["rectangle.roundedbottom"]
 SHAPES["button.roundedtop.horizontal"] = SHAPES["rectangle.roundedtop"]
 SHAPES["button.horizontal"] = SHAPES["rectangle"]
 SKY = "#BCD6FA"                                 # plates for pictures: white and coloured things both stand out on it
-BADGE_COLOR = {"plus": "green", "checkmark": "green", "minus": "red", "xmark": "red", "exclamationmark": "red", "record": "red", "play": "green", "questionmark": "purple"}
+BADGE_COLOR = {"checkmark": "green", "xmark": "red", "exclamationmark": "red", "record": "red"}
 
 
 def stand(c, name, s=1.0):

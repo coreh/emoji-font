@@ -3,6 +3,16 @@
 https://specifications.freedesktop.org/icon-naming-spec/latest/
 The International context (flag-xx) is open-ended and comes from the flag emoji instead, see icons/__init__.py.
 """
+EXTRA = {                                       # what desktops ask for beyond the specification
+    "places": """
+        folder-archive folder-books folder-calendar folder-cloud folder-contacts folder-desktop folder-development
+        folder-documents folder-download folder-favorites folder-fonts folder-games folder-important folder-locked folder-mail
+        folder-music folder-notes folder-photos folder-pictures folder-print folder-projects folder-publicshare folder-recent
+        folder-saved-search folder-scripts folder-system folder-templates folder-temp folder-videos
+
+        folder-bookmark folder-code folder-downloads folder-images folder-image folder-network
+        folder-package folder-public folder-sound folder-video""".split(),
+}
 SPEC = {
     "actions": ("Actions", """
         address-book-new application-exit appointment-new call-start call-stop contact-new document-new document-open

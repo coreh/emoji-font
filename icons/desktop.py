@@ -1,5 +1,5 @@
 """Applications, categories, devices, emblems, documents and places."""
-from . import FRAMES, icon
+from . import DRAWN, FRAMES, icon
 from .kit import *
 
 
@@ -200,10 +200,15 @@ def shared(c):
     p = ((-.56, 0, 0), (.5, .56, 0), (.5, -.56, 0))
     for q in p[1:]:
         m.tube([p[0], q], .1, "steel")
-    for q, k in zip(p, ("blue", "green", "orange")):
-        m.ball(*q, .32, k)
+    for q in p:
+        m.ball(*q, .32, paint("blue"))
 
-icon("emblem-symbolic-link")(lambda c: sign(c, moved(arrow([(-.5, -.56), *arc(.06, -.5, .56, .6, 175, 90), (.12, .1)], .28, .84, .5), 0, .04), "white", "royal"))
+icon("emblem-downloads")(lambda c: into_tray(c, False))
+icon("accessories-character-map")(lambda c: draw(c, "🔣"))
+icon("preferences-desktop-accessibility")(lambda c: draw(c, "♿"))
+icon("network-wireless", "preferences-system-network")(lambda c: draw(c, "🛜"))
+
+icon("emblem-symbolic-link")(lambda c: sign(c, moved(arrow([(-.5, -.56), *arc(.06, -.5, .56, .6, 175, 90), (.12, .1)], .28, .84, .5), 0, .04), "white", "blue"))
 
 
 # ---------------------------------------------------------------- documents
@@ -216,6 +221,10 @@ def frame_lines(n=3, y0=-.3):
 @icon("application-x-executable")
 def program(c):
     draw(c, lambda c: window(c), -.06, .06, .94); draw(c, "⚙️", .46, -.42, .56, .7)
+
+icon("text-x-generic", "emblem-documents")(page)
+icon("folder")(shut_folder)
+icon("folder-open", "document-open")(open_folder)
 
 @icon("font-x-generic")
 def font_file(c):
@@ -234,7 +243,7 @@ def template(c):
 
 @icon("text-x-script")
 def script(c):
-    page(c, [(stroke([(-.44, .34), (-.16, .1), (-.44, -.14)], .12), "#2F9434"), (rbox(-.02, -.2, .42, -.08, .03), "#3A4060"), *frame_lines(2, -.46)])
+    page(c, [(stroke([(-.44, .34), (-.16, .1), (-.44, -.14)], .12), "#2F6FDC"), (rbox(-.02, -.2, .42, -.08, .03), "#3A4060"), *frame_lines(2, -.46)])
 
 @icon("x-office-document")
 def office_document(c):
@@ -262,18 +271,37 @@ def presentation(c):
 def folder_with(name, what, s=.52, x=.42, y=-.36):
     @icon(name)
     def fn(c):
-        base(c, "📁", .94); draw(c, what, x, y, s, .8)
+        base(c, shut_folder, .94); draw(c, what, x, y, s, .8)
 
-folder_with("folder-remote", "🌐")
+def triangle(c):
+    Model(c, 0, 0, 0, (0, 10, 0), .96).slab(poly((-.9, .9), (-.9, -.9), (.9, -.9), r=.06).difference(poly((-.58, .1), (-.58, -.58), (.1, -.58), r=.04)), .2, "orange", bevel=.05)
+
+CODE = union(*[stroke([(k*.46, .5), (k*.86, 0), (k*.46, -.5)], .24) for k in (-1, 1)], stroke([(.16, .62), (-.16, -.62)], .22))
+PROMPT = union(stroke([(-.76, .5), (-.24, 0), (-.76, -.5)], .26), rbox(-.02, -.62, .8, -.36, .06))
+
+def mark(g, color="blue"):
+    """A sign with a white edge, to stand in front of something."""
+    def fn(c):
+        m = Model(c, 0, 0, 0, (-5, 8, 0), 1)
+        m.slab(g.buffer(.15), .3, "white", bevel=.08); m.slab(g, .2, paint(color), z=.2, bevel=.06)
+    return fn
+
+for _n, _what, *_at in (("folder-remote", "🌐"), ("folder-documents", page, .5), ("folder-download", mark(moved(DOWN, 0, 0, 1.2))), ("folder-music", "🎵", .6), ("folder-pictures", "🖼️", .54),
+                        ("folder-videos", "🎬", .56), ("folder-publicshare", lambda c: DRAWN["emblem-shared"](c), .54), ("folder-templates", triangle, .5), ("folder-desktop", monitor, .54),
+                        ("folder-recent", lambda c: clock(c, 0, 0, .9, 0)), ("folder-favorites", "⭐", .56), ("folder-games", "🎮", .58), ("folder-development", mark(CODE), .5),
+                        ("folder-scripts", mark(PROMPT), .5), ("folder-projects", "📐", .54), ("folder-cloud", "☁️", .6), ("folder-locked", "🔒", .54), ("folder-mail", mail, .54), ("folder-print", "🖨️", .56),
+                        ("folder-system", "⚙️", .56), ("folder-temp", "⏳", .56), ("folder-important", "❗", .54), ("folder-books", "📚", .56), ("folder-calendar", "📅", .54), ("folder-photos", "📷", .56),
+                        ("folder-fonts", mark(text("Aa", 0, 0, 1.3, 1.9)), .5), ("folder-archive", "📦", .56), ("folder-contacts", "👤", .54), ("folder-notes", "📝", .54), ("folder-saved-search", "🔍", .56)):
+    folder_with(_n, _what, *_at)
 folder_with("user-home", "🏠", .56)
 
 @icon("folder-visiting")
 def visiting(c):
-    base(c, "📂", .94); draw(c, "🔍", .46, -.42, .52, 1.0)
+    base(c, open_folder, .94); draw(c, "🔍", .46, -.42, .52, 1.0)
 
 @icon("folder-drag-accept")
 def accept(c):
-    draw(c, "📂", 0, -.16, .9); arrow_out(c, DOWN, "green", 0, .4, .6, 1.0)
+    draw(c, open_folder, 0, -.16, .9); arrow_out(c, DOWN, "blue", 0, .4, .6, 1.0)
 
 @icon("network-server")
 def server(c, x=0.0, s=1.0):

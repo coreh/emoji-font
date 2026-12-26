@@ -249,7 +249,7 @@ AT = {"front.left": (-1, .34, 0), "front.right": (1, .34, 180), "rear.left": (-1
 def corner(c, m):
     q, y, a = AT[f"{m[1] or m[3]}.{m[2] or m[4]}"]
     above(c, 0, 0, .96)
-    flatly(c, [(tri(a, q*.8, y, .4), "red")], .1)
+    flatly(c, [(tri(a, q*.8, y, .4), "blue")], .1)
 
 
 @when(r"car\.top\.door\.((?:front|rear)\.(?:left|right)(?:\.and\.(?:front|rear)\.(?:left|right))*)\.open", lambda m: True)

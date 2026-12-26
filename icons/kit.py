@@ -1,7 +1,7 @@
 """What the icons share: badges in the lower right corner, pages, windows, screens, envelopes."""
 from emoji import REGISTRY, key
 from emoji.objects import cell, magnifier, screen_picture          # noqa: F401
-from emoji.office import calendar, folder                          # noqa: F401
+from emoji.office import arrow_solid, calendar, folder, tray                          # noqa: F401
 from emoji.symbols import HOOK, spin_arrows, swoosh                # noqa: F401
 from emojikit.gear import *                                        # noqa: F401,F403
 from emojikit.gear import T                                        # noqa: F401
@@ -29,12 +29,21 @@ def draw(c, what, x=0, y=0, s=1.0, z=0.0):
     c.depth = keep
 
 
+def shut_folder(c):
+    """Folders of the desktop face the viewer like the pages beside them; the emoji is turned."""
+    folder(c, False, (8, 0, 0))
+
+
+def open_folder(c):
+    folder(c, True, (8, 0, 0))
+
+
 def base(c, what, s=.9):
     """The main object, moved up and left to make room for a badge."""
     draw(c, what, -.09, .08, s)
 
 
-def badge(c, mark, color="green", x=.54, y=-.54, r=.42, z=.8):
+def badge(c, mark, color="blue", x=.54, y=-.54, r=.42, z=.8):
     """Round button with a white mark."""
     m = Model(c, x, y, z, (-5, 8, 0), r)
     m.slab(ell(0, 0, 1), .3, "white", bevel=.08)
@@ -49,21 +58,21 @@ def clock(c, x=.54, y=-.54, r=.42, z=.8, rim="red"):
     m.slab(stroke([(0, .52), (0, 0), (.36, -.2)], .17), .08, T(INK), z=.24, bevel=.03)
 
 
-def arrow_out(c, g, color="green", x=.5, y=-.5, s=.5, z=.8):
+def arrow_out(c, g, color="blue", x=.5, y=-.5, s=.5, z=.8):
     """A free-standing arrow or sign."""
     Model(c, x, y, z, (-6, 10, 0), s).slab(g, .34, paint(color), bevel=.09)
 
 
 def page(c, marks=None, curl="tr", amount=.55):
-    """Sheet of paper; marks are (outline, "#hex") on a 1.36 x 1.8 page centred on the origin."""
-    m = Gear(c, 0, 0, 0, (4, -14, 4), 1)
+    """Sheet of paper, upright and seen from the front so that rows of files line up; marks are (outline, "#hex") on a 1.36 x 1.8 page centred on the origin."""
+    m = Gear(c, 0, 0, 0, (0, 0, 0), 1)
     sheet(m, 1.36, 1.8, lines_of_print(1.36, 1.8, 8, .3, .13, weight=.06, title="#5F92E0") if marks is None else marks, curl=curl, amount=amount)
     return m
 
 
-def window(c, marks=(), body="#FFFFFF", bar="#4A86E8"):
+def window(c, marks=(), body="#FFFFFF", bar="#4A86E8", tilt=(0, 0, 0)):
     """Application window; marks lie on its content, which spans (-.8, -.66) .. (.8, .4)."""
-    m = Gear(c, 0, 0, 0, (6, -16, 0), 1)
+    m = Gear(c, 0, 0, 0, tilt, 1)
     m.slab(rbox(-.92, -.78, .92, .78, .1), .16, "lavender", bevel=.05)
     ob = m.slab(rbox(-.84, -.7, .84, .7, .05), .05, "white", z=.08, bevel=.015)
     m.print(ob, [(rbox(-.84, -.7, .84, .7, .05), body), (rbox(-.84, .44, .84, .7, .001), bar),
@@ -114,3 +123,9 @@ def drive(c, y=0.0, mat="steel", slot=False):
             m.box(-.5+i*.13, -.02, .645, .05, .14, .02, T(DARK), .008)
         m.ball(.52, -.02, .64, .05, "green")
     return m
+
+
+def into_tray(c, up):
+    """An arrow going into a tray, or out of it."""
+    tray(c)
+    arrow_solid(Gear(c, 0, 0, .3, (0, -16, 0)), 0, .4, 0, 1.12, up, paint("blue"))

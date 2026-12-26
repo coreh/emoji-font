@@ -63,7 +63,7 @@
 🎭 theatermasks
 🖥️ desktopcomputer
 💿 opticaldisc
-📄 text.page doc.text text.document
+text-x-generic text.page doc.text text.document
 📋 list.clipboard list.bullet.clipboard
 🐕 dog
 🚪 door.left.hand.closed
@@ -73,7 +73,7 @@
 👓 eyeglasses
 🙂 face.smiling
 📠 faxmachine
-📁 folder
+folder folder
 🎞️ film
 🔥 flame
 🔦 flashlight.on
@@ -145,7 +145,6 @@
 🖌️ paintbrush paintbrush.pointed
 🎨 paintpalette
 📎 paperclip
-🅿️ parkingsign.square
 🎉 party.popper
 🐾 pawprint
 ✏️ pencil
@@ -210,8 +209,6 @@
 🚄 train.side.front.car
 🚊 tram
 🚇 tram.tunnel
-📥 tray.and.arrow.down
-📤 tray.and.arrow.up
 🌳 tree
 🏆 trophy
 👕 tshirt
@@ -220,14 +217,11 @@
 🏐 volleyball
 🪄 wand.and.sparkles
 ⚠️ exclamationmark.triangle
-🛜 wifi.router
 🌬️ wind
 🍷 wineglass
 🔧 wrench
 🛠️ wrench.and.screwdriver
 ❌ xmark
-💤 zzz
-👪 figure.2.and.child.holdinghands
 🚶 figure.walk
 🏃 figure.run
 💃 figure.dance
@@ -255,8 +249,6 @@
 🪟 window.casement.closed
 🎯 target
 🛞 tire
-➗ divide
-♾️ infinity
 network-server server.rack
 utilities-terminal terminal
 camera-web web.camera

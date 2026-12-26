@@ -15,6 +15,11 @@ SIGN = {"blue": "#3F7BDC", "royal": "#1F4AC4", "slate": "#6379B0", "red": "#CE1C
         "indigo": "#444AA8", "brown": "#7E4522", "gold": "#F0A60C"}
 
 
+def one_blue():
+    """Icons stand side by side in lists and toolbars: there every blue sign has the same blue. Emoji keep their shades."""
+    SIGN.update(royal=SIGN["blue"], slate=SIGN["blue"], indigo=SIGN["blue"])
+
+
 def _mix(a, b, k):
     return "#" + "".join(f"{round(int(a[i:i+2], 16)*(1-k) + int(b[i:i+2], 16)*k):02X}" for i in (1, 3, 5))
 

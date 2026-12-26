@@ -19,7 +19,7 @@ for _names, _marks in {
     "text.rectangle.page": lambda: [(lines_(.54, .3, last=.0), INKS["slate"]), (rbox(L_, -.66, R_, .06, .06), INKS["blue"])],
     "richtext.page": lambda: [(text("A", -.32, .46, .38), INKS["royal"]), (lines_(.56, .32, last=.3, x0=-.04, x1=.36), INKS["slate"]), *PICTURE],
     "append.page": lambda: [(text("“", 0, .36, .44), INKS["blue"]), (lines_(-.08, -.32, -.56), INKS["slate"])],
-    "questionmark.text.page": lambda: [(text("?", 0, .28, .74), INKS["purple"]), (lines_(-.3, -.56), INKS["slate"])],
+    "questionmark.text.page": lambda: [(text("?", 0, .28, .74), INKS["blue"]), (lines_(-.3, -.56), INKS["slate"])],
     "info.circle.text.page": lambda: [(ell(0, .3, .3), INKS["blue"]), (moved(MARKS["info"](), 0, .3, .34), "#FFFFFF"), (lines_(-.24, -.46, -.68), INKS["slate"])],
     "checkmark.seal.text.page": lambda: [(star(0, .28, .4, .33, 12, soft=.02), INKS["green"]), (moved(TICK, 0, .28, .36), "#FFFFFF"), (lines_(-.32, -.56), INKS["slate"])],
     "chart.bar.horizontal.page": lambda: [(rbox(L_, y-.11, x, y+.11, .03), INKS[k]) for y, x, k in ((.46, .06, "blue"), (.16, .36, "green"), (-.14, .16, "gold"), (-.44, .44, "red"))],
@@ -39,7 +39,7 @@ def board(c, marks=(), s=1.0):
 symbol("clipboard")(board)
 symbol("heart.text.clipboard")(lambda c: board(c, [(heart(0, .24, .34), INKS["red"]), (lines_(-.26, -.5, x0=-.42, x1=.42), INKS["slate"])]))
 symbol("sparkle.text.clipboard")(lambda c: board(c, [(moved(TWINKLE, 0, .24, .5), INKS["gold"]), (lines_(-.26, -.5, x0=-.42, x1=.42), INKS["slate"])]))
-symbol("chart.line.text.clipboard")(lambda c: board(c, [(stroke([(-.42, .0), (-.16, .26), (.08, .08), (.42, .42)], .12), INKS["red"]), (lines_(-.26, -.5, x0=-.42, x1=.42), INKS["slate"])]))
+symbol("chart.line.text.clipboard")(lambda c: board(c, [(stroke([(-.42, .0), (-.16, .26), (.08, .08), (.42, .42)], .12), INKS["blue"]), (lines_(-.26, -.5, x0=-.42, x1=.42), INKS["slate"])]))
 ARROWS = {"up": rotated(STRAIGHT, 90), "down": rotated(STRAIGHT, -90), "right": STRAIGHT, "forward": STRAIGHT, "left": rotated(STRAIGHT, 180), "backward": rotated(STRAIGHT, 180)}
 SPIN2 = union(*[rotated(arrow(arc(0, 0, .52, .52, 8, 128), .2, .56, .38), a) for a in (0, 180)])
 
@@ -47,13 +47,13 @@ SPIN2 = union(*[rotated(arrow(arc(0, 0, .52, .52, 8, 128), .2, .56, .38), a) for
 def on_front(name):
     """Outline and colour of a sign put on the front of something."""
     if name.startswith("arrow.trianglehead.2"):
-        return SPIN2, "green"
+        return SPIN2, "blue"
     if name == "arrow.trianglehead.clockwise":
         return MARKS[name](), "blue"
     if name.startswith("arrow."):
         g = ARROWS[name.split(".")[1]]
-        return moved(g, -(g.bounds[0]+g.bounds[2])/2, -(g.bounds[1]+g.bounds[3])/2), "blue" if name != "arrow.down" else "green"
-    return {"questionmark": (text("?", 0, 0, 1.24), "purple"), "xmark": (EX, "red")}[name]
+        return moved(g, -(g.bounds[0]+g.bounds[2])/2, -(g.bounds[1]+g.bounds[3])/2), "blue" if name != "arrow.down" else "blue"
+    return {"questionmark": (text("?", 0, 0, 1.24), "blue"), "xmark": (EX, "red")}[name]
 
 
 FRONT = r"(arrow\.(?:up|down|left|right|forward|backward)|arrow\.trianglehead\.2\.clockwise\.rotate\.90|arrow\.trianglehead\.clockwise|questionmark|xmark)"
@@ -75,7 +75,7 @@ def on_board(c, m):
 @family(FRONT + r"\.folder")
 def moving_folder(c, m):
     g, k = on_front(m[1])
-    draw(c, "📁")
+    draw(c, shut_folder)
     m1 = Gear(c, 0, 0, 0, (8, -20, 0), 1)
     m1.slab(moved(g, 0, -.12, .74), .1, paint(k), z=.14, bevel=.035)
 
@@ -135,8 +135,8 @@ def letter_card(c):
     m.slab(ell(.48, .22, .22), .06, paint("red"), z=.07, bevel=.02)
 
 
-symbol("envelope.and.arrow.3.down")(lambda c: (mini(c, mail, 0, .3, .8), lay(Model(c, 0, -.62, .3, TILT, .8), [(moved(arrow([(0, .3), (0, -.02)], .15, .46, .3), 0, 0), "green"), *[(moved(rotated(arrow([(0, .3), (0, -.02)], .15, .46, .3), k*36), k*.62, .04), "green") for k in (-1, 1)]])))
-symbol("envelope.and.arrow.trianglehead.branch")(lambda c: (mini(c, mail, 0, -.26, .86, -.3), lay(Model(c, 0, 0, .5, TILT, 1), [(union(*[arrow([(0, -.2), (0, .3), (k*.06, .5), (k*.2, .62)], .15, .46, .3) for k in (-1, 1)]), "green")])))
+symbol("envelope.and.arrow.3.down")(lambda c: (mini(c, mail, 0, .3, .8), lay(Model(c, 0, -.62, .3, TILT, .8), [(moved(arrow([(0, .3), (0, -.02)], .15, .46, .3), 0, 0), "blue"), *[(moved(rotated(arrow([(0, .3), (0, -.02)], .15, .46, .3), k*36), k*.62, .04), "blue") for k in (-1, 1)]])))
+symbol("envelope.and.arrow.trianglehead.branch")(lambda c: (mini(c, mail, 0, -.26, .86, -.3), lay(Model(c, 0, 0, .5, TILT, 1), [(union(*[arrow([(0, -.2), (0, .3), (k*.06, .5), (k*.2, .62)], .15, .46, .3) for k in (-1, 1)]), "blue")])))
 symbol("envelope.and.hand.raised")(lambda c: (mini(c, mail, -.1, .1, .9, -.2), mini(c, resolve("hand.raised"), .46, -.34, .6, .7)))
 symbol("mail.and.text.magnifyingglass")(lambda c: (mini(c, letter_card, .06, .12, .9, -.3), mini(c, resolve("magnifyingglass"), -.22, -.2, .74, .6)))
 
@@ -212,22 +212,22 @@ def pano(c):
 
 
 PLAY = moved(TRIANGLE, -.08, 0, 1.0)
-symbol("play.tv")(lambda c: telly(c, [(moved(PLAY, 0, 0, .66), "green")]))
+symbol("play.tv")(lambda c: telly(c, [(moved(PLAY, 0, 0, .66), "blue")]))
 symbol("4k.tv")(lambda c: telly(c, [(text("4K", 0, 0, .64, 1.2), "white")], screen="#2F5FC4"))
 symbol("photo.tv")(lambda c: telly(c, [(moved(HILLS, 0, -.0, 1.02), "green"), (moved(SUN_, 0, .02), "yellow")]))
 symbol("sparkles.tv")(lambda c: telly(c, [(moved(TWINKLE, .16, .06, .58), "gold"), (moved(TWINKLE, -.42, -.2, .36), "gold")], screen="#2F3F8C"))
 symbol("inset.filled.tv")(lambda c: telly(c, screen="#3F7BDC"))
 SCREEN = [(rbox(-.8, -.52, .8, .52, .01), "#8CCBF8"), (moved(PLAY, .02, 0, .56), "#268A3C")]
 symbol("play.display")(lambda c: monitor(c, SCREEN))
-symbol("play.desktopcomputer")(lambda c: (draw(c, "🖥️"), lay(Gear(c, .02, 0, 0, (12, -18, 0), .97), [(moved(PLAY, .22, .28, .56), "green")], .26, .1)))
-symbol("play.laptopcomputer")(lambda c: (draw(c, "💻"), lay(Gear(c, .02, -.1, 0, (24, -20, 0), .912), [(moved(PLAY, .02, .13, .6), "green")], -.24, .1)))
-symbol("play.house")(lambda c: (draw(c, "🏠"), badge(c, moved(TRIANGLE, -.06, 0, .95), "green", 0, -.16, .4, 1.4)))
+symbol("play.desktopcomputer")(lambda c: (draw(c, "🖥️"), lay(Gear(c, .02, 0, 0, (12, -18, 0), .97), [(moved(PLAY, .22, .28, .56), "white")], .26, .1)))
+symbol("play.laptopcomputer")(lambda c: (draw(c, "💻"), lay(Gear(c, .02, -.1, 0, (24, -20, 0), .912), [(moved(PLAY, .02, .13, .6), "white")], -.24, .1)))
+symbol("play.house")(lambda c: (draw(c, "🏠"), badge(c, moved(TRIANGLE, -.06, 0, .95), "blue", 0, -.16, .4, 1.4)))
 
 
 # ---------------------------------------------------------------- text beside pictures
 
 UNDER = lambda c: lay(Model(c, 0, 0, 0, TILT, 1), [(bar(-.62, -.6, .62, .15), "slate"), (bar(-.62, -.88, .2, .15), "slate")])
-symbol("text.below.folder")(lambda c: (draw(c, "📁", 0, .3, .72), UNDER(c)))
+symbol("text.below.folder")(lambda c: (draw(c, shut_folder, 0, .3, .72), UNDER(c)))
 symbol("text.below.photo")(lambda c: (mini(c, snap, 0, .3, .8), UNDER(c)))
 symbol("text.magnifyingglass")(lambda c: (draw(c, "🔍"), lay(Model(c, -.2, .2, .22, (0, -10, 0), 1), [(bar(-.32, .12, .32, .12), "royal"), (bar(-.32, -.12, .1, .12), "royal")], 0, .1)))
 symbol("sparkle.magnifyingglass")(lambda c: (draw(c, "🔍"), lay(Model(c, -.2, .2, .22, (0, -10, 0), 1), [(moved(TWINKLE, 0, 0, .56), "gold")], 0, .14)))
@@ -317,11 +317,11 @@ def hold_up(c, m):
     if m[1] != "portrait":                               # someone seen from the side, looking left or right
         who = affinity.scale(union(ell(0, .24, .22, .25), poly((.17, .26), (.3, .14), (.16, .12), r=.02), rbox(-.34, -.62, .3, -.1, .2), rbox(-.34, -.62, .3, -.4, .05)), side, 1, origin=(0, 0))
     mini(c, lambda c: pane(c, CARD, [(who, "indigo")], "slate"), .28, 0, .96)
-    lay(Model(c, -.66, 0, .1, TILT, .72), [(ARROWS["up"], "green")])
+    lay(Model(c, -.66, 0, .1, TILT, .72), [(ARROWS["up"], "blue")])
 
 
-symbol("questionmark.key", "questionmark.key.filled")(lambda c: (draw(c, "🔑", .24, 0, .84), lay(Model(c, -.56, 0, .6, TILT, .9), [(text("?", 0, 0, 1.3), "purple")])))
-symbol("plus.rectangle.on.folder")(lambda c: (draw(c, "📁", -.06, -.06, .94), lay(Model(c, .48, .4, .7, TILT, .44), [(RECT.buffer(.1), "white"), (RECT, "green", .06), (moved(MORE, 0, 0, .7), "white", .22)])))
+symbol("questionmark.key", "questionmark.key.filled")(lambda c: (draw(c, "🔑", .24, 0, .84), lay(Model(c, -.56, 0, .6, TILT, .9), [(text("?", 0, 0, 1.3), "blue")])))
+symbol("plus.rectangle.on.folder")(lambda c: (draw(c, shut_folder, -.06, -.06, .94), lay(Model(c, .48, .4, .7, TILT, .44), [(RECT.buffer(.1), "white"), (RECT, "blue", .06), (moved(MORE, 0, 0, .7), "white", .22)])))
 
 
 # ---------------------------------------------------------------- car mirrors
@@ -339,7 +339,7 @@ def mirror(c, m):
     g.slab(q(HOUSING.buffer(-.12)), .1, paint("#A6D8FA"), z=.14, bevel=.03)
     if m[2] and m[2][0] == "a":
         a = arrow([(-.5, .4), (-.5, .22), (-.38, .08), (-.06, .08)], .17, .5, .34)
-        lay(g, [(q(moved(a, .02, -.08)), "green")], .22, .1)
+        lay(g, [(q(moved(a, .02, -.08)), "blue")], .22, .1)
     elif m[2]:
         lay(g, [(union(stroke([(x+.05*math.sin(y*9), y) for y in np.linspace(-.36, .14, 20)], .09), poly((x-.12+.05, .12), (x+.12+.05, .12), (x+.05, .34), r=.01)), "orange") for x in (-.46, -.12, .22)], .22, .1)
 
@@ -434,7 +434,7 @@ def desk(c):
 @symbol("arrow.trianglehead.2.clockwise.rotate.90.camera")
 def flip_camera(c):
     base(c, resolve("camera"))
-    badge(c, SPIN2, "green")
+    badge(c, SPIN2, "blue")
 
 
 symbol("placeholdertext")(lambda c: lay(Model(c, 0, 0, 0, (-8, 12, 0)), [(bar(-.8, y, x, .24), "grey") for y, x in ((.5, .8), (0, .5))] + [(bar(-.8, -.5, -.1, .24), "grey"), (rbox(.08, -.84, .22, -.16, .05), "blue")]))
@@ -446,3 +446,11 @@ def zipped(c):
     teeth = union(*[rbox(x-.1, y-.04, x+.1, y+.04, .02) for i, y in enumerate(np.arange(.84, -.12, -.13)) for x in ((-.07,) if i % 2 else (.07,))])
     m = page(c, [(BLANK, PALE), (rbox(-.2, -.12, .2, .9, .001), INKS["blue"]), (teeth, "#FFFFFF")], amount=.5)
     m.slab(union(rbox(-.13, -.24, .13, .02, .06), rbox(-.08, -.62, .08, -.2, .06)).difference(ell(0, -.5, .04)), .08, "gold", z=.08, bevel=.03)
+
+
+# ---------------------------------------------------------------- emoji whose blue (or green and red) differs from that of the icons
+
+for _what, _names in (("➗", "divide"), ("♾️", "infinity"), ("🅿️", "parkingsign.square"), ("🛜", "wifi.router"), ("💤", "zzz"), ("👪", "figure.2.and.child.holdinghands")):
+    symbol(*_names.split())(lambda c, w=_what: draw(c, w))
+symbol("tray.and.arrow.down")(lambda c: into_tray(c, False))
+symbol("tray.and.arrow.up")(lambda c: into_tray(c, True))

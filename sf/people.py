@@ -169,7 +169,7 @@ def contact(c):
     p = rbox(-.76, -.36, -.04, .36, .1)
     m.slab(p, .06, paint(SKY), z=.13, bevel=.02)
     crop(c, p, bare=True, m=Gear(c, 0, 0, .12, TILT, 1.04), inner=p)
-    m.slab(text("@", .42, 0, .68), .12, paint("red"), z=.15, bevel=.03)
+    m.slab(text("@", .42, 0, .68), .12, paint("blue"), z=.15, bevel=.03)
 
 
 @symbol("person.text.rectangle")
@@ -204,7 +204,7 @@ def marked(c, mark, color):
 
 symbol("person.checkmark")(lambda c: marked(c, CHECK, "green"))
 symbol("person.xmark")(lambda c: marked(c, moved(CROSS, 0, 0, .96), "red"))
-symbol("person.questionmark")(lambda c: marked(c, flat("questionmark")[0], "purple"))
+symbol("person.questionmark")(lambda c: marked(c, flat("questionmark")[0], "blue"))
 
 
 @symbol("person.checkmark.and.xmark")
@@ -254,9 +254,9 @@ def spread_out(c, m):
     for s in (-1, 1):
         a = g if s > 0 else mirrored(g)
         if m[1]:
-            k.slab(moved(a, s*.69, 0, 1.0), .2, paint("green"), bevel=.06)
+            k.slab(moved(a, s*.69, 0, 1.0), .2, paint("blue"), bevel=.06)
         else:
-            k.slab(moved(mirrored(a), s*.7, 0, 1.0), .2, paint("green"), bevel=.06)
+            k.slab(moved(mirrored(a), s*.7, 0, 1.0), .2, paint("blue"), bevel=.06)
 
 
 @symbol("person.and.background.dotted")
@@ -294,7 +294,7 @@ def linked(c):
     shade(c, .56, -.05, .54)
     m = Model(c, 0, .1, .2)
     for x in (-.17, 0, .17):
-        m.ball(x, 0, 0, .06, "red")
+        m.ball(x, 0, 0, .06, "blue")
 
 
 def turned(c, way):
@@ -303,10 +303,10 @@ def turned(c, way):
     m = Gear(c, 0, .1, .3, (0, 0, 0), 1)
     if way == "down":
         g = arrow([*arc(.32, -.02, .5, .56, 82, -30)], .15, .46, .32)
-        m.slab(g, .22, paint("green"), bevel=.06)
+        m.slab(g, .22, paint("blue"), bevel=.06)
         return
     a = arrow(arc(0, .06, .62, .62, 28, 152), .15, .46, .3)
-    m.slab(a if way == "left" else mirrored(a), .22, paint("green"), bevel=.06)
+    m.slab(a if way == "left" else mirrored(a), .22, paint("blue"), bevel=.06)
 
 
 for _w in ("left", "right", "down"):
@@ -336,7 +336,7 @@ def spatial(c, m):
     if deep:                                                       # sound from all round: rings about the head
         for r, z in ((.6, 0), (.88, 0)) if not stereo else ((.6, 0),):
             q = Gear(c, 0, .06, 0, (24, 0, 0))
-            q.tube([(r*math.cos(t), 0, r*math.sin(t)) for t in np.linspace(0, math.tau, 80, endpoint=False)], .042, paint("green" if r > .7 else "blue"), True)
+            q.tube([(r*math.cos(t), 0, r*math.sin(t)) for t in np.linspace(0, math.tau, 80, endpoint=False)], .042, paint("blue"), True)
         if not stereo:
             waves(k, 0, .04, (.62, .84), 58, 122, r=.045)
 

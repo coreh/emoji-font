@@ -74,7 +74,7 @@ def leaf(c, marks=(), x=0, y=0, s=1.0, z=0.0, curl="tr", amount=.55):
     mini(c, lambda c: page(c, list(marks), curl, amount), x, y, s, z)
 
 
-INKS = {"blue": "#4A86E8", "slate": "#98A4C6", "red": "#EC4632", "green": "#3FA24E", "gold": "#F0B020", "dark": "#3A4060", "royal": "#2C58CC", "sky": "#8CCBF8", "white": "#FFFFFF", "orange": "#F98F2C", "purple": "#8A5CD0"}
+INKS = {"blue": "#4A86E8", "slate": "#98A4C6", "red": "#EC4632", "green": "#3FA24E", "gold": "#F0B020", "dark": "#3A4060", "royal": "#4A86E8", "sky": "#8CCBF8", "white": "#FFFFFF", "orange": "#F98F2C", "purple": "#8A5CD0"}
 
 
 def ink(layers):

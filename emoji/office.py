@@ -504,8 +504,8 @@ def briefcase(c):
         m.box(x, -.1, .0, .1, .92, .63, "coffee", .02)
 
 
-def folder(c, open):
-    m = Gear(c, -.06 if open else 0, 0, 0, (8, -20, 0), 1)
+def folder(c, open, tilt=(8, -20, 0)):
+    m = Gear(c, -.06 if open else 0, 0, 0, tilt, 1)
     k = "cheese"
     back = union(rbox(-.88, -.7, .88, .56, .06), poly((-.88, .3), (-.88, .76), (-.28, .76), (-.14, .56), (-.14, .3), r=.05))
     m.slab(back, .07, k, z=-.12, bevel=.025)
