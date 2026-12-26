@@ -312,7 +312,7 @@ def pendant(c, mat=ENAMEL, x=0, y=0, s=1.0):
 
 
 symbol("lamp.ceiling")(pendant)
-symbol("lamp.ceiling.inverse")(lambda c: on_dark(c, pendant))
+symbol("lamp.ceiling.inverse")(lambda c: pendant(c, NIGHTBLUE))
 
 
 @symbol("chandelier")

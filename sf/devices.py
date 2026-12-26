@@ -454,22 +454,30 @@ def keyboard_left(c):
 
 # ---------------------------------------------------------------- printers
 
-def dot_printer(c):
+def dot_printer(c, paper="white", ink="#5F92E0", hole="#4A5078"):
     """Printer with fan-fold paper, holes along both edges."""
     m = up(c, 0, -.02, 0, .97, -18, 20)
     m.slab(rbox(-.56, 0, .56, .9, .02), .03, "white", loc=(0, .1, -.3), rot=(-10, 0, 0), bevel=.005)
     m.box(0, -.06, 0, 1.76, .58, .9, T("#8FA0DC"), .1)
     m.box(0, .24, .06, 1.5, .06, .5, BLACKISH, .02)
     m.box(.66, .1, .46, .2, .07, .03, "green", .01)
-    ob = m.slab(rbox(-.62, -1.0, .62, .0, .02), .04, "white", loc=(0, -.06, .5), rot=(-34, 0, 0), bevel=.005)
+    ob = m.slab(rbox(-.62, -1.0, .62, .0, .02), .04, paper, loc=(0, -.06, .5), rot=(-34, 0, 0), bevel=.005)
     holes = union(*[ell(k*.52, -.12-i*.19, .05) for k in (-1, 1) for i in range(5)])
-    m.print(ob, [(holes, "#4A5078"), (union(rbox(-.36, -.28, .36, -.18, .03), rbox(-.36, -.52, .2, -.42, .03), rbox(-.36, -.76, .3, -.66, .03)), "#5F92E0")], (-.62, -1, .62, 0))
+    m.print(ob, [(holes, hole), (union(rbox(-.36, -.28, .36, -.18, .03), rbox(-.36, -.52, .2, -.42, .03), rbox(-.36, -.76, .3, -.66, .03)), ink)], (-.62, -1, .62, 0))
+
+
+def blue_sheet(c):
+    """The printer with a white print on blue paper."""
+    draw(c, "🖨️")
+    m = Gear(c, 0, -.06, 0, (22, -20, 0), .97)
+    ob = m.slab(rbox(-.56, -.64, .56, .0, .02), .05, paint("blue"), loc=(0, -.25, .52), rot=(-52, 0, 0), bevel=.005)
+    m.print(ob, [(union(*[rbox(-.4, y-.05, w, y+.05, .03) for y, w in ((-.18, .4), (-.34, .4), (-.5, .1))]), "#FFFFFF")], (-.56, -.64, .56, 0))
 
 
 symbol("printer.and.paper", "printer.filled.and.paper")(lambda c: draw(c, "🖨️"))
 symbol("printer.dotmatrix", "printer.dotmatrix.and.paper", "printer.dotmatrix.filled.and.paper")(dot_printer)
-symbol("printer.inverse", "printer.filled.and.paper.inverse")(lambda c: on_dark(c, "🖨️", .74))
-symbol("printer.dotmatrix.inverse", "printer.dotmatrix.filled.and.paper.inverse")(lambda c: on_dark(c, dot_printer, .74))
+symbol("printer.inverse", "printer.filled.and.paper.inverse")(blue_sheet)
+symbol("printer.dotmatrix.inverse", "printer.dotmatrix.filled.and.paper.inverse")(lambda c: dot_printer(c, paint("blue"), "#FFFFFF", "#FFFFFF"))
 
 
 # ---------------------------------------------------------------- phones
@@ -764,7 +772,7 @@ def speaker_ways(c):
 @symbol("pianokeys.inverse")
 def piano_black(c):
     m = up(c, 0, 0, 0, 1, -16, 10)
-    m.slab(rbox(-.94, -.8, .94, .8, .1), .24, "indigo", bevel=.05)
+    m.slab(rbox(-.94, -.8, .94, .8, .1), .24, "steel", bevel=.05)
     for i in range(4):
         m.box(-.615+i*.41, -.02, .12, .385, 1.36, .14, BLACKISH, .035)
     for x in (-.41, 0, .41):

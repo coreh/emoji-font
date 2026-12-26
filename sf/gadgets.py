@@ -113,7 +113,3 @@ def corner(c, what, x=.5, y=-.5, s=.46, z=.9):
     draw(c, what, x, y, s, z)
 
 
-def on_dark(c, what, s=.72, color="indigo"):
-    """Inverse of a picture: on a dark round plate."""
-    sign(c, [], color)
-    seat(c, what, 0, 0, s, .24)

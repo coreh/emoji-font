@@ -70,8 +70,15 @@ SAME = _same()
 
 
 def plain(name):
-    """The name without what does not change its picture."""
+    """The name without what does not change its subject. ".inverse" turns a one-coloured glyph round so that white on black still
+    shows a lit moon or a white ball; a picture with colours of its own is right on both."""
+    if re.match(r"moonphase|soccerball|eyes|face\.smiling", name):
+        name = name.removesuffix(".inverse")
     return re.sub(r"\.fill(?=\.|$)", "", name) if name != "fill" else name
+
+
+def filled(name):
+    return bool(re.search(r"\.fill(\.|$)", name))
 
 
 # ---------------------------------------------------------------- colours of flat signs
@@ -280,7 +287,7 @@ def resolve(name):
 def drawing(key):
     """What draws the picture with this key, in the form the key asks for."""
     fn = resolve(key)
-    mode = ("fill" if plain(key) != key else "outline") if both_forms(plain(key)) else None
+    mode = ("fill" if filled(key) else "outline") if both_forms(plain(key)) else None
 
     def draw_it(c):
         MODE[0] = mode
@@ -323,7 +330,7 @@ def _formed(fn):
 
 @lru_cache(None)
 def _filled_names():
-    return {plain(n) for n in NAMES if plain(n) != n}
+    return {plain(n) for n in NAMES if filled(n)}
 
 
 ON_PLATE = re.compile(r"\.(circle|square|app|rectangle|capsule|diamond|triangle|shield|hexagon|octagon|seal|bubble)(\.|$)")
@@ -390,7 +397,7 @@ def picture(name):
         formed, what = what
     if isinstance(what, str):
         return what if what in ICONS else key(what)
-    return _pictures().get(identity(name), plain(name)) + (".fill" if plain(name) != name and both_forms(plain(name)) else "")
+    return _pictures().get(identity(name), plain(name)) + (".fill" if filled(name) and both_forms(plain(name)) else "")
 
 
 def _load():

@@ -961,11 +961,15 @@ def table_more(c):
     badge(c, MARKS["ellipsis"](), "blue")
 
 
+PALE_WAND = [False]
+
+
 def stick_(c, x=0, y=0, s=1.0):
+    BLACK, white = ("white", T("#3A3D4C")) if PALE_WAND[0] else (globals()["BLACK"], "white")
     m = Gear(c, x, y, .2, (0, -10, 45), s)
     m.rod((0, -.9, 0), (0, .62, 0), .1, BLACK, .09)
-    m.rod((0, .56, 0), (0, .92, 0), .098, "white")
-    m.rod((0, -1.0, 0), (0, -.72, 0), .11, "white")
+    m.rod((0, .56, 0), (0, .92, 0), .098, white)
+    m.rod((0, -1.0, 0), (0, -.72, 0), .11, white)
 
 
 def wand_rays(c):
@@ -979,11 +983,21 @@ def wand_outline(c):
     stick_(c, .16, -.14, .8)
 
 
-def wand_sparkles(c): draw(c, "🪄")
+def wand_sparkles(c):
+    stick_(c, -.12, -.12)
+    for x, y, s in ((.62, .6, .34), (.12, .74, .2), (.76, .1, .2)):
+        Gear(c, x, y, .3).pillow(spark(s), "gold", .7)
+
+
+def pale_wand(c, f):
+    PALE_WAND[0] = True
+    f(c)
+    PALE_WAND[0] = False
+
 
 
 for _n, _f in (("rays", wand_rays), ("outline", wand_outline), ("sparkles", wand_sparkles), ("stars", wand_sparkles)):
-    symbol(f"wand.and.{_n}.inverse")(lambda c, f=_f: on_dark(c, f, .74))
+    symbol(f"wand.and.{_n}.inverse")(lambda c, f=_f: pale_wand(c, f))
     if _f is not wand_sparkles:
         symbol(f"wand.and.{_n}")(_f)
 

@@ -311,14 +311,10 @@ def orbited(c, m):
 
 # ---------------------------------------------------------------- the moon
 
-@family(r"moonphase\.(new\.moon|waxing\.crescent|first\.quarter|waxing\.gibbous|full\.moon|waning\.gibbous|last\.quarter|waning\.crescent)(\.inverse)?")
+@family(r"moonphase\.(new\.moon|waxing\.crescent|first\.quarter|waxing\.gibbous|full\.moon|waning\.gibbous|last\.quarter|waning\.crescent)")
 def moon(c, m):
     e = "🌑🌒🌓🌔🌕🌖🌗🌘"["new.moon waxing.crescent first.quarter waxing.gibbous full.moon waning.gibbous last.quarter waning.crescent".split().index(m[1])]
-    if m[2]:
-        sign(c, [], "indigo")
-        draw(c, e, 0, 0, .74, .34)
-    else:
-        draw(c, e)
+    draw(c, e)
 
 
 # ---------------------------------------------------------------- lining things up

@@ -367,13 +367,6 @@ def mind(c, m):
         whole(c, "🧠", -.2, .28, .5 if m[1] else .46, .32)
 
 
-@symbol("eyes.inverse")
-def dark_eyes(c):
-    for k in (-1, 1):
-        c.puff(pill(k*.48, 0, .42, .72), "indigo", .7)
-        c.flat(pill(k*.48-.12, -.12, .22, .3), "#FFFFFF")
-
-
 @symbol("eyebrow")
 def brow(c):
     c.puff(blob((-.94, .1), (-.72, .5), (-.2, .78), (.4, .7), (.94, .24), (.3, .4), (-.3, .36)), "hair", .5)
@@ -392,14 +385,6 @@ def to_be_added(c):
     for x in (-.28, .28):
         m.slab(pill(x, .18, .1, .17), .2, "hair", bevel=.05)
     m.tube([(x, y, 0) for x, y in arc(0, .0, .42, .42, 205, 335)], .06, "hair")
-
-
-@symbol("face.smiling.inverse")
-def dark_face(c):
-    c.puff(ell(0, 0, .9), "indigo", .95)
-    for x in (-.3, .3):
-        c.flat(pill(x, .2, .1, .19), "#FFFFFF")
-    c.line(arc(0, .0, .5, .48, 208, 332), "#FFFFFF", .09)
 
 
 @symbol("facemask")
