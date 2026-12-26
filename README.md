@@ -25,7 +25,8 @@ file's emoji and `--draft` makes quick small versions. `--blend 😀` also saves
 
 `dist/NudgeIcons.tar.xz` is a freedesktop.org icon theme in the same style: every name of the
 [Icon Naming Specification](https://specifications.freedesktop.org/icon-naming-spec/latest/) plus the flags, from 16 to 256 px.
-Names an emoji already answers borrow its picture; the others are drawn in `icons/`.
+Names an emoji already answers borrow its picture; the others are drawn in `icons/`. Beyond the specification there are folders for
+documents, downloads, music, pictures, videos, games, projects, code and more (`EXTRA` in `icons/spec.py`).
 
 ![icons](docs/icons.png)
 
@@ -40,7 +41,8 @@ Names an emoji already answers borrow its picture; the others are drawn in `icon
 ![Some of the symbols](docs/symbols.png)
 
 `dist/NudgeSymbols.tar.xz` holds pictures for the 7,002 SF Symbols names that do not stand for Apple products or features, as 64 and 128 px PNGs:
-`128/folder.badge.plus.png`. Names that show the same thing, `.fill` variants included, link to one picture; `names.json` lists which.
+`128/folder.badge.plus.png`. Signs are outlines, and solid with `.fill` (`plus.circle`, `plus.circle.fill`). Pictures of things look the same with and without it;
+names that show the same thing link to one picture, and `names.json` lists which.
 Only the names and what they mean are shared with Apple's set: every drawing is original.
 
     .venv/bin/python build_symbols.py --render -j 4     # -> build/symbols

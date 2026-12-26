@@ -1,6 +1,7 @@
 """Shared parts of the interface signs and documents: signs in several colours, panels, the mouse pointer, sheets of paper, photos, bubbles."""
 from . import SKY, family, flat, resolve, symbol, when                    # noqa: F401
 from .kit import *                                                        # noqa: F401,F403
+from .kit import MODE, light
 from .marks import CHECK as TICK, CHEVRON, LINE, MARKS, POINTER, SLIM, STRAIGHT, TRIANGLE, WALL, dots, put, rows   # noqa: F401
 from .marks import CROSS as EX, MINUS as LESS, PLUS as MORE               # noqa: F401
 from .shapes import FORMS, dashes, inside, pane as _pane, soft                     # noqa: F401
@@ -17,6 +18,9 @@ def fit(layers, size=1.78):
     return [(moved(affinity.translate(g, -(x0+x1)/2, -(y0+y1)/2), 0, 0, k), *r) for g, *r in layers]
 
 
+SWAP = {**dict.fromkeys(("blue", "slate", "royal", "indigo", "#98A4C6", "#4A86E8"), "white"), "grey": "#BCD6FA"}        # signs on a panel that is filled
+
+
 def lay(m, layers, z=0.0, depth=.24):
     """Slabs on one model: (outline, colour) or (outline, colour, extra height)."""
     for g, k, *up in layers:
@@ -26,6 +30,10 @@ def lay(m, layers, z=0.0, depth=.24):
 
 def pane(c, form, inner=(), color="slate", s=1.05, face="white"):
     """A framed white panel with coloured parts raised on it: (outline, colour) or (outline, colour, extra height)."""
+    if MODE[0] == "fill" and face == "white":
+        m = Model(c, 0, 0, 0, TILT, s)
+        m.slab(form, .28, paint("blue" if color == "grey" else color), bevel=.08)
+        return lay(m, [(g, SWAP.get(k, k), *up) for g, k, *up in inner], .13, .1)
     return lay(_pane(c, form, (), color, s=s, face=face), inner, .1, .1)
 
 
@@ -104,6 +112,12 @@ BUBBLE = soften(union(rbox(-.94, -.5, .94, .8, .3), poly((-.62, -.3), (-.02, -.4
 
 def say(c, layers=(), color="white", ink_="indigo", side=-1):
     """Speech bubble with signs in it, centred on (0, .15)."""
+    if color == "white" and MODE[0]:
+        if MODE[0] == "fill":
+            color, layers = "blue", [(g, SWAP.get(k, k), *up) for g, k, *up in layers]
+        else:
+            m = Model(c, 0, 0, .1, TILT, 1.03)
+            m.slab(BUBBLE.difference(BUBBLE.buffer(-.09)), .2, light("blue"), bevel=.03)
     m = Model(c, 0, 0, 0, TILT, 1.03)
     m.slab(BUBBLE if side < 0 else mirrored(BUBBLE), .26, paint(color), bevel=.08)
     return lay(m, layers, .15, .1)

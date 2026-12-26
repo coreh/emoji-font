@@ -564,7 +564,7 @@ def aperture(c):
         e = a-np.array(hexa[i-1])
         far = a+e/np.linalg.norm(e)*1.4
         g = Polygon([a, a+d*1.4, far]).convex_hull.intersection(disc(.78)).buffer(-.012)
-        m.slab(g, .08, paint("slate" if i % 2 else "indigo"), z=.0, bevel=.02)
+        m.slab(g, .08, paint("grey" if i % 2 else "indigo"), z=.0, bevel=.02)
     m.slab(Polygon(hexa).buffer(.03), .02, T("#DDF2FF"), z=-.05, bevel=.004)
 
 
@@ -902,12 +902,12 @@ symbol("dot.squareshape")(lambda c: pane(c, rbox(-.86, -.86, .86, .86, .05), [(e
 def dot_split(c):
     f = rbox(-.86, -.86, .86, .86, .05)
     ticks = union(*[rotated(rbox(.42, -.06, .8, .06, .01), a) for a in range(0, 360, 90)])
-    pane(c, f, [(ticks, "slate"), (ell(0, 0, .3), "blue")])
+    pane(c, f, [(ticks, "grey"), (ell(0, 0, .3), "blue")])
 
 
 CORNERS = union(*[rotated(stroke([(.5, .86), (.72, .86), *arc(.72, .72, .14, .14, 90, 0), (.86, .5)], .15), a) for a in range(0, 360, 90)])
-symbol("dot.viewfinder")(lambda c: glyph(c, [(CORNERS, "slate"), (ell(0, 0, .3), "blue")]))
-symbol("dot.circle.viewfinder")(lambda c: glyph(c, [(CORNERS, "slate"), (ringed(0, 0, .46, .14), "blue"), (ell(0, 0, .24), "blue")]))
+symbol("dot.viewfinder")(lambda c: glyph(c, [(CORNERS, "grey"), (ell(0, 0, .3), "blue")]))
+symbol("dot.circle.viewfinder")(lambda c: glyph(c, [(CORNERS, "grey"), (ringed(0, 0, .46, .14), "blue"), (ell(0, 0, .24), "blue")]))
 symbol("dot.radiowaves.up.forward")(lambda c: glyph(c, [(ell(-.66, -.66, .2), "orange"), *[(stroke(arc(-.66, -.66, r, r, 2, 88), .22), "orange") for r in (.52, .94, 1.36)]]))
 symbol("radiowaves.right")(lambda c: glyph(c, [(stroke(arc(-.62, 0, r, r, -44, 44), .19), "blue") for r in (.42, .82, 1.22)]))
 symbol("radiowaves.left")(lambda c: glyph(c, [(mirrored(stroke(arc(-.62, 0, r, r, -44, 44), .19)), "blue") for r in (.42, .82, 1.22)]))

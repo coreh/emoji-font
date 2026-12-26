@@ -332,7 +332,7 @@ def departing(c, m):
 
 @symbol("car.top.lane.dashed.arrowtriangle.inward")
 def lane_kept(c):
-    flatly(c, [(dashed_lanes(.5, .11), "slate"), (tri(0, -.84, 0, .34), "royal"), (tri(180, .84, 0, .34), "royal")], -.1, .14)
+    flatly(c, [(dashed_lanes(.5, .11), "grey"), (tri(0, -.84, 0, .34), "royal"), (tri(180, .84, 0, .34), "royal")], -.1, .14)
     above(c, 0, 0, .74)
 
 

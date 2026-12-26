@@ -82,6 +82,10 @@ Put anything two drawings could share into the shared kit module named in your b
 the rest are drawn with `@icon("name")`, mostly from an existing object plus a `badge` (`icons/kit.py`). `build_icons.py --draft name ...` to
 look at some, `--render` for the finals, no arguments to assemble the theme in `dist/icons/Nudge`.
 
+- Icons stand in rows and lists: pages, folders and windows face the viewer (`page`, `shut_folder`, `open_folder`, `window`), they are not turned like the emoji.
+- One blue (`one_blue()` in `emojikit/signs.py`) for everything neutral: arrows, plus and minus, zoom, share, play. Red only for what destroys, stops, fails
+  or ends a call; green only for success, availability and starting a call; gold and orange for warnings. Secondary parts are "grey".
+
 ## Symbols (`sf/`)
 
 `sf/names.txt` lists the names to cover, `sf/__init__.py` explains how a name finds its picture. To draw more:
@@ -94,7 +98,9 @@ look at some, `--render` for the finals, no arguments to assemble the theme in `
   for anything that is a glyph rather than an object; a `@family(regex)` / `@when(regex, ok)` for names that vary systematically (`fn(c, m)`, m is the match);
   a drawing `@symbol("name", ...)` `fn(c)`.
 - Draw a subject under its shortest name. Then `.circle`, `.square`, `.badge.plus`, `.slash`, `.viewfinder`, `.dashed`, `.stack` and so on come by themselves; draw those only where the
-  reference shows something else. `.fill` never needs a drawing. `leading` means left and `trailing` right.
+  reference shows something else. `.fill` hardly ever needs a drawing: `sign`, `stand`, `pane`, `say` and `crop` know both forms (`MODE` in `sf/kit.py`). `leading` means left and `trailing` right.
 - Compose: `draw(c, "🚗", x, y, s)`, `draw(c, resolve("name"), ...)`, `seat(c, what, x, y, s, floor)` to put a thing on a surface, `base` + `badge`, and everything in `sf/kit.py`, `icons/kit.py`, `emojikit/`.
-- Colour carries meaning: blue is neutral, green go/on/add, red stop/off/remove, gold warnings, sky blue water and air, orange heat. Parts that are ghosted in the reference are "grey".
+- Without `.fill` a sign on a plate is a coloured mark on white with a thin pale rim; where the border is the shape (heart, star) it keeps the full colour.
+  Borders come from `hem`, which mitres its corners: a path whose sides meet in a cusp has no mitre, so give notches a real angle (see `lobed`).
+- Colour carries meaning, as for the desktop icons: blue is neutral, green success, red destructive or failed, gold warnings, sky blue water and air, orange heat. Parts that are ghosted in the reference are "grey".
 - They are used small: at 24 px (the little copy in sf_check) the difference between two neighbours of a family must still show, so exaggerate the part that differs.

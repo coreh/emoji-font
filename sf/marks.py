@@ -77,13 +77,15 @@ def lettered(n):
 DIRECTIONS = {"right": 0, "up.right": 45, "up": 90, "up.left": 135, "left": 180, "down.left": 225, "down": 270, "down.right": 315,
               "forward": 0, "up.forward": 45, "up.backward": 135, "backward": 180, "down.backward": 225, "down.forward": 315}
 STRAIGHT = arrow([(-.66, 0), (.1, 0)], .3, .94, .56)
+FAT = arrow([(-.72, 0), (.0, 0)], .56, 1.32, .72, r=.05)
 CHEVRON = stroke([(-.24, .56), (.3, 0), (-.24, -.56)], .27)
 TRIANGLE = poly((-.4, .6), (-.4, -.6), (.62, 0), r=.07)
 WALL = rbox(-.1, -.62, .1, .62, .05)
 LINE = rbox(-.64, -.1, .64, .1, .05)
 
 for _d, _a in DIRECTIONS.items():
-    MARKS[f"arrow.{_d}"] = MARKS[f"arrowshape.{_d}"] = lambda a=_a: rotated(STRAIGHT, a)
+    MARKS[f"arrow.{_d}"] = lambda a=_a: rotated(STRAIGHT, a)
+    MARKS[f"arrowshape.{_d}"] = lambda a=_a: rotated(FAT, a)
     MARKS[f"arrow.{_d}.to.line"] = MARKS[f"arrow.{_d}.to.line.compact"] = lambda a=_a: rotated(union(moved(STRAIGHT, -.16, 0, .88), moved(WALL, .56)), a)
     MARKS[f"arrow.{_d}.to.line.alt"] = MARKS[f"arrow.{_d}.from.line"] = lambda a=_a: rotated(union(moved(STRAIGHT, .16, 0, .88), moved(WALL, -.62)), a)
     if "." not in _d:
@@ -96,7 +98,8 @@ for _d, _a in DIRECTIONS.items():
 def both(a):
     return rotated(arrow([(-.17, 0), (.17, 0)], .28, .8, .5, both=True), a)
 
-put("arrow.left.and.right arrow.left.arrow.right.horizontal arrowshape.left.arrowshape.right", lambda: both(0))
+put("arrow.left.and.right arrow.left.arrow.right.horizontal", lambda: both(0))
+put("arrowshape.left.arrowshape.right", lambda: arrow([(-.2, 0), (.2, 0)], .44, 1.1, .56, both=True))
 put("arrow.up.and.down arrow.up.arrow.down.vertical", lambda: both(90))
 put("arrow.up.and.down.and.arrow.left.and.right arrow.4", lambda: soften(union(*[rotated(arrow([(0, 0), (.36, 0)], .2, .5, .34), a) for a in range(0, 360, 90)]), .02))
 SLIM = arrow([(-.62, 0), (.16, 0)], .22, .56, .42)
@@ -156,8 +159,8 @@ put("ellipsis.vertical", lambda: union(*[ell(0, x, .17) for x in (-.5, 0, .5)]))
 put("circle.grid.2x1", lambda: union(ell(-.36, 0, .27), ell(.36, 0, .27)))
 put("circle.grid.2x2", lambda: union(*[ell(x, y, .24) for x in (-.32, .32) for y in (-.32, .32)]))
 put("circle.grid.3x3", lambda: union(*[ell(x, y, .16) for x in (-.46, 0, .46) for y in (-.46, 0, .46)]))
-put("square.grid.2x2 rectangle.grid.2x2", lambda: union(*[rbox(x-.25, y-.25, x+.25, y+.25, .06) for x in (-.32, .32) for y in (-.32, .32)]))
-put("square.grid.3x3 rectangle.grid.3x2", lambda: union(*[rbox(x-.17, y-.17, x+.17, y+.17, .04) for x in (-.46, 0, .46) for y in (-.46, 0, .46)]))
+put("square.grid.2x2", lambda: union(*[rbox(x-.25, y-.25, x+.25, y+.25, .06) for x in (-.32, .32) for y in (-.32, .32)]))
+put("square.grid.3x3", lambda: union(*[rbox(x-.17, y-.17, x+.17, y+.17, .04) for x in (-.46, 0, .46) for y in (-.46, 0, .46)]))
 put("curlybraces", lambda: union(text("{", -.34, 0, 1.24), text("}", .34, 0, 1.24)))
 put("parentheses", lambda: union(text("(", -.36, 0, 1.24), text(")", .36, 0, 1.24)))
 put("quote.opening", lambda: text("“", 0, 0, .7))
@@ -201,7 +204,18 @@ put("square", lambda: rbox(-.66, -.66, .66, .66, .16).difference(rbox(-.46, -.46
 put("staroflife", lambda: soften(union(*[rotated(rbox(-.18, -.7, .18, .7, .03), a) for a in (0, 60, 120)]), .02))
 put("cross", lambda: union(rbox(-.64, -.22, .64, .22, .06), rbox(-.22, -.64, .22, .64, .06)))
 put("star", lambda: star(0, -.04, .72, .32, soft=.04))
-put("heart", lambda: heart(0, 0, .66))
+def lobed(half=34, width=.86, tip=-.82):
+    """A heart whose two round lobes cross at a real angle, so that a border inside it has an even width."""
+    t = math.tan(math.radians(half)); a = width/(1+math.hypot(1, t)); r = width-a; cy = .72-r; end = math.radians(-28)
+    top = [(a+r*math.cos(q), cy+r*math.sin(q)) for q in np.linspace(math.atan2(a*t, -a), end, 70)]
+    p0, p3 = np.array(top[-1]), np.array([0, tip])
+    p1, p2 = p0+np.array([math.sin(end), -math.cos(end)])*.315, p3+.269
+    side = top+[tuple((1-u)**3*p0+3*(1-u)**2*u*p1+3*(1-u)*u*u*p2+u**3*p3) for u in np.linspace(0, 1, 50)[1:]]
+    return Polygon(side+[(-x, y) for x, y in side[::-1][1:-1]]).buffer(0).buffer(-.03).buffer(.03)
+put("heart", lambda: moved(lobed(), 0, 0, .8))
+put("suit.heart", lobed)
+for _s in ("diamond", "club", "spade"):
+    MARKS[f"suit.{_s}"] = lambda s=_s: __import__("emoji.activities", fromlist=["SUITS"]).SUITS[s]()
 put("sparkle", lambda: spark(.74, .3))
 put("line.3.horizontal", lambda: union(*[rbox(-.62, y-.09, .62, y+.09, .05) for y in (-.42, 0, .42)]))
 put("line.horizontal.3.decrease line.3.horizontal.decrease", lambda: union(*[rbox(-w, y-.09, w, y+.09, .05) for y, w in ((.4, .64), (0, .42), (-.4, .2))]))
@@ -209,9 +223,13 @@ put("list.bullet", lambda: union(*[union(ell(-.56, y, .11), rbox(-.32, y-.08, .6
 put("list.dash", lambda: union(*[union(rbox(-.68, y-.07, -.46, y+.07, .03), rbox(-.32, y-.08, .66, y+.08, .05)) for y in (-.42, 0, .42)]))
 put("list.number", lambda: union(*[union(text(str(i+1), -.56, .44-i*.44, .32), rbox(-.3, .36-i*.44, .68, .52-i*.44, .05)) for i in range(3)]))
 def para(*spans): return union(*[rbox(a, .43-i*.28, b, .59-i*.28, .05) for i, (a, b) in enumerate(spans)])
-put("text.alignleft text.justifyleft text.justify.left text.justify.leading", lambda: para((-.64, .64), (-.64, .2), (-.64, .64), (-.64, .1)))
+put("text.alignleft", lambda: para((-.64, .64), (-.64, .2), (-.64, .64), (-.64, .1)))
 put("text.aligncenter", lambda: para((-.64, .64), (-.36, .36), (-.64, .64), (-.3, .3)))
-put("text.alignright text.justifyright text.justify.right text.justify.trailing", lambda: para((-.64, .64), (-.2, .64), (-.64, .64), (-.1, .64)))
+put("text.alignright", lambda: para((-.64, .64), (-.2, .64), (-.64, .64), (-.1, .64)))
+put("text.justifyleft text.justify.left text.justify.leading", lambda: para((-.64, .64), (-.64, .64), (-.64, .64), (-.64, .1)))
+put("text.justifyright text.justify.right text.justify.trailing", lambda: para((-.64, .64), (-.64, .64), (-.64, .64), (-.1, .64)))
+put("rectangle.grid.2x2", lambda: union(*[rbox(x-.36, y-.25, x+.36, y+.25, .06) for x in (-.42, .42) for y in (-.31, .31)]))
+put("rectangle.grid.3x2", lambda: union(*[rbox(x-.23, y-.25, x+.23, y+.25, .05) for x in (-.55, 0, .55) for y in (-.31, .31)]))
 put("text.justify", lambda: para(*[(-.64, .64)]*4))
 put("bold", lambda: text("B", 0, 0, 1.16, bold=.05))
 put("italic", lambda: affinity.skew(union(rbox(-.11, -.5, .11, .5, .02), rbox(-.32, .4, .32, .56, .03), rbox(-.32, -.56, .32, -.4, .03)), 14, origin=(0, 0)))
@@ -229,7 +247,8 @@ put("dot.radiowaves.left.and.right radiowaves.left.and.right", lambda: union(ell
 put("dot.radiowaves.right dot.radiowaves.forward", lambda: union(ell(-.62, 0, .13), *[stroke(arc(-.62, 0, r, r, -42, 42), .17) for r in (.42, .78, 1.14)]))
 put("cellularbars chart.bar", lambda: union(*[rbox(-.62+i*.34, -.54, -.38+i*.34, -.2+i*.25, .05) for i in range(4)]))
 put("waveform", lambda: union(*[rbox(x-.06, -h, x+.06, h, .05) for x, h in zip(np.linspace(-.66, .66, 7), (.14, .36, .62, .3, .52, .26, .12))]))
-put("waveform.path.ecg waveform.path", lambda: stroke([(-.74, 0), (-.36, 0), (-.2, .24), (-.02, -.56), (.2, .58), (.36, 0), (.74, 0)], .17))
+put("waveform.path", lambda: stroke([(x, .6*math.sin(x*11)*math.exp(-(x*1.9)**2)) for x in np.linspace(-.76, .76, 90)], .15))
+put("waveform.path.ecg", lambda: stroke([(-.74, 0), (-.36, 0), (-.2, .24), (-.02, -.56), (.2, .58), (.36, 0), (.74, 0)], .17))
 put("chart.xyaxis.line chart.line.uptrend.xyaxis", lambda: union(stroke([(-.62, .62), (-.62, -.56), (.66, -.56)], .15), stroke([(-.36, -.22), (-.06, .08), (.14, -.08), (.54, .44)], .17)))
 put("viewfinder", lambda: union(*[rotated(stroke([(.2, .6), (.6, .6), (.6, .2)], .19), a) for a in range(0, 360, 90)]))
 put("scope", lambda: union(ringed(0, 0, .46, .16), *[rotated(rbox(.3, -.075, .76, .075, .04), a) for a in range(0, 360, 90)]))
@@ -237,7 +256,6 @@ put("target", lambda: union(ringed(0, 0, .62, .15), ringed(0, 0, .3, .13), ell(0
 put("hexagon", lambda: Polygon([(.7*math.cos(a), .7*math.sin(a)) for a in np.radians(np.arange(30, 390, 60))]).buffer(-.06).buffer(.1))
 put("rays", lambda: union(*[rotated(rbox(.34, -.075, .7, .075, .05), a) for a in range(0, 360, 45)]))
 put("asterisk", lambda: union(*[rotated(rbox(-.1, -.62, .1, .62, .05), a) for a in (0, 60, 120)]))
-put("staroflife.shield", lambda: MARKS["staroflife"]())
 put("sidebar.left sidebar.leading", lambda: rbox(-.7, -.52, .7, .52, .12).difference(rbox(-.16, -.38, .56, .38, .04)))
 put("sidebar.right sidebar.trailing", lambda: mirrored(MARKS["sidebar.left"]()))
 put("peacesign", lambda: union(ringed(0, 0, .6, .17), rbox(-.08, -.6, .08, .6, .01), *[stroke([(0, 0), (k*.42, -.42)], .16) for k in (-1, 1)]))

@@ -57,24 +57,24 @@ duo("arrow.trianglehead.left.and.right.righttriangle.left.righttriangle.right", 
 duo("arrow.trianglehead.up.and.down.righttriangle.up.righttriangle.down", lambda: [(rotated(g, 90), k) for g, k in FLIP()])
 
 BOTH = arrow([(-.36, 0), (.36, 0)], .17, .46, .32, both=True)
-duo("arrow.left.and.right.text.vertical", lambda: [(moved(BOTH, 0, .5), "blue")] + [(rbox(x-.08, -.74 if x < .4 else -.3, x+.08, .1, .06), "slate") for x in (-.57, -.19, .19, .57)])
-duo("arrow.up.and.down.text.horizontal", lambda: [(moved(rotated(BOTH, 90), -.54, 0), "blue")] + [(bar(-.1, y, .8 if y > -.5 else .4, .16), "slate") for y in (.57, .19, -.19, -.57)])
-duo("arrow.right.filled.filter.arrow.right", lambda: [(moved(STRAIGHT, -.92, 0, .62), "blue"), (moved(STRAIGHT, .92, 0, .62), "blue"), *[(bar(-.3, y, .3, .1), "slate") for y in (-.52, .52)],
+duo("arrow.left.and.right.text.vertical", lambda: [(moved(BOTH, 0, .5), "blue")] + [(rbox(x-.08, -.74 if x < .4 else -.3, x+.08, .1, .06), "grey") for x in (-.57, -.19, .19, .57)])
+duo("arrow.up.and.down.text.horizontal", lambda: [(moved(rotated(BOTH, 90), -.54, 0), "blue")] + [(bar(-.1, y, .8 if y > -.5 else .4, .16), "grey") for y in (.57, .19, -.19, -.57)])
+duo("arrow.right.filled.filter.arrow.right", lambda: [(moved(STRAIGHT, -.92, 0, .62), "blue"), (moved(STRAIGHT, .92, 0, .62), "blue"), *[(bar(-.3, y, .3, .1), "grey") for y in (-.52, .52)],
                                                       *[(ell(x, y, .055), "slate") for x in (-.16, .0, .16) for y in np.linspace(-.34, .34, 5)]])
 duo("arrow.up.and.down.and.sparkles", lambda: [(moved(rotated(BOTH, 90), -.5, 0, 1.0), "blue"), (moved(TWINKLE, .22, .22, .66), "gold"), (moved(TWINKLE, -.02, -.46, .36), "gold")])
 duo("arrowshape.bounce.right arrowshape.bounce.forward", lambda: [(arrow([(-.84, .5), *spline([(-.72, .1), (-.5, -.24), (-.34, -.4)]), (-.3, -.42), *spline([(-.22, -.2), (-.02, .06), (.24, .12), (.3, .12)])], .3, .86, .52), "blue")])
 duo("arrowshape.zigzag.right arrowshape.zigzag.forward", lambda: [(arrow([(-.82, -.44), (-.06, -.44), (-.42, .12), (.22, .12)], .28, .9, .56), "blue")])
 duo("arrow.3.trianglepath", lambda: [(moved(rotated(arrow([(-.36, -.62), (-.66, -.62), (-.8, -.4), (-.5, .12)], .2, .56, .36), 120*k), 0, -.07), "blue") for k in range(3)])
-duo("fibrechannel", lambda: [(bar(-.8, y, .8, .14), "slate") for y in (-.62, .62)] + [(moved(SLIM, .12, -.2, .8), "blue"), (moved(rotated(SLIM, 180), -.12, .2, .8), "blue")])
+duo("fibrechannel", lambda: [(bar(-.8, y, .8, .14), "grey") for y in (-.62, .62)] + [(moved(SLIM, .12, -.2, .8), "blue"), (moved(rotated(SLIM, 180), -.12, .2, .8), "blue")])
 duo("forward.end.alt", lambda: [(union(moved(TRIANGLE, -.5, 0, .8), moved(TRIANGLE, .22, 0, .8), rbox(.74, -.5, .9, .5, .05)), "blue")], mark=True)
 duo("backward.end.alt", lambda: [(rotated(union(moved(TRIANGLE, -.5, 0, .8), moved(TRIANGLE, .22, 0, .8), rbox(.74, -.5, .9, .5, .05)), 180), "blue")], mark=True)
 duo("badge.plus.radiowaves.right badge.plus.radiowaves.forward", lambda: [(ell(-.5, 0, .4).difference(moved(MORE, -.5, 0, .4)), "blue")] + [(stroke(arc(-.5, 0, r, r, -44, 44), .13), "blue") for r in (.62, .88, 1.14)])
-duo("pointer.arrow.resize.north.east.south.east", lambda: [(rotated(arrow([(0, 0), (.42, 0)], .18, .5, .36), a), "blue") for a in (45, -45)] + [(ell(0, 0, .16), "slate")])
+duo("pointer.arrow.resize.north.east.south.east", lambda: [(rotated(arrow([(0, 0), (.42, 0)], .18, .5, .36), a), "blue") for a in (45, -45)] + [(ell(0, 0, .16), "grey")])
 duo("strikethrough.double", lambda: [(text("S", 0, 0, 1.3), "royal"), (union(rbox(-.7, .05, .7, .15, .04), rbox(-.7, -.15, .7, -.05, .04)), "blue", .06)])
 
 ANG = [(-.26, .6), (.32, 0), (-.26, -.6)]
 for _n, _a in (("chevron.right.dotted.chevron.right chevron.forward.dotted.chevron.forward", 0), ("chevron.left.chevron.left.dotted chevron.backward.chevron.backward.dotted", 180)):
-    duo(_n, lambda a=_a: [(rotated(moved(CHEVRON, .32), a), "blue"), (rotated(moved(dots(ANG), -.34), a), "slate")])
+    duo(_n, lambda a=_a: [(rotated(moved(CHEVRON, .32), a), "blue"), (rotated(moved(dots(ANG), -.34), a), "grey")])
 
 ANGLES = {"up.left": 135, "up.right": 45, "down.left": 225, "down.right": -45, "up.backward": 135, "up.forward": 45, "down.backward": 225, "down.forward": -45}
 
@@ -116,15 +116,15 @@ duo("text.word.spacing", lambda: [(union(bar(-.76, .57, -.3, .16), bar(.0, .57, 
                                   *[(bar(a+.06, y, b-.06, .07), "grey") for a, y, b in ((-.3, .57, .0), (.1, .19, .42), (-.4, -.19, -.08))]])
 duo("text.line.first.and.arrowtriangle.forward", lambda: [(bar(-.5, y, .8, .24 if i == 0 else .15), "blue" if i == 0 else "grey") for i, y in enumerate(FOUR)] + [(poly((-.94, .82), (-.94, .32), (-.6, .57), r=.03), "blue")])
 duo("text.line.last.and.arrowtriangle.forward", lambda: [(bar(-.5, y, .8, .24 if i == 3 else .15), "blue" if i == 3 else "grey") for i, y in enumerate(FOUR)] + [(poly((-.94, -.32), (-.94, -.82), (-.6, -.57), r=.03), "blue")])
-duo("text.line.magnify", lambda: [(bar(-.7, .7, .7, .14), "slate"), (rbox(-.86, .08, .86, .5, .2).difference(rbox(-.74, .2, .74, .38, .08)), "blue"), (bar(-.6, .29, .6, .12), "blue"), (bar(-.7, -.14, .7, .14), "slate"), (bar(-.7, -.46, .7, .14), "slate")])
-SUMMARY = lambda n: [(arrow([(-.72, .7), (-.72, -.18), (-.62, -.42), (-.4, -.52), (.3, -.52)], .17, .52, .4), "blue"), *[(bar(-.4, .62-i*(.84/n), .72 if i < n-1 else .3, .16), "slate") for i in range(n)]]
+duo("text.line.magnify", lambda: [(bar(-.7, .7, .7, .14), "grey"), (rbox(-.86, .08, .86, .5, .2).difference(rbox(-.74, .2, .74, .38, .08)), "blue"), (bar(-.6, .29, .6, .12), "blue"), (bar(-.7, -.14, .7, .14), "grey"), (bar(-.7, -.46, .7, .14), "grey")])
+SUMMARY = lambda n: [(arrow([(-.72, .7), (-.72, -.18), (-.62, -.42), (-.4, -.52), (.3, -.52)], .17, .52, .4), "blue"), *[(bar(-.4, .62-i*(.84/n), .72 if i < n-1 else .3, .16), "grey") for i in range(n)]]
 duo("text.line.2.summary", lambda: SUMMARY(2))
 duo("text.line.3.summary", lambda: SUMMARY(3))
-duo("increase.indent", lambda: [*[(bar(-.16, y, .76 if i < 3 else .4, .16), "slate") for i, y in enumerate(FOUR)], (poly((-.82, .3), (-.82, -.3), (-.38, 0), r=.04), "blue")])
-duo("decrease.indent", lambda: [*[(bar(-.76, y, .16 if i < 3 else -.2, .16), "slate") for i, y in enumerate(FOUR)], (poly((.82, .3), (.82, -.3), (.38, 0), r=.04), "blue")])
-duo("increase.quotelevel", lambda: [*[(rbox(x-.075, -.7, x+.075, .7, .06), "slate") for x in (-.66, -.3, .06)], (poly((.32, .32), (.32, -.32), (.78, 0), r=.04), "blue")])
-duo("decrease.quotelevel", lambda: [(rbox(-.4, -.7, -.24, .7, .06), "slate"), (poly((.5, .32), (.5, -.32), (.04, 0), r=.04), "blue")])
-duo("quotelevel", lambda: [*[(rbox(x-.075, -.7, x+.075, .7, .06), "slate") for x in (-.2, .2)], (moved(WEDGE, .26, 0, .9), "blue"), (moved(rotated(WEDGE, 180), -.26, 0, .9), "blue")])
+duo("increase.indent", lambda: [*[(bar(-.16, y, .76 if i < 3 else .4, .16), "grey") for i, y in enumerate(FOUR)], (poly((-.82, .3), (-.82, -.3), (-.38, 0), r=.04), "blue")])
+duo("decrease.indent", lambda: [*[(bar(-.76, y, .16 if i < 3 else -.2, .16), "grey") for i, y in enumerate(FOUR)], (poly((.82, .3), (.82, -.3), (.38, 0), r=.04), "blue")])
+duo("increase.quotelevel", lambda: [*[(rbox(x-.075, -.7, x+.075, .7, .06), "grey") for x in (-.66, -.3, .06)], (poly((.32, .32), (.32, -.32), (.78, 0), r=.04), "blue")])
+duo("decrease.quotelevel", lambda: [(rbox(-.4, -.7, -.24, .7, .06), "grey"), (poly((.5, .32), (.5, -.32), (.04, 0), r=.04), "blue")])
+duo("quotelevel", lambda: [*[(rbox(x-.075, -.7, x+.075, .7, .06), "grey") for x in (-.2, .2)], (moved(WEDGE, .26, 0, .9), "blue"), (moved(rotated(WEDGE, 180), -.26, 0, .9), "blue")])
 
 
 def listed(sign, inks=("blue",)*3, n=3):
@@ -134,7 +134,7 @@ def listed(sign, inks=("blue",)*3, n=3):
 
 duo("list.star", lambda: listed(star(0, 0, .24, .11, soft=.02), ("gold",)*3))
 duo("list.triangle", lambda: listed(poly((-.15, .2), (-.15, -.2), (.2, 0), r=.03)))
-duo("list.bullet.indent", lambda: [(ell(x, y, .12), "blue") for x, y in ((-.7, .54), (-.4, 0), (-.1, -.54))] + [(bar(x+.3, y, .82, .16), "slate") for x, y in ((-.7, .54), (-.4, 0), (-.1, -.54))])
+duo("list.bullet.indent", lambda: [(ell(x, y, .12), "blue") for x, y in ((-.7, .54), (-.4, 0), (-.1, -.54))] + [(bar(x+.3, y, .82, .16), "grey") for x, y in ((-.7, .54), (-.4, 0), (-.1, -.54))])
 duo("line.horizontal.star.line.horizontal", lambda: [(star(0, -.02, .34, .15, soft=.03), "gold"), (bar(-.9, 0, -.46, .16), "slate"), (bar(.46, 0, .9, .16), "slate")])
 
 
@@ -149,15 +149,15 @@ def checklist(c, m):
         g.slab(bar(.04, y, .88, .19), .24, paint("slate"), bevel=.06)
 
 
-duo("lines.measurement.horizontal", lambda: [(rbox(x-.075, -h, x+.075, h, .06), "blue" if h > .6 else "slate") for x, h in zip(np.linspace(-.72, .72, 5), (.24, .44, .8, .44, .24))])
-duo("lines.measurement.vertical", lambda: [(rbox(-h, x-.075, h, x+.075, .06), "blue" if h > .6 else "slate") for x, h in zip(np.linspace(-.72, .72, 5), (.24, .44, .8, .44, .24))])
-RULES = [(rbox(x-.075, -.6, x+.075, -.6+h, .06), "blue" if h > .8 else "slate") for x, h in zip(np.linspace(-.72, .72, 5), (.9, .5, .7, .5, .9))]
+duo("lines.measurement.horizontal", lambda: [(rbox(x-.075, -h, x+.075, h, .06), "blue" if h > .6 else "grey") for x, h in zip(np.linspace(-.72, .72, 5), (.24, .44, .8, .44, .24))])
+duo("lines.measurement.vertical", lambda: [(rbox(-h, x-.075, h, x+.075, .06), "blue" if h > .6 else "grey") for x, h in zip(np.linspace(-.72, .72, 5), (.24, .44, .8, .44, .24))])
+RULES = [(rbox(x-.075, -.6, x+.075, -.6+h, .06), "blue" if h > .8 else "grey") for x, h in zip(np.linspace(-.72, .72, 5), (.9, .5, .7, .5, .9))]
 duo("lines.measurement.horizontal.aligned.bottom", lambda: RULES)
 duo("minus.plus.lines.measurement.horizontal.aligned.bottom", lambda: [(affinity.scale(g, 1, .86, origin=(0, -.6)), k) for g, k in RULES] + [(moved(LESS, -.46, .6, .44), "blue"), (moved(MORE, .46, .6, .44), "blue")])
 duo("lineweight", lambda: [(rbox(-.8, .56, .8, .66, .04), "slate"), (rbox(-.8, .12, .8, .36, .05), "slate"), (rbox(-.8, -.62, .8, -.12, .06), "slate")])
 duo("character.cursor.ibeam", lambda: [(text("A", -.42, 0, 1.0), "royal"), (union(rbox(.32, -.8, .46, .8, .03), rbox(.14, .7, .64, .84, .06), rbox(.14, -.84, .64, -.7, .06)), "dark")])
-duo("character.text.justify", lambda: [(text("A", -.42, .32, .78), "royal"), *[(bar(.14, y, .78, .15), "slate") for y in (.6, .2)], *[(bar(-.78, y, .78, .15), "slate") for y in (-.24, -.6)]])
-duo("a.magnify character.magnify", lambda: [(text("a", 0, -.12, .74), "royal"), (ringed(0, -.06, .66, .13), "slate"), (stroke([(.5, -.54), (.82, -.86)], .22), "red")])
+duo("character.text.justify", lambda: [(text("A", -.42, .32, .78), "royal"), *[(bar(.14, y, .78, .15), "grey") for y in (.6, .2)], *[(bar(-.78, y, .78, .15), "grey") for y in (-.24, -.6)]])
+duo("a.magnify character.magnify", lambda: [(text("a", 0, -.12, .74), "royal"), (ringed(0, -.06, .66, .13), "grey"), (stroke([(.5, -.54), (.82, -.86)], .22), "red")])
 duo("textformat.characters.arrow.left.and.right", lambda: [(text("Abc", 0, .24, .74, 1.5), "royal"), (moved(BOTH, 0, -.5, 1.08), "blue")])
 duo("textformat.characters.dottedunderline", lambda: [(text("Abc", 0, .2, .74, 1.5), "royal")] + [(ell(x, -.46, .08), "blue") for x in np.linspace(-.68, .68, 6)])
 duo("fleuron", lambda: [(heart(.12, -.16, .5, -160), "blue"), (stroke(spline([(.04, .34), (-.1, .56), (-.4, .52), (-.5, .24), (-.3, .14), (-.2, .3)]), .12), "blue"), (stroke(spline([(.04, .3), (.26, .62), (.58, .5)]), .12), "blue")])
@@ -166,9 +166,9 @@ duo("shadow", lambda: [(moved(text("H", 0, 0, 1.3), .2, -.12), "grey", -.2), (te
 
 # ---------------------------------------------------------------- charts and mathematics
 
-duo("chart.bar.xaxis.ascending", lambda: [(rbox(-.8+i*.42, -.56, -.48+i*.42, -.14+i*.32, .05), k) for i, k in enumerate(("blue", "green", "gold", "red"))] + [(bar(-.92, -.74, .92, .15), "slate")])
-duo("chart.bar.xaxis.descending", lambda: [(rbox(-.8+i*.42, -.56, -.48+i*.42, .82-i*.32, .05), k) for i, k in enumerate(("blue", "green", "gold", "red"))] + [(bar(-.92, -.74, .92, .15), "slate")])
-duo("chart.bar.yaxis", lambda: [(rbox(-.6, y-.16, x, y+.16, .05), k) for y, x, k in ((.6, .3, "blue"), (.2, .86, "green"), (-.2, .56, "gold"), (-.6, .02, "red"))] + [(rbox(-.86, -.86, -.71, .86, .06), "slate")])
+duo("chart.bar.xaxis.ascending", lambda: [(rbox(-.8+i*.42, -.56, -.48+i*.42, -.14+i*.32, .05), k) for i, k in enumerate(("blue", "green", "gold", "red"))] + [(bar(-.92, -.74, .92, .15), "grey")])
+duo("chart.bar.xaxis.descending", lambda: [(rbox(-.8+i*.42, -.56, -.48+i*.42, .82-i*.32, .05), k) for i, k in enumerate(("blue", "green", "gold", "red"))] + [(bar(-.92, -.74, .92, .15), "grey")])
+duo("chart.bar.yaxis", lambda: [(rbox(-.6, y-.16, x, y+.16, .05), k) for y, x, k in ((.6, .3, "blue"), (.2, .86, "green"), (-.2, .56, "gold"), (-.6, .02, "red"))] + [(rbox(-.86, -.86, -.71, .86, .06), "grey")])
 AXES = (stroke([(-.76, .78), (-.76, -.74), (.84, -.74)], .15), "slate")
 duo("chart.dots.scatter", lambda: [AXES, *[(ell(x, y, .13), k) for x, y, k in ((-.42, -.36, "blue"), (-.1, .16, "red"), (.16, -.3, "green"), (.5, .0, "gold"), (.62, .56, "blue"))]])
 duo("chart.line.flattrend.xyaxis", lambda: [AXES, (moved(STRAIGHT, .02, .06, .78), "blue")])
@@ -198,8 +198,8 @@ def graph3(c):
 
 
 NODE = ell(0, 0, .15)
-duo("beziercurve", lambda: [(stroke([(-.76, .1), (.66, .76)], .08), "slate"), (stroke(spline([(-.66, -.78), (-.5, -.02), (-.04, .42), (.76, .52)]), .15), "blue"),
-                            (moved(NODE, -.04, .43, 1.25), "blue", .06), (moved(NODE, -.76, .1, .9), "slate"), (moved(NODE, .66, .76, .9), "slate"), (moved(NODE, -.66, -.78, .9), "blue", .06)])
+duo("beziercurve", lambda: [(stroke([(-.76, .1), (.66, .76)], .08), "grey"), (stroke(spline([(-.66, -.78), (-.5, -.02), (-.04, .42), (.76, .52)]), .15), "blue"),
+                            (moved(NODE, -.04, .43, 1.25), "blue", .06), (moved(NODE, -.76, .1, .9), "grey"), (moved(NODE, .66, .76, .9), "grey"), (moved(NODE, -.66, -.78, .9), "blue", .06)])
 duo("skew", lambda: [(poly((-.36, .74), (.56, .56), (.8, -.62), (-.76, -.44)).buffer(.06).difference(poly((-.36, .74), (.56, .56), (.8, -.62), (-.76, -.44)).buffer(-.06)), "slate"),
                      *[(moved(NODE, x, y), "blue", .05) for x, y in ((-.36, .74), (.56, .56), (.8, -.62), (-.76, -.44))]])
 SOLE = poly((-.6, .38), (.56, .66), (.56, -.66), (-.6, -.38), r=.04)
@@ -248,7 +248,7 @@ symbol("smallcircle.filled.circle")(lambda c: ringy(c, .72, .3))
 symbol("largecircle.circle")(lambda c: ringy(c, .74, .54))
 symbol("circlebadge")(lambda c: (lambda g: (g.slab(ell(0, 0, .92), .26, "white", bevel=.08), g.slab(ell(0, 0, .74), .16, paint("blue"), z=.12, bevel=.06)))(Model(c, 0, 0, 0, TILT, 1.03)))
 symbol("circlebadge.2")(lambda c: (mini(c, "circlebadge", .24, 0, .78, -.3), mini(c, "circlebadge", -.24, 0, .78, .2)))
-duo("circle.dotted.and.circle", lambda: [(dots(ell(-.34, 0, .52).exterior.coords, .24, .075, True), "slate"), (ringed(.34, 0, .52, .16), "blue", .05)])
+duo("circle.dotted.and.circle", lambda: [(dots(ell(-.34, 0, .52).exterior.coords, .24, .075, True), "grey"), (ringed(.34, 0, .52, .16), "blue", .05)])
 duo("circle.and.line.horizontal", lambda: [(ringed(0, 0, .6, .17), "blue"), (rbox(-.92, -.075, .92, .075, .05), "grey", .05)])
 
 
@@ -334,7 +334,7 @@ for _d in ("up", "down"):
     panel(f"dock.arrow.{_d}.rectangle", RECT, lambda d=_d: [FOOT(), (moved(SMALL[d], 0, .1, 1.05), "blue")])
     panel(f"menubar.arrow.{_d}.rectangle", RECT, lambda d=_d: [HEAD(), (moved(SMALL[d], 0, -.24, 1.05), "blue")])
 for _n, _k in (("left leading", -1), ("right trailing", 1)):
-    panel(" ".join(f"sidebar.squares.{s}" for s in _n.split()), RECT, lambda k=_k: [*[(rbox(k*.68-.12, y-.12, k*.68+.12, y+.12, .03), "blue") for y in (-.36, 0, .36)], (rbox(k*.42-.04, -.58, k*.42+.04, .58, .001), "slate")])
+    panel(" ".join(f"sidebar.squares.{s}" for s in _n.split()), RECT, lambda k=_k: [*[(rbox(k*.68-.12, y-.12, k*.68+.12, y+.12, .03), "blue") for y in (-.36, 0, .36)], (rbox(k*.42-.04, -.58, k*.42+.04, .58, .001), "grey")])
 panel("rectangle.roundedbottom", union(rbox(-.96, -.7, .96, .7, .5), rbox(-.96, 0, .96, .7, .1)), color="blue")
 panel("rectangle.roundedtop", union(rbox(-.96, -.7, .96, .7, .5), rbox(-.96, -.7, .96, 0, .1)), color="blue")
 ANGLED = lambda k: affinity.scale(union(poly((-.72, .9), (.12, .9), (.72, .3), (.72, -.9), (-.72, -.9), r=.16)), k, 1, origin=(0, 0))
@@ -345,9 +345,9 @@ panel("mosaic", SQ, lambda: [(rbox(*b, .03), k) for b, k in (((-.72, .06, -.28, 
 panel("aspectratio", RECT, lambda: [(rbox(-.82, -.54, .3, .2, .05), "blue"), (bar(-.82, .42, .82, .1), "grey"), (rbox(.56, -.54, .66, .28, .04), "grey")])
 panel("appwindow.swipe.rectangle", RECT, lambda: [(rbox(-.82, -.54, .26, .54, .05), "blue"), (rbox(.4, -.54, .84, .54, .05), "grey")])
 panel("filemenu.and.selection", RECT, lambda: [(bar(-.7, .38, .1), "grey"), (rbox(-.82, -.14, .82, .16, .05), "blue"), (bar(-.7, -.38, .4), "grey")])
-panel("list.dash.header.rectangle", RECT, lambda: [HEAD(), *[(bar(-.72, y, -.56), "blue") for y in (.1, -.18, -.46)], *[(bar(-.4, y, .7), "slate") for y in (.1, -.18, -.46)]])
-panel("text.rectangle", RECT, lambda: [(bar(-.7, .3, .7, .15), "blue"), (bar(-.7, 0, .7, .15), "slate"), (bar(-.7, -.3, .2, .15), "slate")])
-panel("square.text.square", SQ, lambda: [(rbox(-.6, .12, -.08, .62, .07), "blue"), (bar(.08, .5, .62), "slate"), (bar(.08, .22, .62), "slate"), (bar(-.6, -.16, .62), "slate"), (bar(-.6, -.46, .3), "slate")])
+panel("list.dash.header.rectangle", RECT, lambda: [HEAD(), *[(bar(-.72, y, -.56), "blue") for y in (.1, -.18, -.46)], *[(bar(-.4, y, .7), "grey") for y in (.1, -.18, -.46)]])
+panel("text.rectangle", RECT, lambda: [(bar(-.7, .3, .7, .15), "blue"), (bar(-.7, 0, .7, .15), "grey"), (bar(-.7, -.3, .2, .15), "grey")])
+panel("square.text.square", SQ, lambda: [(rbox(-.6, .12, -.08, .62, .07), "blue"), (bar(.08, .5, .62), "grey"), (bar(.08, .22, .62), "grey"), (bar(-.6, -.16, .62), "grey"), (bar(-.6, -.46, .3), "grey")])
 panel("heart.text.square", SQ, lambda: [(heart(-.3, .3, .34), "red"), (bar(.16, .42, .62), "slate"), (bar(.16, .16, .62), "slate"), (bar(-.6, -.2, .62), "slate"), (bar(-.6, -.5, .3), "slate")])
 panel("tablecells", RECT, lambda: [(rbox(x-.38, y-.14, x+.38, y+.14, .03), "blue" if y > .2 else "grey") for x in (-.43, .43) for y in (.38, .0, -.38)])
 panel("square.split.bottomrightquarter", SQ, lambda: [(rbox(.0, -.7, .7, .0, .08), "blue")])
@@ -414,27 +414,27 @@ def SQ_(r): return rbox(-r, -r, r, r, .03)
 PIPS_ = lambda: dots([(-.65, -.65), (.65, -.65), (.65, .65), (-.65, .65)] + [(-.65, -.65)], .217, .07, True)
 MID = lambda: union(dots([(-.43, 0), (.43, 0)], .217, .07), dots([(0, -.43), (0, .43)], .217, .07))
 BARS_ = lambda: union(rbox(-.5, -.075, .5, .075, .01), rbox(-.075, -.5, .075, .5, .01))
-duo("squareshape.dotted.squareshape", lambda: [(FRAME_(), "slate"), (dots([(-.38, -.38), (.38, -.38), (.38, .38), (-.38, .38), (-.38, -.38)], .19, .06, True), "blue")])
-duo("squareshape.split.2x2.dotted.inside", lambda: [(FRAME_(), "blue"), (MID(), "slate")])
+duo("squareshape.dotted.squareshape", lambda: [(FRAME_(), "grey"), (dots([(-.38, -.38), (.38, -.38), (.38, .38), (-.38, .38), (-.38, -.38)], .19, .06, True), "blue")])
+duo("squareshape.split.2x2.dotted.inside", lambda: [(FRAME_(), "blue"), (MID(), "grey")])
 duo("squareshape.split.2x2.dotted.inside.and.outside squareshape.split.2x2.dotted", lambda: [(PIPS_(), "slate"), (MID(), "slate")])
-duo("squareshape.split.2x2.dotted.outside", lambda: [(PIPS_(), "slate"), (BARS_(), "blue")])
+duo("squareshape.split.2x2.dotted.outside", lambda: [(PIPS_(), "grey"), (BARS_(), "blue")])
 
 CELL2 = rbox(-.36, -.36, .36, .36, .1)
 for _n, _l, _r in (("square.and.line.vertical.and.square", "blue", "blue"), ("square.and.line.vertical.and.square.filled", "grey", "blue"), ("square.filled.and.line.vertical.and.square", "blue", "grey")):
     duo(_n, lambda l=_l, r=_r: [(moved(CELL2, -.58), l), (moved(CELL2, .58), r), (rbox(-.055, -.6, .055, .6, .04), "grey")])
-panel("square.and.at.rectangle", RECT, lambda: [(rbox(-.72, -.32, -.1, .3, .09), "blue"), (text("@", .4, 0, .66), "slate")])
+panel("square.and.at.rectangle", RECT, lambda: [(rbox(-.72, -.32, -.1, .3, .09), "blue"), (text("@", .4, 0, .66), "grey")])
 duo("square.arrowtriangle.4.outward", lambda: [(rbox(-.44, -.44, .44, .44, .14), "blue"), *[(rotated(poly((.4, .8), (.8, .8), (.8, .4), r=.03), a), "blue") for a in range(0, 360, 90)]])
 RESIZE = lambda: dots([(-.7, .7), (.7, .7), (.7, -.7), (-.7, -.7), (-.7, .7)], .233, .075, True)
-duo("square.resize", lambda: [(RESIZE(), "slate"), (rotated(moved(BOTH, 0, 0, .92), 45), "blue")])
+duo("square.resize", lambda: [(RESIZE(), "grey"), (rotated(moved(BOTH, 0, 0, .92), 45), "blue")])
 duo("square.resize.up", lambda: [(RESIZE().difference(rbox(-.9, -.9, .1, .1, .001)), "grey"), (rbox(-.78, -.78, -.02, -.02, .1), "blue"), (moved(rotated(STRAIGHT, 45), .32, .32, .5), "blue")])
 duo("square.resize.down", lambda: [(union(stroke([(-.7, .7), (.7, .7), (.7, -.7)], .15), stroke([(-.7, .7), (-.7, .2)], .15), stroke([(.2, -.7), (.7, -.7)], .15)), "grey"), (rbox(-.78, -.78, -.02, -.02, .1), "blue"), (moved(rotated(STRAIGHT, 225), .3, .3, .5), "blue")])
 TILE = rbox(-.23, -.23, .23, .23, .06)
-duo("square.grid.3x1.below.line.grid.1x2", lambda: [(bar(-.86, .7, .86, .14), "slate"), (bar(-.86, 0, .86, .14), "slate"), *[(rbox(x-.23, y-.17, x+.23, y+.17, .05), "blue") for x in (-.6, 0, .6) for y in (.35, -.35)]])
-duo("square.text.grid.1x2", lambda: [(rbox(-.8, y-.3, -.2, y+.3, .08), "blue") for y in (.4, -.4)] + [(bar(.0, y+d, .8 if d > 0 else .5, .15), "slate") for y in (.4, -.4) for d in (.16, -.16)])
-symbol("squares.below.rectangle")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), 0, .28, .88), lay(Model(c, 0, -.7, 0, TILT, 1), [(moved(rbox(-.15, -.15, .15, .15, .04), x), "slate") for x in np.linspace(-.76, .76, 5)])))
-symbol("squares.leading.rectangle")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), .26, 0, .72), lay(Model(c, -.76, 0, 0, TILT, 1), [(moved(rbox(-.16, -.16, .16, .16, .04), 0, y), "slate") for y in (-.42, 0, .42)])))
-symbol("list.bullet.below.rectangle")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), 0, .38, .78), lay(Model(c, 0, 0, 0, TILT, 1), [(ell(-.62, y, .1), "blue") for y in (-.44, -.78)] + [(bar(-.4, y, .7, .15), "slate") for y in (-.44, -.78)])))
-duo("rectangle.2.swap", lambda: [(rbox(-.86, .14, -.02, .74, .12), "blue"), (rbox(.02, -.74, .86, -.14, .12), "grey"), (arrow(arc(.0, 0, .56, .56, 74, 26), .13, .4, .28), "slate"), (rotated(arrow(arc(.0, 0, .56, .56, 74, 26), .13, .4, .28), 180), "slate")])
+duo("square.grid.3x1.below.line.grid.1x2", lambda: [(bar(-.86, .7, .86, .14), "grey"), (bar(-.86, 0, .86, .14), "grey"), *[(rbox(x-.23, y-.17, x+.23, y+.17, .05), "blue") for x in (-.6, 0, .6) for y in (.35, -.35)]])
+duo("square.text.grid.1x2", lambda: [(rbox(-.8, y-.3, -.2, y+.3, .08), "blue") for y in (.4, -.4)] + [(bar(.0, y+d, .8 if d > 0 else .5, .15), "grey") for y in (.4, -.4) for d in (.16, -.16)])
+symbol("squares.below.rectangle")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), 0, .28, .88), lay(Model(c, 0, -.7, 0, TILT, 1), [(moved(rbox(-.15, -.15, .15, .15, .04), x), "grey") for x in np.linspace(-.76, .76, 5)])))
+symbol("squares.leading.rectangle")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), .26, 0, .72), lay(Model(c, -.76, 0, 0, TILT, 1), [(moved(rbox(-.16, -.16, .16, .16, .04), 0, y), "grey") for y in (-.42, 0, .42)])))
+symbol("list.bullet.below.rectangle")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), 0, .38, .78), lay(Model(c, 0, 0, 0, TILT, 1), [(ell(-.62, y, .1), "blue") for y in (-.44, -.78)] + [(bar(-.4, y, .7, .15), "grey") for y in (-.44, -.78)])))
+duo("rectangle.2.swap", lambda: [(rbox(-.86, .14, -.02, .74, .12), "blue"), (rbox(.02, -.74, .86, -.14, .12), "grey"), (arrow(arc(.0, 0, .56, .56, 74, 26), .13, .4, .28), "grey"), (rotated(arrow(arc(.0, 0, .56, .56, 74, 26), .13, .4, .28), 180), "grey")])
 GROUP = [rbox(-.92, .06, .12, .62, .12), rbox(-.66, -.62, .12, -.08, .12), rbox(.26, -.62, .92, .62, .12)]
 OFFGRID = [rbox(-.92, .06, -.04, .62, .1), rbox(.1, -.1, .92, .5, .1), rbox(-.6, -.7, .24, -.24, .1)]
 duo("rectangle.3.group", lambda: list(zip(GROUP, ("blue",)*3)))
@@ -476,19 +476,19 @@ BIG = arrow([(0, -.34), (0, .5)], .19, .62, .42)
 for _d, _g, _k in (("up", BIG, "blue"), ("down", moved(mirrored(BIG, 1, -1), 0, .54), "blue")):
     duo(f"square.and.arrow.{_d}", lambda g=_g, k=_k: [(square_u(), "slate"), (g, k, .06)])
     duo(f"square.and.arrow.{_d}.on.square", lambda g=_g, k=_k: [(square_u(-.1, .1, .86), "slate"), (moved(g, -.1, .1, .86), k, .06), (stroke([(.7, .2), (.82, .1), (.82, -.78), (.7, -.9), (-.28, -.9), (-.4, -.8)], .15), "grey")])
-duo("rectangle.expand.vertical", lambda: [(union(*[stroke([(k*.3, .4), (k*.74, .4), (k*.84, .3), (k*.84, -.3), (k*.74, -.4), (k*.3, -.4)], .16) for k in (-1, 1)]), "slate"), (arrow([(0, .2), (0, .56)], .17, .5, .34), "blue"), (arrow([(0, -.2), (0, -.56)], .17, .5, .34), "blue")])
-duo("rectangle.compress.vertical", lambda: [(rbox(-.84, -.16, .84, .16, .1), "slate"), (arrow([(0, .92), (0, .58)], .17, .5, .32), "blue"), (arrow([(0, -.92), (0, -.58)], .17, .5, .32), "blue")])
+duo("rectangle.expand.vertical", lambda: [(union(*[stroke([(k*.3, .4), (k*.74, .4), (k*.84, .3), (k*.84, -.3), (k*.74, -.4), (k*.3, -.4)], .16) for k in (-1, 1)]), "grey"), (arrow([(0, .2), (0, .56)], .17, .5, .34), "blue"), (arrow([(0, -.2), (0, -.56)], .17, .5, .34), "blue")])
+duo("rectangle.compress.vertical", lambda: [(rbox(-.84, -.16, .84, .16, .1), "grey"), (arrow([(0, .92), (0, .58)], .17, .5, .32), "blue"), (arrow([(0, -.92), (0, -.58)], .17, .5, .32), "blue")])
 duo("rectangle.expand.diagonal", lambda: [(union(stroke([(-.1, .66), (.8, .66), (.9, .56), (.9, -.12)], .15), stroke([(.1, -.66), (-.8, -.66), (-.9, -.56), (-.9, .12)], .15)), "slate"),
                                           (moved(rotated(STRAIGHT, 135), -.58, .38, .6), "blue"), (moved(rotated(STRAIGHT, -45), .58, -.38, .6), "blue")])
 duo("rectangle.and.arrow.up.right.and.arrow.down.left", lambda: [(union(stroke([(-.1, .84), (-.5, .84), (-.62, .72), (-.62, .0)], .15), stroke([(.1, -.84), (.5, -.84), (.62, -.72), (.62, .0)], .15)), "slate"),
                                                                  (moved(rotated(STRAIGHT, 45), .36, .44, .56), "blue"), (moved(rotated(STRAIGHT, 225), -.36, -.44, .56), "blue")])
 symbol("rectangle.portrait.and.arrow.right", "rectangle.portrait.and.arrow.forward")(lambda c: (mini(c, lambda c: pane(c, TALL), -.26, 0, .92), lay(Model(c, .3, 0, .4, TILT, .84), [(STRAIGHT, "blue")])))
-symbol("rectangle.connected.to.line.below")(lambda c: (lay(Model(c, 0, 0, -.1, TILT, 1), [(rbox(-.06, -.8, .06, .2, .02), "slate"), (bar(-.86, -.76, .86, .14), "slate"), (ell(0, -.76, .17), "blue", .05)]), mini(c, lambda c: pane(c, RECT, (), "blue"), 0, .32, .74)))
+symbol("rectangle.connected.to.line.below")(lambda c: (lay(Model(c, 0, 0, -.1, TILT, 1), [(rbox(-.06, -.8, .06, .2, .02), "grey"), (bar(-.86, -.76, .86, .14), "grey"), (ell(0, -.76, .17), "blue", .05)]), mini(c, lambda c: pane(c, RECT, (), "blue"), 0, .32, .74)))
 symbol("rectangle.and.hand.point.up.left")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), -.12, .3, .8, -.3), mini(c, resolve("hand.point.up"), .26, -.34, .62, .6)))
 symbol("rectangle.and.paperclip")(lambda c: (mini(c, lambda c: pane(c, RECT, (), "blue"), -.08, -.1, .88, -.2), mini(c, resolve("paperclip"), .5, .28, .58, .5)))
 symbol("rectangle.dashed.and.paperclip")(lambda c: (lay(Model(c, -.08, -.1, -.1, TILT, .9), [(dashes(RECT, 14, .14, .62), "blue")]), mini(c, resolve("paperclip"), .5, .28, .58, .5)))
 symbol("rectangle.and.pencil.and.ellipsis")(lambda c: (mini(c, lambda c: pane(c, rbox(-.98, -.52, .98, .52, .16), [(ell(x, 0, .12), "blue") for x in (-.6, -.2, .2)]), -.04, -.2, .92), pencil(Gear(c, .52, .24, .7, (0, 0, -38), .66), -.98, .86, .2)))
-symbol("rectangle.and.text.magnifyingglass")(lambda c: (mini(c, lambda c: pane(c, RECT, [(bar(-.7, .3, .1, .14), "slate"), (bar(-.7, 0, -.1, .14), "slate"), (bar(-.7, -.3, .0, .14), "slate")], "blue"), -.1, .1, .86, -.3), mini(c, resolve("magnifyingglass"), .3, -.24, .72, .6)))
+symbol("rectangle.and.text.magnifyingglass")(lambda c: (mini(c, lambda c: pane(c, RECT, [(bar(-.7, .3, .1, .14), "grey"), (bar(-.7, 0, -.1, .14), "grey"), (bar(-.7, -.3, .0, .14), "grey")], "blue"), -.1, .1, .86, -.3), mini(c, resolve("magnifyingglass"), .3, -.24, .72, .6)))
 panel("rectangle.inset", RECT, lambda: [(RECT.buffer(-.26).difference(RECT.buffer(-.36)), "blue")])
 symbol("viewfinder.rectangular")(lambda c: glyph(c, union(*[affinity.scale(stroke([(.48, .64), (.8, .64), (.9, .54), (.9, .24)], .16), a, b, origin=(0, 0)) for a in (-1, 1) for b in (-1, 1)]), "slate", depth=.22))
 
@@ -518,10 +518,10 @@ RIMS = [(APP.buffer(-.09).difference(moved(APP.buffer(-.09), k*.16, -k*.16)).buf
 RIMS = [(g.difference(stroke([(-1, -1), (1, 1)], .8)), k) for g, k in RIMS]
 symbol("app.specular")(lambda c: (lambda m: (m.slab(APP, .3, paint("blue"), bevel=.09), lay(m, RIMS, .13, .08)))(Model(c, 0, 0, 0, TILT, 1.05)))
 symbol("app.background.dotted")(lambda c: (lay(Model(c, 0, 0, -.2, TILT, 1), [(ell(x, y, .07), "grey") for x in np.linspace(-.84, .84, 7) for y in np.linspace(-.84, .84, 7) if abs(x)+abs(y) < 1.6], 0, .14), lay(Model(c, 0, 0, .2, TILT, .56), [(APP, "blue")])))
-symbol("app.connected.to.app.below")(lambda c: lay(Model(c, 0, 0, 0, TILT, 1), [(stroke([(-.1, .46), (.52, .46), (.62, .36), (.62, -.1)], .13), "slate"), (moved(APP, -.4, .46, .5), "blue", .06), (moved(APP, .36, -.46, .5), "blue", .06)]))
+symbol("app.connected.to.app.below")(lambda c: lay(Model(c, 0, 0, 0, TILT, 1), [(stroke([(-.1, .46), (.52, .46), (.62, .36), (.62, -.1)], .13), "grey"), (moved(APP, -.4, .46, .5), "blue", .06), (moved(APP, .36, -.46, .5), "blue", .06)]))
 
 for _n, _f, _k in (("small", APP, 1), ("medium", RECT, 1), ("large", rbox(-.86, -.86, .86, .86, .2), 2), ("extralarge", rbox(-.98, -.86, .98, .86, .2), 3)):
-    panel(f"widget.{_n}", _f, lambda f=_f, n=_k: (lambda x0, y0, x1, y1: [(rbox(x0+.24, y1-.7, x0+.7, y1-.24, .08), "blue")] + [(bar(x0+.24, y0+.28+i*.27, x1-.24, .13), "slate") for i in range(n)])(*f.bounds))
+    panel(f"widget.{_n}", _f, lambda f=_f, n=_k: (lambda x0, y0, x1, y1: [(rbox(x0+.24, y1-.7, x0+.7, y1-.24, .08), "blue")] + [(bar(x0+.24, y0+.28+i*.27, x1-.24, .13), "grey") for i in range(n)])(*f.bounds))
 
 
 # ---------------------------------------------------------------- layers
@@ -587,10 +587,10 @@ def clicking(c, m):
         cursor(c, .18, -.24, .84, .3)
 
 
-MENU = lambda c: pane(c, rbox(-.7, -.84, .7, .84, .12), [(bar(-.48, y, .48 if y != -.5 else .1, .14), "blue" if y > .3 else "slate") for y in (.5, .17, -.17, -.5)])
+MENU = lambda c: pane(c, rbox(-.7, -.84, .7, .84, .12), [(bar(-.48, y, .48 if y != -.5 else .1, .14), "blue" if y > .3 else "grey") for y in (.5, .17, -.17, -.5)])
 symbol("contextualmenu.and.pointer.arrow")(lambda c: (mini(c, MENU, .22, -.16, .86, -.2), cursor(c, -.5, .5, .62, .5)))
-symbol("filemenu.and.pointer.arrow")(lambda c: (mini(c, lambda c: pane(c, RECT, [(rbox(-.84, .22, .84, .54, .04), "blue"), (bar(-.7, 0, .4, .14), "slate"), (bar(-.7, -.32, .1, .14), "slate")]), -.06, .12, .92, -.2), cursor(c, .48, -.38, .7, .5)))
-symbol("dots.and.line.vertical.and.pointer.arrow.rectangle")(lambda c: (pane(c, RECT, [(rbox(-.05, -.6, .05, .6, .01), "slate"), *[(ell(x, 0, .1), "blue") for x in (-.66, -.36)]]), cursor(c, .5, -.02, .6, .3)))
+symbol("filemenu.and.pointer.arrow")(lambda c: (mini(c, lambda c: pane(c, RECT, [(rbox(-.84, .22, .84, .54, .04), "blue"), (bar(-.7, 0, .4, .14), "grey"), (bar(-.7, -.32, .1, .14), "grey")]), -.06, .12, .92, -.2), cursor(c, .48, -.38, .7, .5)))
+symbol("dots.and.line.vertical.and.pointer.arrow.rectangle")(lambda c: (pane(c, RECT, [(rbox(-.05, -.6, .05, .6, .01), "grey"), *[(ell(x, 0, .1), "blue") for x in (-.66, -.36)]]), cursor(c, .5, -.02, .6, .3)))
 
 
 # ---------------------------------------------------------------- points and paths
@@ -646,18 +646,18 @@ def curve(c, m):
 
 
 CAPS = rbox(-.92, -.62, .92, .42, .5)
-duo("point.forward.to.point.capsulepath", lambda: [(CAPS.difference(CAPS.buffer(-.16)), "slate"), (ell(0, .34, .24), "blue", .06), (ell(0, .34, .12), "white", .1)])
+duo("point.forward.to.point.capsulepath", lambda: [(CAPS.difference(CAPS.buffer(-.16)), "grey"), (ell(0, .34, .24), "blue", .06), (ell(0, .34, .12), "white", .1)])
 TRI3 = [(-.62, .56), (.62, .56), (0, -.58)]
-duo("point.3.filled.connected.trianglepath.dotted", lambda: [(dots(TRI3+TRI3[:1], .2, .06, True), "slate"), *[(ell(x, y, .26), "blue", .06) for x, y in TRI3]])
-GUIDE = [(rbox(-.07, -.6, .07, .6, .01), "slate"), (ell(0, .66, .24), "blue"), (ell(0, -.66, .24), "blue")]
+duo("point.3.filled.connected.trianglepath.dotted", lambda: [(dots(TRI3+TRI3[:1], .2, .06, True), "grey"), *[(ell(x, y, .26), "blue", .06) for x, y in TRI3]])
+GUIDE = [(rbox(-.07, -.6, .07, .6, .01), "grey"), (ell(0, .66, .24), "blue"), (ell(0, -.66, .24), "blue")]
 duo("guidepoint.vertical", lambda: GUIDE)
 duo("guidepoint.horizontal", lambda: [(rotated(g, 90), k) for g, k in GUIDE])
 duo("guidepoint.vertical.arrowtriangle.forward", lambda: [*[(moved(g, -.4), k) for g, k in GUIDE], (moved(TRIANGLE, .3, 0, .7), "blue")])
-duo("guidepoint.vertical.numbers", lambda: [*[(moved(g, -.7), k) for g, k in GUIDE], (text("123", .3, 0, .56, 1.1), "royal"), *[(dots([(-.3, y), (.86, y)], .2, .06), "slate") for y in (-.66, .66)]])
-duo("selection.pin.in.out", lambda: [(stroke([(-.4, .6), (-.4, -.5), (.4, -.5)], .15), "slate"), (stroke([(-.4, .5), (.4, .5), (.4, -.6)], .15), "slate"), (ell(-.4, .72, .19), "blue", .05), (ell(.4, -.72, .19), "blue", .05)])
-duo("crop", lambda: [(stroke([(-.4, .84), (-.4, -.44), (.84, -.44)], .2), "blue"), (stroke([(-.84, .44), (.4, .44), (.4, -.84)], .2), "slate")])
-duo("crop.rotate", lambda: [(stroke([(-.28, .6), (-.28, -.3), (.6, -.3)], .16), "blue"), (stroke([(-.6, .3), (.28, .3), (.28, -.6)], .16), "slate"), *[(rotated(arrow(arc(0, 0, .8, .8, 12, 62), .13, .4, .28), a), "blue") for a in (0, 180)]])
-duo("flowchart", lambda: [(rbox(-.07, -.4, .07, .6, .01), "slate"), (rbox(-.7, .4, .7, .86, .12), "blue"), (rbox(-.7, -.28, .7, .18, .12), "gold"), (poly((-.26, -.5), (.26, -.5), (0, -.88), r=.03), "blue")])
+duo("guidepoint.vertical.numbers", lambda: [*[(moved(g, -.7), k) for g, k in GUIDE], (text("123", .3, 0, .56, 1.1), "royal"), *[(dots([(-.3, y), (.86, y)], .2, .06), "grey") for y in (-.66, .66)]])
+duo("selection.pin.in.out", lambda: [(stroke([(-.4, .6), (-.4, -.5), (.4, -.5)], .15), "grey"), (stroke([(-.4, .5), (.4, .5), (.4, -.6)], .15), "grey"), (ell(-.4, .72, .19), "blue", .05), (ell(.4, -.72, .19), "blue", .05)])
+duo("crop", lambda: [(stroke([(-.4, .84), (-.4, -.44), (.84, -.44)], .2), "blue"), (stroke([(-.84, .44), (.4, .44), (.4, -.84)], .2), "grey")])
+duo("crop.rotate", lambda: [(stroke([(-.28, .6), (-.28, -.3), (.6, -.3)], .16), "blue"), (stroke([(-.6, .3), (.28, .3), (.28, -.6)], .16), "grey"), *[(rotated(arrow(arc(0, 0, .8, .8, 12, 62), .13, .4, .28), a), "blue") for a in (0, 180)]])
+duo("flowchart", lambda: [(rbox(-.07, -.4, .07, .6, .01), "grey"), (rbox(-.7, .4, .7, .86, .12), "blue"), (rbox(-.7, -.28, .7, .18, .12), "gold"), (poly((-.26, -.5), (.26, -.5), (0, -.88), r=.03), "blue")])
 
 
 # ---------------------------------------------------------------- sliders
@@ -683,7 +683,7 @@ for _n, _l, _r in (("and.square", "blue", "blue"), ("and.square.filled", "grey",
     symbol("slider.horizontal.below.square."+_n)(lambda c, l=_l, r=_r: slid(c, [(moved(TWO, -.46, .3), l), (moved(TWO, .46, .3), r)]))
 symbol("slider.horizontal.below.sun.max")(lambda c: slid(c, [], lambda c: mini(c, resolve("sun.max"), 0, .3, .64)))
 SPINS = lambda: moved(union(*[rotated(arrow(arc(0, 0, .5, .5, 8, 128), .2, .56, .38), a) for a in (0, 180)]), 0, 0, 1.0)
-KNOBS = lambda c: pane(c, RECT, [g for y, x in ((.24, .3), (-.24, -.3)) for g in ((bar(-.7, y, .7, .12), "slate"), (ell(x, y, .17), "blue", .06))])
+KNOBS = lambda c: pane(c, RECT, [g for y, x in ((.24, .3), (-.24, -.3)) for g in ((bar(-.7, y, .7, .12), "grey"), (ell(x, y, .17), "blue", .06))])
 symbol("slider.horizontal.2.rectangle.and.arrow.trianglehead.2.clockwise.rotate.90")(lambda c: (base(c, KNOBS), badge(c, SPINS(), "blue")))
 symbol("slider.horizontal.2.gobackward")(lambda c: (base(c, resolve("slider.horizontal.2")), badge(c, MARKS["gobackward"]())))
 
@@ -708,11 +708,11 @@ FAN = lambda a, r=1.16: Polygon([(0, -.62), *arc(0, -.62, r, r, 90-a, 90+a, 40)]
 symbol("field.of.view.wide")(lambda c: lay(Model(c, 0, 0, 0, (-8, 12, 0)), fit([(soft(FAN(42, 1.3), .06), "blue"), (FAN(34, 1.12).buffer(-.03), "#A9D4FA", .08)])))
 symbol("field.of.view.ultrawide")(lambda c: lay(Model(c, 0, 0, 0, (-8, 12, 0)), fit([(soft(FAN(62, 1.2), .06), "blue"), (FAN(53, 1.04).buffer(-.03), "#A9D4FA", .08)], 1.86)))
 WIND = soft(Polygon([*arc(0, -1.3, 2.1, 2.1, 62, 118, 40), *arc(0, -1.3, 1.0, 1.0, 118, 62, 30)]), .08)
-symbol("info.windshield")(lambda c: lay(Model(c, 0, 0, 0, (-8, 12, 0)), fit([(WIND, "slate"), (WIND.buffer(-.12), "#BFE0FB", .08), (moved(MARKS["info"](), 0, .28, .46), "blue", .16)], 1.86)))
+symbol("info.windshield")(lambda c: lay(Model(c, 0, 0, 0, (-8, 12, 0)), fit([(WIND, "grey"), (WIND.buffer(-.12), "#BFE0FB", .08), (moved(MARKS["info"](), 0, .28, .46), "blue", .16)], 1.86)))
 duo("kashida.arabic", lambda: [(stroke(spline([(-.92, -.1), (-.86, .34), (-.6, .3), (-.3, .28), (.0, .3), (.3, .28), (.6, .3), (.86, .5), (.7, .72), (.54, .5), (.7, .3), (.94, .3)]), .15), "royal"),
                                (ringed(-.6, .46, .15, .13), "royal"), (moved(BOTH, 0, -.4, 1.05), "blue")])
 duo("signature", lambda: [(stroke(spline([(-.44, -.16), (-.1, .5), (.1, .66), (.02, .1), (-.2, -.36), (-.34, -.14), (.0, .1), (.22, .08), (.16, -.12), (.34, .1), (.44, -.1), (.6, .08), (.86, .06)]), .11), "royal"),
-                          (moved(EX, -.74, -.2, .2), "blue"), (bar(-.92, -.52, .92, .1), "slate")])
+                          (moved(EX, -.74, -.2, .2), "blue"), (bar(-.92, -.52, .92, .1), "grey")])
 duo("eye.half.closed", lambda: [(ell(0, -.44, .98).intersection(ell(0, .44, .98)).difference(rbox(-1, .08, 1, 1, .001)), "white"), (ell(0, 0, .3).difference(rbox(-1, .08, 1, 1, .001)), "blue", .08), (ell(0, 0, .13).difference(rbox(-1, .06, 1, 1, .001)), "dark", .14),
                                 (ell(0, -.44, .98).intersection(ell(0, .44, .98)).buffer(.05).intersection(rbox(-1.1, .04, 1.1, 1, .001)), "slate", .06), (stroke(arc(0, .44, .98, .98, 207, 333, 40), .11), "slate", .06)], size=1.86)
 

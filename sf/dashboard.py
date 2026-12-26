@@ -344,7 +344,7 @@ def bands(c, *spans):
         m.slab(LineString(arc(0, 0, .72, .72, a0, a1)).buffer(.16, cap_style="flat").buffer(-.03).buffer(.03), .28, paint(k), bevel=.07)
 
 
-symbol("gauge.chart.lefthalf.righthalf")(lambda c: bands(c, (225, 93, "royal"), (87, -45, "slate")))
+symbol("gauge.chart.lefthalf.righthalf")(lambda c: bands(c, (225, 93, "royal"), (87, -45, "grey")))
 symbol("gauge.chart.leftthird.topthird.rightthird")(lambda c: bands(c, (225, 138, "green"), (132, 48, "yellow"), (42, -45, "red")))
 
 

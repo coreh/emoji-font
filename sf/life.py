@@ -66,7 +66,7 @@ def cricket_ball(c):
             m.tube([(q-.045, .985*math.cos(t), .985*math.sin(t)), (q+.045, .985*math.cos(t), .985*math.sin(t))], .02, "cream")
 
 
-@symbol("soccerball.inverse", "soccerball.circle.inverse")
+@symbol("soccerball.inverse")
 def dark_soccer(c):
     def flipped(P):
         a = np.array(soccer(P))
@@ -74,6 +74,12 @@ def dark_soccer(c):
         a[:, 2] = np.maximum(a[:, 2], np.where(a[:, 0] < 128, a[:, 2]+40, a[:, 2]))
         return a
     patterned(c, "dark", flipped, (18, -14, 6))
+
+
+@symbol("soccerball.circle.inverse")
+def dark_soccer_circle(c):
+    sign(c, [], "blue", shape=disc(.9))
+    seat(c, resolve("soccerball.inverse"), 0, 0, .74, .24)
 
 
 def bases(c, y=0.0, k=1.0, hot=0):

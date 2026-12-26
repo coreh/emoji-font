@@ -8,6 +8,7 @@ from emojikit.signs import man
 from emojikit.figure import solid
 from . import SHAPES, SKY, badged, family, flat, resolve, symbol, when
 from .kit import *                                             # noqa: F401,F403
+from .kit import MODE, light
 from .kit import paint
 from .shapes import FORMS, dashes
 
@@ -49,6 +50,10 @@ def waves(m, x, y, radii, a0, a1, mat="blue", r=.05, z=0):
 
 def crop(c, form, color="blue", dashed=False, tilt=TILT, s=1.04, bare=False, m=None, inner=None, mat=SHADE, y=0.0, size=1.0, back=SKY, edge=.15, at=None):
     m = m or Gear(c, 0, 0, 0, tilt, s)
+    if MODE[0] == "fill" and not bare and not dashed:
+        back, mat = color, "white"
+    if MODE[0] == "outline" and not bare and not dashed:
+        color, back, edge = light(color), "white", .1
     if not bare:
         m.slab(dashes(form, 12, edge, .62) if dashed else form.difference(form.buffer(-edge)), .3, paint(color), z=.02, bevel=.07)
         if not dashed:

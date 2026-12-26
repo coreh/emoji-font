@@ -5,7 +5,8 @@ resolve(name) gives the function that draws a name, or None while its subject ha
   2. an emoji or a desktop icon        same.txt
   3. a flat sign, letter or currency   marks.py
   4. a combination of these: a subject in a circle, square, bubble ..., with a badge, or struck through.
-Names that differ only in ".fill" share one picture, since everything here is filled.
+A sign, on a plate or alone, is an outline unless its name says ".fill" (see `both_forms`); of pictures of things there is
+one, whatever the name says. drawing(key) is what draws a picture, resolve(name) its drawing without regard to the form.
 """
 import re
 from functools import lru_cache, partial
@@ -15,6 +16,7 @@ from emoji import REGISTRY, key
 from icons import DRAWN as ICONS
 
 from .kit import *
+from .kit import MODE, hem, maximum_inscribed_circle
 from .marks import MARKS, lettered
 
 HERE = Path(__file__).resolve().parent
@@ -74,7 +76,7 @@ def plain(name):
 
 # ---------------------------------------------------------------- colours of flat signs
 
-COLOR = [(r"xmark|delete|nosign|heart|record|clear|poweroff|power$|power\.|cross", "red"), (r"checkmark", "green"),       # red and green only where they mean it
+COLOR = [(r"xmark|delete|nosign|heart|record|clear|poweroff|power$|power\.|cross", "red"), (r"checkmark", "green"), (r"suit\.(club|spade)", "dark"), (r"suit", "red"),       # red and green only where they mean it
          (r"exclamationmark|bolt|star$|warning|sparkle", "gold"), (r"parkingsign$|.*[a-z](?<!paragraph)(?<!number)sign$", "green")]
 
 
@@ -111,6 +113,7 @@ SHAPES = {"circle": (disc(.9), 1, 0), "square": (rbox(-.86, -.86, .86, .86, .26)
 SHAPES["button.roundedbottom.horizontal"] = SHAPES["rectangle.roundedbottom"]
 SHAPES["button.roundedtop.horizontal"] = SHAPES["rectangle.roundedtop"]
 SHAPES["button.horizontal"] = SHAPES["rectangle"]
+SOLID = {"circle": ell(0, 0, .6), "square": rbox(-.66, -.66, .66, .66, .16)}      # signs that are drawn as a ring: the whole shape
 SKY = "#BCD6FA"                                 # plates for pictures: white and coloured things both stand out on it
 BADGE_COLOR = {"checkmark": "green", "xmark": "red", "exclamationmark": "red", "record": "red"}
 
@@ -118,8 +121,17 @@ BADGE_COLOR = {"checkmark": "green", "xmark": "red", "exclamationmark": "red", "
 def stand(c, name, s=1.0):
     """A flat sign on its own: thick, coloured, a little turned."""
     g, k = flat(name)
+    if MODE[0]:
+        g = SOLID.get(name, g)
     x0, y0, x1, y1 = g.bounds
-    glyph(c, moved(g, -(x0+x1)/2, -(y0+y1)/2, 1.3 if max(x1-x0, y1-y0) < 1.35 else 1.7/max(x1-x0, y1-y0)), k)
+    f = 1.3 if max(x1-x0, y1-y0) < 1.35 else 1.7/max(x1-x0, y1-y0)
+    g = moved(g, -(x0+x1)/2*f, -(y0+y1)/2*f, f)
+    if MODE[0] != "outline":
+        return glyph(c, g, k)
+    m = Model(c, 0, 0, 0, (-8, 12, 0))
+    rim, _ = hem(g)
+    m.slab(g, .2, "white", bevel=min(.06, .4*min(maximum_inscribed_circle(p).length for p in getattr(g, "geoms", [g]))))
+    m.slab(rim, .16, paint(k), z=.12, bevel=.04)
 
 
 def on_plate(c, name, shape):
@@ -262,13 +274,78 @@ def resolve(name):
 
 
 
-TWINS = [("leading", "left"), ("trailing", "right"), ("backward", "left"), ("forward", "right")]
+def drawing(key):
+    """What draws the picture with this key, in the form the key asks for."""
+    fn = resolve(key)
+    mode = ("fill" if plain(key) != key else "outline") if both_forms(plain(key)) else None
+
+    def draw_it(c):
+        MODE[0] = mode
+        try:
+            fn(c)
+        finally:
+            MODE[0] = None
+    return draw_it
+
+
+FORMED = {"MODE", "sign", "stand", "on_plate", "stacked", "crop", "layered", "pane", "say"}      # the functions that know both forms
 
 
 @lru_cache(None)
+def _formed(fn):
+    """Whether a drawing uses one of them, itself or through another function of this package."""
+    todo, seen = [fn], set()
+    while todo:
+        f = todo.pop()
+        if isinstance(f, partial):
+            if "name" in f.keywords:
+                return f.func.__name__ in FORMED or _formed(resolve(f.keywords["name"]) or len)
+            if alias := getattr(f.func, "alias", None):
+                return _formed(resolve(alias(f.keywords["m"].string)) or len)
+            f = f.func
+        if f in seen or not hasattr(f, "__code__") or not f.__module__.startswith(__name__):
+            continue
+        seen.add(f)
+        codes = [f.__code__]
+        for code in codes:
+            codes += [k for k in code.co_consts if hasattr(k, "co_names")]
+            if FORMED & set(code.co_names) or f.__name__ in FORMED:
+                return True
+            todo += [f.__globals__[n] for n in code.co_names if callable(f.__globals__.get(n)) and not isinstance(f.__globals__[n], type) and n not in ("resolve", "flat")]
+            if "resolve" in code.co_names:
+                todo += [resolve(k) for k in code.co_consts if isinstance(k, str) and re.fullmatch(r"[a-z0-9.]{3,}", k) and k in _plain_names() and resolve(k)]
+        todo += [v.cell_contents for v in f.__closure__ or () if callable(v.cell_contents)]
+    return False
+
+
+@lru_cache(None)
+def _filled_names():
+    return {plain(n) for n in NAMES if plain(n) != n}
+
+
+ON_PLATE = re.compile(r"\.(circle|square|app|rectangle|capsule|diamond|triangle|shield|hexagon|octagon|seal|bubble)(\.|$)")
+
+
+@lru_cache(None)
+def both_forms(name):
+    """Whether a (plain) name is drawn as an outline, and differently with ".fill"."""
+    if re.search(r"filled|inverse", name) or not (name in _filled_names() or ON_PLATE.search(name)):
+        return False
+    return name not in SAME and _formed(resolve(name))
+
+
+TWINS = [("leading", "left"), ("trailing", "right"), ("backward", "left"), ("forward", "right")]
+
+
 def identity(name):
-    """What a name draws, as something comparable: equal for names that show the same picture."""
+    """What a name draws, as something comparable: equal for names that show the same picture. Its form is left out."""
     name = plain(name)
+    what = _identity(name)
+    return what if isinstance(what, str) else (both_forms(name), what)
+
+
+@lru_cache(None)
+def _identity(name):
     if name in DRAWN:
         return DRAWN[name]
     if name in SAME:
@@ -278,9 +355,9 @@ def identity(name):
     fn = resolve(name)
     kw = fn.keywords
     if alias := getattr(fn.func, "alias", None):              # a family that only sends old names to new ones
-        return identity(alias(name))
+        return _identity(plain(alias(name)))
     if "m" not in kw:
-        return fn.func, *[identity(v) if k == "name" or k == "mark" and v and resolve(v) else SHAPES[v][0].wkb if k == "shape" else v for k, v in sorted(kw.items())]
+        return fn.func, *[_identity(plain(v)) if k == "name" or k == "mark" and v and resolve(v) else SHAPES[v][0].wkb if k == "shape" else v for k, v in sorted(kw.items())]
     twin = name
     for a, b in TWINS:
         twin = re.sub(rf"\b{a}(?=\b|half|third)|(?<=top){a}\b|(?<=bottom){a}\b", b, twin)
@@ -304,11 +381,13 @@ def _pictures():
 
 
 def picture(name):
-    """Key of the picture a name shows: an emoji key, a desktop icon, or the first of the names that share it."""
+    """Key of the picture a name shows: an emoji key, a desktop icon, or the first of the names that share it, with ".fill" for the filled form."""
     what = identity(name)
+    if isinstance(what, tuple) and len(what) == 2 and isinstance(what[0], bool):
+        formed, what = what
     if isinstance(what, str):
         return what if what in ICONS else key(what)
-    return _pictures().get(what, plain(name))
+    return _pictures().get(identity(name), plain(name)) + (".fill" if plain(name) != name and both_forms(plain(name)) else "")
 
 
 def _load():

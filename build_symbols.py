@@ -67,7 +67,7 @@ def main():
     a = ap.parse_args()
     if a.worker:
         import sf
-        sys.exit(work(a.names, Path(a.worker), {n: sf.resolve(n) for n in a.names}))
+        sys.exit(work(a.names, Path(a.worker), {n: sf.drawing(n) for n in a.names}))
     if not (a.draft or a.render):
         return assemble(ROOT/"dist/symbols/Nudge")
     names = a.names or pictures()

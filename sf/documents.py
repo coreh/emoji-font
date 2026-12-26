@@ -1,6 +1,8 @@
 """Pages, clipboards, envelopes, folders, bins, calendars, photos, books, speech bubbles and televisions."""
 from .interface import APP, BOTH, TWINKLE
 from .ui import *
+from . import SHAPES
+from .kit import MODE, light
 
 # ---------------------------------------------------------------- pages
 
@@ -296,7 +298,7 @@ symbol("a.book.closed")(lambda c: (lambda m: (book(m, "red", marks=[(text("A", .
 
 symbol("text.bubble")(lambda c: say(c, [(bar(-.56, .44, .56, .15), "blue"), (bar(-.56, .14, .56, .15), "blue"), (bar(-.56, -.16, .1, .15), "blue")]))
 symbol("quote.bubble")(lambda c: say(c, [(text("”", 0, .16, .6), "blue")]))
-symbol("captions.bubble")(lambda c: say(c, [(bar(-.62, .18, -.2, .15), "blue"), (bar(.0, .18, .62, .15), "blue"), (bar(-.62, -.14, .24, .15), "slate"), (bar(.42, -.14, .62, .15), "slate")]))
+symbol("captions.bubble")(lambda c: say(c, [(bar(-.62, .18, -.2, .15), "blue"), (bar(.0, .18, .62, .15), "blue"), (bar(-.62, -.14, .24, .15), "grey"), (bar(.42, -.14, .62, .15), "grey")]))
 
 
 @symbol("translate")
@@ -454,3 +456,55 @@ for _what, _names in (("➗", "divide"), ("♾️", "infinity"), ("🅿️", "pa
     symbol(*_names.split())(lambda c, w=_what: draw(c, w))
 symbol("tray.and.arrow.down")(lambda c: into_tray(c, False))
 symbol("tray.and.arrow.up")(lambda c: into_tray(c, True))
+
+
+# ---------------------------------------------------------------- names that are close to another one
+
+@symbol("exclamationmark.triangle")
+def warning_sign(c):
+    if MODE[0] == "fill":
+        return draw(c, "⚠️")
+    m = Model(c, 0, 0, 0, TILT, 1.03)
+    form = SHAPES["triangle"][0]
+    m.slab(form, .18, "white", bevel=.06)
+    m.slab(form.difference(form.buffer(-.1)), .12, light("yellow"), z=.11, bevel=.03)
+    m.slab(moved(BANG, 0, -.24, .8), .1, paint("gold"), z=.12, bevel=.035)
+
+
+@symbol("gear")
+def cogwheel(c):
+    """With spokes, and more and finer teeth than gearshape."""
+    m = Gear(c, 0, 0, 0, (10, -22, 0), 1)
+    teeth = union(*[rotated(poly((-.075, .7), (.075, .7), (.05, .93), (-.05, .93), r=.015), a) for a in range(0, 360, 20)])
+    rim = union(ell(0, 0, .78), teeth).difference(ell(0, 0, .56))
+    m.slab(union(rim, ell(0, 0, .2), *[rotated(rbox(-.06, 0, .06, .62, .01), a) for a in range(0, 360, 60)]).difference(ell(0, 0, .09)), .26, "steel", bevel=.045)
+
+
+@symbol("externaldrive")
+def drive_with_cable(c):
+    m = drive(c, .14)
+    m.tube([(.56, -.1, -.6), (.86, -.12, -.5), (1.02, -.3, .0), (.86, -.66, .5), (.4, -.78, .76), (.0, -.74, .84)], .055, T(DARK))
+    m.box(-.16, -.74, .86, .34, .17, .1, T(DARK), .03); m.box(-.42, -.74, .86, .2, .11, .06, "steel", .01)
+
+
+@symbol("network")
+def joined_up(c):
+    """The globe with three places on it that are connected."""
+    draw(c, "🌐")
+    m = Model(c, 0, 0, 1.0, (0, 0, 0), 1)
+    P = [(-.4, .34, .0), (.46, .14, .0), (-.1, -.46, .0)]
+    for i in range(3):
+        m.rod(P[i], P[(i+1) % 3], .05, "white")
+        m.ball(*P[i], .17, "white")
+
+
+@symbol("sun.horizon")
+def half_sun(c):
+    m = Gear(c, 0, -.18, 0, (0, 0, 0), 1)
+    m.slab(ell(0, 0, .5).intersection(rbox(-1, 0, 1, 1, .001)), .3, "sun", bevel=.08)
+    for a in range(0, 181, 30):
+        t = math.radians(a)
+        if 0 < a < 180:
+            m.slab(stroke([(.66*math.cos(t), .66*math.sin(t)), (.9*math.cos(t), .9*math.sin(t))], .15), .16, "orange", bevel=.05)
+    m.slab(rbox(-.96, -.26, .96, -.1, .07), .22, paint("blue"), bevel=.06)
+    m.slab(rbox(-.56, -.56, .56, -.4, .07), .22, paint("blue"), bevel=.06)

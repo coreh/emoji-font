@@ -82,7 +82,7 @@ folder folder
 🏁 flag.pattern.checkered
 🍴 fork.knife
 🎮 gamecontroller
-⚙️ gearshape gear
+⚙️ gearshape
 🎁 gift
 🌐 globe
 🌎 globe.americas
@@ -182,18 +182,13 @@ folder folder
 ✨ sparkles
 🔈 speaker
 🔇 speaker.slash
-⭐ star
 🩺 stethoscope
 ⏱️ stopwatch
 🏪 storefront
-♣️ suit.club
-♦️ suit.diamond
-♥️ suit.heart
-♠️ suit.spade
 🧳 suitcase
 ☀️ sun.max
 🕶️ sunglasses
-🌅 sunset sun.horizon
+🌅 sunset
 🌄 sunrise
 💉 syringe
 🏷️ tag
@@ -216,7 +211,6 @@ folder folder
 ☂️ umbrella
 🏐 volleyball
 🪄 wand.and.sparkles
-⚠️ exclamationmark.triangle
 🌬️ wind
 🍷 wineglass
 🔧 wrench
@@ -243,7 +237,6 @@ folder folder
 🧍 figure.stand
 ☕ cup.and.saucer
 ⛽ fuelpump
-⚡ bolt
 📱 smartphone
 💬 ellipsis.bubble ellipses.bubble
 🪟 window.casement.closed
@@ -252,7 +245,7 @@ folder folder
 network-server server.rack
 utilities-terminal terminal
 camera-web web.camera
-drive-harddisk internaldrive externaldrive
+drive-harddisk internaldrive
 media-flash sdcard
 scanner scanner
 emblem-shared point.3.connected.trianglepath.dotted
@@ -269,7 +262,6 @@ zoom-original 1.magnifyingglass
 🐈 cat
 🚋 cablecar
 ☢️ burn
-🌐 network
 👫 figure.2.arms.open
 ⌛ hourglass.bottomhalf.filled
 🎲 dice
