@@ -291,7 +291,12 @@ accessories-text-editor utilities-terminal ⚙️ folder-remote defragment 🗂�
 search-computer 📋 📈 📊 🗺️ 📅 🗓️ ✒️ 🗄️ 📉 💻 🖋️ accessories-calculator x-office-calendar application-vnd.sqlite3 🎨 accessories-text-editor system-file-manager 💌 📬 📓
 x-office-spreadsheet 🕰️ 💼 x-office-document 🪞 🪞 🪞 🪞 🪞 📩 🖌️ network-workgroup org.byo.Viewer 🗃️ 📊 📚 🧰 🎼 📈 📇 📫 ✉️ ♿ user-desktop 🧹 network-server utilities-terminal""".split()
 
-IMAGERES = {3: "folder", 18: "folder-saved-search", 25: "network-workgroup", 27: "preferences-system", 54: "user-trash-full", 55: "user-trash", 108: "folder-music", 109: "computer",
-            112: "folder-documents", 113: "folder-pictures", 115: "user-bookmarks", 123: "user-home", 181: "x-office-address-book", 183: "user-desktop", 184: "folder-download",
-            185: "🔗", 186: "🎮", 189: "folder-videos", 198: "model-gltf-binary"}
-LIBRARIES = {"pifmgr": dict(enumerate(PIFMGR, 1)), "moricons": dict(enumerate(MORICONS, 1)), "imageres": IMAGERES}
+IMAGERES = {3: "folder", 18: "folder-saved-search", 25: "globe-computer", 27: "preferences-desktop", 54: "user-trash-full", 55: "user-trash", 108: "folder-music", 109: "computer",
+            112: "folder-documents", 113: "folder-pictures", 115: "folder-favorites", 123: "user-home", 181: "folder-contacts", 183: "folder-desktop", 184: "folder-download",
+            185: "folder-bookmark", 186: "folder-games", 189: "folder-videos", 198: "model-gltf-binary"}
+# The numbers have gaps, as in Windows: pifmgr.dll has no 10. The list of moricons.dll is the one of Windows 3.1, which later versions number like this, with
+# a second telephone program at 36, a plain prompt at 99, one more database at 107 and pages of office programs at the end.
+_PIF = {i+(i > 9): v for i, v in enumerate(PIFMGR, 1)}
+_MORI = {i+(i > 35)+(i > 97): v for i, v in enumerate(MORICONS, 1)}
+_MORI |= {36: "📞", 99: "dos-prompt", 107: "application-vnd.sqlite3", 109: "x-office-document", 110: "x-office-spreadsheet", 111: "application-vnd.sqlite3", 112: "x-office-presentation", 113: "pages-clipped"}
+LIBRARIES = {"pifmgr": _PIF, "moricons": dict(sorted(_MORI.items())), "imageres": IMAGERES}

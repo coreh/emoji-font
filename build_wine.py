@@ -94,16 +94,19 @@ def ico(images):
 ABOUT = {"pifmgr": "Icons for DOS programs", "moricons": "More icons for DOS programs", "imageres": "Windows icons"}
 
 
+def file(what):
+    """The name of the .ico file of a picture."""
+    import unicodedata
+    if any(ord(ch) > 127 for ch in what):
+        what = unicodedata.name(what[0])
+    return "".join(ch if ch.isalnum() else "_" for ch in what.split(":")[-1].lower()) + ".ico"
+
+
 def library(dest, name, icons):
     """Source of a DLL with nothing but icons."""
-    import unicodedata
     here = dest/"files/dlls"/name
     here.mkdir(parents=True)
 
-    def file(what):
-        if any(ord(ch) > 127 for ch in what):
-            what = unicodedata.name(what[0])
-        return "".join(ch if ch.isalnum() else "_" for ch in what.split(":")[-1].lower()) + ".ico"
     for what in set(icons.values()):
         (here/file(what)).write_bytes(ico([picture(what, s, s) for s in MANY]))
     if len({file(w) for w in icons.values()}) != len(set(icons.values())):
@@ -154,7 +157,7 @@ def assemble(dest):
     from wine import ICONS, LIBRARIES, SHELL
     if dest.exists():
         shutil.rmtree(dest)
-    own = {f"dlls/shell32/resources/nudge_{v.split(':')[-1].replace('-', '_').replace('.', '_')}.ico": v for v in SHELL.values()}
+    own = {f"dlls/shell32/resources/nudge_{file(v)}": v for v in SHELL.values()}
     for path, name in {**ICONS, **own}.items():
         to = dest/"files"/path
         to.parent.mkdir(parents=True, exist_ok=True)

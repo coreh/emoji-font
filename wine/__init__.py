@@ -229,6 +229,61 @@ def burn(c):
     base(c, "💿"); draw(c, "🔥", .5, -.4, .56, .9)
 
 
+QUESTION = text("?", 0, 0, 1.3)
+WARNING = text("!", 0, 0, 1.3)
+
+plus_badge("drive-unknown", "drive-harddisk", QUESTION)
+plus_badge("disc-unknown", "💿", QUESTION)
+plus_badge("files-warning", "edit-copy", WARNING, "gold")
+plus_badge("folder-warning", "folder", WARNING, "gold")
+
+
+@drawing("disc-audio")
+def audio_disc(c):
+    base(c, "💿"); draw(c, "🎵", .5, -.4, .62, .9)
+
+
+@drawing("globe-mouse")
+def globe_and_mouse(c):
+    base(c, "🌍"); draw(c, "🖱️", .5, -.42, .62, .9)
+
+
+@drawing("globe-computer")
+def globe_and_computer(c):
+    draw(c, "🌍", -.2, .18, .8); draw(c, "🖥️", .34, -.36, .66, .9)
+
+
+@drawing("globe-clock")
+def globe_and_clock(c):
+    base(c, "🌍"); draw(c, "🕒", .5, -.42, .54, .9)
+
+
+@drawing("computer-off")
+def computer_off(c):
+    base(c, "computer" if "computer" in DESKTOP else "🖥️"); draw(c, DESKTOP["system-shutdown"], .54, -.44, .44, .9)
+
+
+@drawing("folder-programs")
+def programs(c):
+    base(c, DESKTOP.get("folder", "📁"))
+    m = Model(c, .44, -.4, 1.0, (0, 0, 0), .48)
+    for x in (-.5, .5):
+        for y in (-.5, .5):
+            m.slab(moved(rbox(-.42, -.42, .42, .42, .12), x, y), .3, "blue", bevel=.08)
+
+
+@drawing("page-hand")
+def one_click(c):
+    draw(c, lambda c: page(c, []), -.1, .06, .94); draw(c, "👆", .32, -.36, .66, .9)
+
+
+@drawing("page-pointer")
+def two_clicks(c):
+    draw(c, lambda c: page(c, []), -.1, .06, .94)
+    import sf
+    draw(c, sf.drawing("cursorarrow"), .34, -.34, .62, .9)
+
+
 @drawing("picture-print")
 def print_photo(c):
     base(c, "🖨️"); draw(c, "🖼️", .48, -.44, .48, .9)
@@ -351,86 +406,119 @@ ICONS = {k: v for k, v in (line.split() for line in """
 LEFT_ALONE = {"dlls/comctl32/idi_dragarrow.ico": "a mark that shows where a dragged item will land, not a picture"}
 
 SHELL = {k: v for k, v in (line.split() for line in """
-    IDI_SHELL_ENTIRE_NETWORK        sf:network
-    IDI_SHELL_TREE                  sf:tree
-    IDI_SHELL_MODEM_FOLDER          modem
-    IDI_SHELL_APP_FOLDER            folder-system
-    IDI_SHELL_PRINTERS_FOLDER       folder-print
-    IDI_SHELL_PRINTERS_FOLDER_XP    folder-print
-    IDI_SHELL_FONTS_FOLDER          folder-fonts
-    IDI_SHELL_REMOTE_FOLDER         folder-remote
-    IDI_SHELL_NETWORK_FOLDER        folder-network-connections
-    IDI_SHELL_NET_CONNECTIONS       folder-network-connections
-    IDI_SHELL_NEW_WEB_FOLDER        folder-new
-    IDI_SHELL_CHECKLIST_FOLDER      sf:checklist
-    IDI_SHELL_FAVORITES_FOLDER      folder-favorites
-    IDI_SHELL_WEB_FOLDERS           folder-remote
-    IDI_SHELL_SEARCH_FOLDER         folder-saved-search
+    IDI_SHELL_DOCUMENT              x-office-document
+    IDI_SHELL_FLOPPY                drive-removable-media
+    IDI_SHELL_ENTIRE_NETWORK        sf:globe.desk
+    IDI_SHELL_NETWORK               globe-mouse
+    IDI_SHELL_MY_NETWORK_PLACES     globe-computer
+    IDI_SHELL_FOLDER_SMALL_XP       folder-programs
     IDI_SHELL_RUN                   application-x-executable
-    IDI_SHELL_RUN2                  application-x-executable
+    IDI_SHELL_FOLDER_OPEN_LARGE     overlay:emblem-shared
+    IDI_SHELL_FOLDER_OPEN_SMALL     overlay:sf:clock.fill
+    IDI_SHELL_MODEM_FOLDER          folder-network-connections
+    IDI_SHELL_CONTROL_PANEL         folder-system
+    IDI_SHELL_APP_FOLDER            folder-programs
+    IDI_SHELL_PRINTERS_FOLDER       folder-print
+    IDI_SHELL_FONTS_FOLDER          folder-fonts
+    IDI_SHELL_MUSIC_CD              disc-audio
+    IDI_SHELL_TREE                  sf:tree
+    IDI_SHELL_REMOTE_FOLDER         computer
+    IDI_SHELL_SEARCH_FOLDER         folder-saved-search
+    IDI_SHELL_CONFIRM_SHUTDOWN      computer-off
+    IDI_SHELL_UNKNOWN_DRIVE         drive-unknown
+    IDI_SHELL_FILES                 edit-copy
+    IDI_SHELL_FILE_SEARCH           search-page
+    IDI_SHELL_SYSTEM_SEARCH         search-computer
+    IDI_SHELL_PRINTERS_FOLDER_XP    folder-print
     IDI_SHELL_ADD_PRINTER           printer-add
     IDI_SHELL_REMOTE_PRINTER        printer-network
     IDI_SHELL_TO_FILE_PRINTER       printer-file
+    IDI_SHELL_TRASH_FILE            user-trash-full
+    IDI_SHELL_TRASH_FOLDER          user-trash-full
+    IDI_SHELL_TRASH_MIXED           user-trash-full
+    IDI_SHELL_FILE_OVERWRITE        files-warning
+    IDI_SHELL_FOLDER_OVERWRITE      folder-warning
+    IDI_SHELL_INSTALL               system-software-install
+    IDI_SHELL_CONFIG_FILE           library
+    IDI_SHELL_BATCH_FILE            batch
+    IDI_SHELL_LIBRARY_FILE          library
+    IDI_SHELL_SYSTEM_FONT           font-x-generic
+    IDI_SHELL_TRUETYPE_FONT         font-x-generic
+    IDI_SHELL_POSTSCRIPT_FONT       font-x-generic
+    IDI_SHELL_RUN2                  application-x-executable
+    IDI_SHELL_CONFIRM_DELETE        dialog-warning
+    IDI_SHELL_BACKUP                backup
+    IDI_SHELL_DISK_CHECK            check-disk
+    IDI_SHELL_DEFRAGMENT            defragment
+    IDI_SHELL_TREEVIEW              sf:list.bullet.indent
+    IDI_SHELL_NETWORK_FOLDER        folder-network-connections
+    IDI_SHELL_FAVORITES_FOLDER      folder-favorites
+    IDI_SHELL_CHECKLIST_FOLDER      sf:checklist
+    IDI_SHELL_NET_CONNECTIONS       folder-network-connections
+    IDI_SHELL_NEW_WEB_FOLDER        folder-new
+    IDI_SHELL_VISUAL_SETTINGS       batch
+    IDI_SHELL_NEW_WEB_PAGE          text-html
+    IDI_SHELL_REMOTE_CONNECTION     globe-computer
+    IDI_SHELL_WINDOW_ON_MONITOR     video-display
+    IDI_SHELL_DESKTOP_ON_MONITOR    user-desktop
+    IDI_SHELL_WINDOW_WITH_SIDEBAR   sf:sidebar.left
+    IDI_SHELL_MAXIMIZED_WINDOW      window
+    IDI_SHELL_FLOATING_WINDOWS      sf:rectangle.on.rectangle
+    IDI_SHELL_ONE_CLICK_OPEN        page-hand
+    IDI_SHELL_TWO_CLICK_OPEN        page-pointer
+    IDI_SHELL_WEB_FOLDERS           folder-remote
+    IDI_SHELL_PASSWORDS             sf:key
     IDI_SHELL_FAX                   sf:faxmachine
     IDI_SHELL_DEFAULT_FAX           test-page
     IDI_SHELL_DEFAULT_NETWORK_FAX   fax-network
     IDI_SHELL_NETWORK_FAX           fax-network
-    IDI_SHELL_FILES                 edit-copy
-    IDI_SHELL_INSTALL               system-software-install
-    IDI_SHELL_CONFIG_FILE           library
-    IDI_SHELL_LIBRARY_FILE          library
-    IDI_SHELL_BATCH_FILE            batch
-    IDI_SHELL_SYSTEM_FONT           font-x-generic
-    IDI_SHELL_TRUETYPE_FONT         font-x-generic
-    IDI_SHELL_POSTSCRIPT_FONT       font-x-generic
-    IDI_SHELL_BACKUP                backup
-    IDI_SHELL_DISK_CHECK            check-disk
-    IDI_SHELL_DEFRAGMENT            defragment
-    IDI_SHELL_VISUAL_SETTINGS       preferences-desktop-theme
-    IDI_SHELL_NEW_WEB_PAGE          text-html
-    IDI_SHELL_REMOTE_CONNECTION     modem
-    IDI_SHELL_WINDOW_ON_MONITOR     video-display
-    IDI_SHELL_DESKTOP_ON_MONITOR    user-desktop
-    IDI_SHELL_PASSWORDS             sf:key
-    IDI_SHELL_WINDOW_WITH_SIDEBAR   sf:sidebar.left
-    IDI_SHELL_MAXIMIZED_WINDOW      view-fullscreen
-    IDI_SHELL_FLOATING_WINDOWS      sf:rectangle.on.rectangle
+    IDI_SHELL_DEFAULT_FOLDER        folder-system
     IDI_SHELL_DVD                   disc-dvd
-    IDI_SHELL_DVD_ROM               disc-dvd
-    IDI_SHELL_DVD_R                 disc-dvd-r
-    IDI_SHELL_DVD_RW                disc-dvd-rw
-    IDI_SHELL_DVD_RAM               disc-dvd-ram
-    IDI_SHELL_CD_ROM                disc-cd
-    IDI_SHELL_CD_R                  disc-cd-r
-    IDI_SHELL_CD_RW                 disc-cd-rw
-    IDI_SHELL_WRITE_DISC            disc-burn
-    IDI_SHELL_BURN_DISC             disc-burn
-    IDI_SHELL_BURN_DISC2            disc-burn
-    IDI_SHELL_ERASE_DISC            disc-erase
+    IDI_SHELL_DOCUMENTS             edit-copy
+    IDI_SHELL_IMAGE_FILE            camera-photo
+    IDI_SHELL_MUSIC_CD_95           disc-audio
     IDI_SHELL_CARD_READER           media-flash
+    IDI_SHELL_DOWNLOAD              overlay:emblem-downloads
+    IDI_SHELL_DOWNLOAD_EMBLEM       overlay:emblem-downloads
     IDI_SHELL_REMOVABLE_DISK        drive-removable-media
     IDI_SHELL_BAD_REMOVABLE_DISK    disk-bad
     IDI_SHELL_MY_PICTURES           folder-pictures
     IDI_SHELL_MY_MUSIC              folder-music
     IDI_SHELL_MY_VIDEOS             folder-videos
+    IDI_SHELL_MSN                   🦋
+    IDI_SHELL_DELETE                edit-delete
     IDI_SHELL_UPLOAD                upload
+    IDI_SHELL_INTERNET_RADIO        sf:radio
     IDI_SHELL_UPLOAD_PHOTO          picture-upload
     IDI_SHELL_PRINT_PHOTO           picture-print
-    IDI_SHELL_INTERNET_RADIO        sf:radio
-    IDI_SHELL_INTERNET_PRINTER      printer-network
-    IDI_SHELL_WEB_CALENDAR          sf:calendar
-    IDI_SHELL_NEW_FOLDER            folder-new
     IDI_SHELL_NEW_NETWORK_FOLDER    folder-remote
-    IDI_SHELL_SHARED_FOLDER         folder-publicshare
+    IDI_SHELL_WRITE_DISC            disc-burn
+    IDI_SHELL_DELETE_FILE           sf:text.badge.xmark
+    IDI_SHELL_ERASE_DISC            disc-erase
     IDI_SHELL_TO_FOLDER             folder-drag-accept
-    IDI_SHELL_APP_FOLDER_SMALL      folder-system
-    IDI_SHELL_RUN_SMALL             application-x-executable
+    IDI_SHELL_BURN_DISC             disc-burn
+    IDI_SHELL_SHARED_FOLDER         folder-publicshare
     IDI_SHELL_INSTALL_XP            system-software-install
-    IDI_SHELL_WEB_BROWSER           applications-internet
+    IDI_SHELL_INTERNET              globe-computer
+    IDI_SHELL_WEB_CALENDAR          globe-clock
     IDI_SHELL_SEARCH_WINDOW         search-window
-    IDI_SHELL_FILE_SEARCH           search-page
-    IDI_SHELL_SYSTEM_SEARCH         search-computer
+    IDI_SHELL_HYBRID_CD             disc-audio
+    IDI_SHELL_UNKNOWN_DISC          disc-unknown
+    IDI_SHELL_CD_ROM                disc-cd
+    IDI_SHELL_CD_R                  disc-cd-r
+    IDI_SHELL_CD_RW                 disc-cd-rw
+    IDI_SHELL_DVD_RAM               disc-dvd-ram
+    IDI_SHELL_DVD_R                 disc-dvd-r
+    IDI_SHELL_DVD_ROM               disc-dvd
+    IDI_SHELL_INTERNET_PRINTER      printer-network
+    IDI_SHELL_JAZ_DRIVE             drive-removable-media
+    IDI_SHELL_DVD_RW                disc-dvd-rw
+    IDI_SHELL_NEW_FOLDER            folder-new
+    IDI_SHELL_BURN_DISC2            disc-burn
+    IDI_SHELL_APP_FOLDER_SMALL      folder-programs
+    IDI_SHELL_RUN_SMALL             application-x-executable
     IDI_SHELL_SEARCH_DIRECTORY      folder-saved-search
+    IDI_SHELL_WEB_BROWSER           applications-internet
 """.splitlines() if line.strip())}
 
 

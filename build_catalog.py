@@ -4,13 +4,15 @@
   build_catalog.py                  -> dist/NudgeCatalog.pdf, from build/ and the assembled sets in dist/
   build_catalog.py --out other.pdf --only symbols games
 
+It looks like the catalogs of graphic arts suppliers and picture libraries of the early 1990s: Helvetica, hairlines and reference numbers. The typeface
+comes from the package fonts-urw-base35.
 What has no picture yet is left out, and its chapter says so.
 """
 import argparse, functools, io, json, re, sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from reportlab import rl_config
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
@@ -21,19 +23,21 @@ from reportlab.pdfgen.canvas import Canvas
 ROOT = Path(__file__).resolve().parent
 rl_config.useA85 = 0
 PAGE = W, H = 595.28, 841.89
-MARGIN, TOP, BOTTOM = 40, H-52, 44
-INK, SOFT = HexColor("#262A3A"), HexColor("#6F7690")
+MARGIN, TOP, BOTTOM = 40, H-78, 48
+INK, SOFT, RULE, WHITE = HexColor("#111114"), HexColor("#6A6C74"), HexColor("#B9BBC2"), HexColor("#FFFFFF")
+EDITION = "Edition 1, winter 2026\u201327"
 TONES = {f"1f3f{x}" for x in "bcdef"}
 
 
 # ---------------------------------------------------------------- type
 
-def inter(weight):
-    """Inter as TrueType outlines, which is what reportlab can embed; Helvetica where Inter is not installed."""
-    src = Path(f"/usr/share/fonts/opentype/inter/Inter-{weight}.otf")
+def typeface(name, path, instead):
+    """A typeface with TrueType outlines, which is what reportlab can embed; one of the built-in ones where it is not installed."""
+    src = Path("/usr/share/fonts/opentype")/path
     if not src.exists():
-        return {"Regular": "Helvetica"}.get(weight, "Helvetica-Bold")
-    to = ROOT/"build/fonts"/f"Inter-{weight}.ttf"
+        print(f"{src} is not installed, {instead} takes its place")
+        return instead
+    to = ROOT/"build/fonts"/f"{src.stem}.ttf"
     if not to.exists():
         from fontTools.pens.cu2quPen import Cu2QuPen
         from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -43,7 +47,7 @@ def inter(weight):
         glyphs, order, out = f.getGlyphSet(), f.getGlyphOrder(), {}
         for n in order:
             pen = TTGlyphPen(glyphs)
-            glyphs[n].draw(Cu2QuPen(pen, 1.0, reverse_direction=True))
+            glyphs[n].draw(Cu2QuPen(pen, f["head"].unitsPerEm/1000, reverse_direction=True))
             out[n] = pen.glyph()
         f["loca"], f["glyf"] = newTable("loca"), newTable("glyf")
         f["glyf"].glyphOrder, f["glyf"].glyphs = order, out
@@ -58,13 +62,20 @@ def inter(weight):
         f["post"].formatType, f["post"].extraNames, f["post"].mapping, f["post"].glyphOrder = 2.0, [], {}, order
         f.sfntVersion = "\0\1\0\0"
         f.save(to)
-    pdfmetrics.registerFont(TTFont(f"Inter-{weight}", str(to)))
-    return f"Inter-{weight}"
+    pdfmetrics.registerFont(TTFont(name, str(to)))
+    return name
 
 
-pdfmetrics.registerFont(TTFont("Round", str(ROOT/"assets/fonts/MPLUSRounded1c-Black.ttf")))
-TEXT, BOLD = inter("Regular"), inter("SemiBold")
-width = functools.lru_cache(None)(pdfmetrics.stringWidth)
+TEXT = typeface("Narrow", "urw-base35/NimbusSansNarrow-Regular.otf", "Helvetica")
+BOLD = typeface("NarrowBold", "urw-base35/NimbusSansNarrow-Bold.otf", "Helvetica-Bold")
+ROMAN = typeface("Sans", "urw-base35/NimbusSans-Regular.otf", "Helvetica")
+HEAVY = typeface("SansBold", "urw-base35/NimbusSans-Bold.otf", "Helvetica-Bold")
+TIGHT = {HEAVY: -.035}                                              # headlines are set tight, in parts of their size
+
+
+@functools.lru_cache(None)
+def width(s, font, size):
+    return pdfmetrics.stringWidth(s, font, size) + (TIGHT.get(font, 0)*size*len(s) if size > 11 else 0)
 
 
 def fold(text, font, size, room, most=3):
@@ -118,95 +129,142 @@ def built(k, *places):
 
 # ---------------------------------------------------------------- pages
 
+COMMON = set("with and the for from fill circle square rectangle left right down badge slash inverse application".split())
+
+
 class Book:
-    def __init__(self, out, toc):
+    def __init__(self, out, toc, words):
         self.c = Canvas(str(out), pagesize=PAGE, pageCompression=1)
-        self.c.setTitle("Nudge Emoji: the catalog"); self.c.setSubject("Every picture and its name")
+        self.c.setTitle("Nudge Emoji: catalog"); self.c.setSubject("Every picture and its name")
         self.toc, self.marks = toc, []                              # marks of the pass before, and of this one
-        self.chapter, self.color, self.y = None, None, TOP
+        self.index, self.words = words, {}                          # in the same way: word -> pages
+        self.chapter, self.number, self.color, self.section, self.y = None, 0, INK, "", TOP
+        self.guide, self.count = [], 0
 
     def text(self, x, y, s, size=9, font=TEXT, color=INK, align="left"):
-        self.c.setFont(font, size); self.c.setFillColor(color)
-        {"left": self.c.drawString, "center": self.c.drawCentredString, "right": self.c.drawRightString}[align](x, y, s)
+        x -= {"left": 0, "center": .5, "right": 1}[align]*width(s, font, size)
+        t = self.c.beginText(x, y)
+        t.setFont(font, size); t.setFillColor(color); t.setCharSpace(TIGHT.get(font, 0)*size if size > 11 else 0); t.textOut(s); t.setCharSpace(0)
+        self.c.drawText(t)
 
-    def draw(self, path, x, y, h, px, ground="#FFFFFF"):
-        """Draw a picture of height h with its lower left corner at x, y."""
-        im, k = picture(path, px, ground)
-        self.c.drawImage(im, x, y, h*k, h)
-        return h*k
+    def rule(self, y, thick=.4, x=MARGIN, to=W-MARGIN, color=INK):
+        self.c.setFillColor(color); self.c.rect(x, y, to-x, thick, stroke=0, fill=1)
 
-    def page(self):
-        """End this page, and head the next one."""
+    def block(self, rows, x, y, size=9.5, lead=13, font=ROMAN, color=INK):
+        for r in rows:
+            self.text(x, y, r, size, font, color); y -= lead
+        return y
+
+    def furniture(self, opening):
+        """What every page has: the running head with the numbers on the page, the folio, and a tab with the number of the chapter at the edge."""
+        n = self.c.getPageNumber()
+        right = n % 2 == 1
+        a, z, to = (MARGIN, W-MARGIN, "right") if right else (W-MARGIN, MARGIN, "left")
+        if self.number:
+            y = H-78-self.number*46
+            self.c.setFillColor(self.color); self.c.rect(W-15 if right else 0, y, 15, 34, stroke=0, fill=1)
+            self.text(W-7.5 if right else 7.5, y+13, str(self.number), 11, HEAVY, WHITE, "center")
+        if not opening:
+            self.text(MARGIN, H-41, self.chapter, 10.5, HEAVY)
+            if self.section:
+                self.text(MARGIN+width(self.chapter, HEAVY, 10.5)+9, H-41, self.section, 10.5, ROMAN, SOFT)
+            if self.guide:
+                first, last = self.guide[0], self.guide[-1]
+                self.text(W-MARGIN, H-41, first if first == last else f"{first}\u2013{last}", 9, ROMAN, INK, "right")
+            self.rule(H-50, .9)
+        self.text(z, 25, str(n), 10.5, HEAVY, INK, to)
+        self.text(a, 25, "Nudge Emoji", 7.5, ROMAN, SOFT, "left" if right else "right")
+
+    def page(self, opening=False):
+        """End this page and go on to the next one."""
         if self.chapter:
-            self.text(W-MARGIN, 24, str(self.c.getPageNumber()), 8, BOLD, SOFT, "right")
+            self.furniture(opening)
         self.c.showPage()
-        self.y = TOP
-        if self.chapter:
-            self.c.setFillColor(self.color); self.c.roundRect(MARGIN, H-34, 5, 11, 2.5, stroke=0, fill=1)
-            self.text(MARGIN+11, H-31.5, self.chapter, 8.5, BOLD, SOFT)
+        self.y, self.guide = TOP, []
 
     def mark(self, title, level):
         key = f"m{len(self.marks)}"
-        self.c.bookmarkHorizontal(key, 0, min(H, self.y+30)); self.c.addOutlineEntry(title, key, level, closed=level == 0)
+        self.c.bookmarkHorizontal(key, 0, min(H, self.y+20)); self.c.addOutlineEntry(title, key, level, closed=level == 0)
         self.marks.append((title, level, self.c.getPageNumber(), key, self.color))
 
-    def open(self, title, color, about, heroes):
-        """Start a chapter: a coloured panel with a few of its pictures, then what it holds."""
-        if self.chapter:
-            self.page()
-        self.chapter, self.color = title, HexColor(color)
-        self.c.setFillColorRGB(1, 1, 1); self.c.rect(0, H-46, W, 46, stroke=0, fill=1)
-        self.y = H-30
-        self.mark(title, 0)
-        top, tall = H-40, 118
-        self.c.setFillColor(self.color); self.c.roundRect(MARGIN, top-tall, W-2*MARGIN, tall, 16, stroke=0, fill=1)
-        self.text(MARGIN+22, top-tall/2-10, title, 30, "Round", HexColor("#FFFFFF"))
-        x = W-MARGIN-18
-        for p in heroes[::-1]:
+    def open(self, title, color, copy, facts, shown):
+        """The first page of a chapter: its number, a few pictures at a good size, what it is, and the facts in a table. shown: (picture, name), three of them."""
+        self.number = list(NUMBERS).index(title)+1
+        self.chapter, self.color, self.section, self.count = title, HexColor(color), "", 0
+        self.y = H; self.mark(title, 0)
+        self.c.setFillColor(self.color); self.c.rect(0, H-262, W, 262, stroke=0, fill=1)
+        self.text(MARGIN-9, H-236, str(self.number), 250, HEAVY, WHITE)
+        self.text(W-MARGIN, H-236, title, 46, HEAVY, WHITE, "right")
+        cell, y = (W-2*MARGIN)/3, H-290
+        for i, (p, name) in enumerate(shown):
+            x = MARGIN+cell*i
             if p:
-                im, k = picture(p, 220, color)
-                x -= 62*k; self.c.drawImage(im, x, top-tall/2-31, 62*k, 62); x -= 8
-        self.y = top-tall-22
-        self.paragraph(about)
-
-    def paragraph(self, text, size=9.5, lead=14):
-        for row in fold(text, TEXT, size, W-2*MARGIN, 99):
-            self.need(lead)
-            self.text(MARGIN, self.y-size, row, size, TEXT, INK); self.y -= lead
-        self.y -= 6
+                im, k = picture(p, 420)
+                t = min(146, (cell-20)/k)
+                self.c.drawImage(im, x+(cell-14)/2-t*k/2, y-20-(146+t)/2, t*k, t)
+            self.rule(y, .4, x, x+cell-14); self.text(x, y-11, name, 8.5, TEXT, SOFT)
+        y -= 196
+        self.rule(y, .9)
+        col = (W-2*MARGIN-24)/2
+        self.block(fold(copy, ROMAN, 10, col, 99), MARGIN, y-22, 10, 14.2)
+        x, y = MARGIN+col+24, y-22
+        for k, v in facts:
+            self.text(x, y, k, 9.5, HEAVY); self.text(W-MARGIN, y, v, 9.5, ROMAN, INK, "right")
+            self.rule(y-6.5, .4, x, W-MARGIN); y -= 20
+        self.page(opening=True)
 
     def need(self, h):
         if self.y-h < BOTTOM:
             self.page()
 
-    def heading(self, title, room=70, note="", mark=True, size=14):
-        self.need(room+30)
+    def heading(self, title, room=70, note="", mark=True, small=False):
+        tall = 16 if small else 34
+        if self.y-room-tall-14 < BOTTOM:
+            self.page()
+        if not small:
+            self.section = title
         if self.y < TOP:
-            self.y -= 8
+            self.y -= 4 if small else 14
         if mark:
             self.mark(title, 1)
-        self.text(MARGIN, self.y-size, title, size, "Round", self.color)
-        if note:
-            self.text(MARGIN+width(title, "Round", size)+8, self.y-size, note, 8, TEXT, SOFT)
-        self.y -= size+12
+        if small:
+            self.text(MARGIN, self.y-9, title, 9, HEAVY)
+        else:
+            self.text(MARGIN, self.y-15, title, 19, HEAVY)
+        self.text(W-MARGIN, self.y-(9 if small else 15), note, 9, ROMAN, SOFT, "right")
+        self.y -= tall
 
-    def grid(self, items, cols, h, px, size=5.6, most=3, ground="#FFFFFF", gap=5):
-        """Rows of (picture, label); each row is as high as its longest label asks."""
-        cell, lead = (W-2*MARGIN)/cols, size*1.22
-        rows = [items[i:i+cols] for i in range(0, len(items), cols)]
-        for row in rows:
-            labels = [fold(n, TEXT, size, cell-4, most) if n else [] for _, n in row]
-            tall = h + max(map(len, labels))*lead + (3 if any(labels) else 0) + gap
+    def grid(self, items, cols, h, px, size=6.8, most=3, numbers=True, plain=False):
+        """Rows of (picture, name) between hairlines, as high as the longest name asks; every item has a number to refer to it by."""
+        cell, lead, c = (W-2*MARGIN)/cols, size*1.12, self.c
+        for start in range(0, len(items), cols):
+            row = items[start:start+cols]
+            labels = [fold(n, TEXT, size, cell-6, most) if n else [] for _, n in row]
+            tall = h+5 if plain else h+13+(size if numbers else 0)+max(map(len, labels))*lead+5
             self.need(tall)
-            for i, ((p, _), rs) in enumerate(zip(row, labels)):
-                mid = MARGIN+cell*(i+.5)
-                im, k = picture(p, px, ground)
-                t = min(h, (cell-4)/k, h*max(1.5*im.getSize()[1]/px, .4))           # not wider than its cell, nor a tiny one blown up
-                self.c.drawImage(im, mid-t*k/2, self.y-(h+t)/2, t*k, t)
-                for j, r in enumerate(rs):
-                    self.text(mid, self.y-h-3-size*.9-j*lead, r, size, TEXT, INK, "center")
+            if not plain:
+                self.rule(self.y, .4)
+            for i, ((p, name), rs) in enumerate(zip(row, labels)):
+                x, top = MARGIN+cell*i, self.y-(0 if plain else 6)
+                if p:
+                    im, k = picture(p, px)
+                    t = min(h, (cell-6)/k, h*max(1.5*im.getSize()[1]/px, .4))           # not wider than its cell, nor a tiny one blown up
+                    c.drawImage(im, x, top-(h+t)/2, t*k, t)
+                y = top-h-3-size
+                if numbers:
+                    self.count += 1
+                    ref = f"{self.number*10000+self.count}"
+                    self.text(x, y, ref, size-.6, BOLD, self.color); y -= lead
+                    self.guide.append(ref)
+                for r in rs:
+                    self.text(x, y, r, size, TEXT); y -= lead
+                if name and numbers:
+                    for w in set(re.findall(r"[a-z]{3,}", name.lower())) - COMMON:
+                        self.words.setdefault(w, set()).add(c.getPageNumber())
             self.y -= tall
-        self.y -= 6
+        if not plain:
+            self.rule(self.y, .4)
+        self.y -= 8
 
 
 # ---------------------------------------------------------------- what is in it
@@ -229,20 +287,29 @@ def emoji_groups():
     return [g for g in out if g[1]], rest
 
 
+def big(s):
+    """An emoji, large if build/hero has it: EMOJI_SIZE=1024 python -c "import render; render.work(['1f60e'], False, 'hero')"."""
+    return built(key(s), "hero", "png")
+
+
 def emoji_chapter(b):
     groups, rest = emoji_groups()
-    E = lambda s: built(key(s), "png")
     plain, toned = sum(len(g[1]) for g in groups), sum(len(g[2]) for g in groups)
-    b.open("Emoji", "#F2A20C", f"{plain:,} emoji with their Unicode names, in the order of an emoji keyboard, and {toned:,} versions in other skin tones, "
-           "which follow each group. This is what NudgeEmoji.ttf holds.", [E(s) for s in "😎🥳😺"])
+    b.open("Emoji", "#E3461F",
+           f"The complete set of Unicode emoji as a colour font. Every picture is a three dimensional model, drawn in one style and lit from the upper left. The {plain:,} emoji "
+           "are shown in the order of an emoji keyboard, with their Unicode names. Versions in other skin tones follow each group.",
+           [("File", "NudgeEmoji.ttf"), ("Emoji", f"{plain:,}"), ("Versions in skin tones", f"{toned:,}"), ("Standard", "Unicode Emoji 18.0"), ("Sizes", "32, 64, 128 px"),
+            ("Licence", "SIL Open Font License 1.1")],
+           [(big("😎"), "smiling face with sunglasses"), (big("🦊"), "fox"), (big("🚀"), "rocket")])
     for name, items, tones in groups:
-        b.heading(name, note=f"{len(items)}" + (f" and {len(tones):,} in skin tones" if tones else ""))
-        b.grid([(built(k, "png"), n) for k, n in items], 9, 36, 112)
+        b.heading(name, note=f"{len(items)}")
+        b.grid([(built(k, "png"), n) for k, n in items], 9, 38, 116)
         if tones:
-            b.heading(f"{name}: skin tones", 30, mark=False, size=10)
-            b.grid([(built(k, "png"), "") for k in tones], 24, 18, 64, gap=3)
+            b.heading(f"{name}: skin tones", 30, f"{len(tones):,}", mark=False, small=True)
+            b.grid([(built(k, "png"), "") for k in tones], 24, 18, 64, numbers=False, plain=True)
     if rest:
         print(f"{len(rest)} pictures in build/png are in no group: {' '.join(rest[:8])}")
+    b.page()
 
 
 def theme(name, size=128):
@@ -253,55 +320,78 @@ def names_in(context):
     return sorted(p.stem for p in (ROOT/"dist/icons/Nudge/128x128"/context).glob("*.png"))
 
 
+def large(n):
+    from icons import ICONS
+    return built(ICONS[n], "icons", "png")
+
+
 def icons_chapter(b):
     titles = {"places": "Places and folders", "mimetypes": "Kinds of files", "apps": "Applications", "categories": "Categories", "actions": "Actions",
               "devices": "Devices", "status": "Status", "emblems": "Emblems", "emotes": "Emotes", "intl": "Flags"}
-    total = sum(len(names_in(c)) for c in titles)+1
-    b.open("Desktop icons", "#2F7DE0", f"NudgeIcons is a freedesktop.org icon theme. These are its {total} standard names, from 16 to 256 px, files and applications "
-           "also at 512. Names that are our own have the next chapter.", [theme(n) for n in ("folder-pictures", "system-file-manager", "web-browser")])
+    total = sum(len(names_in(c)) for c in titles)
+    b.open("Desktop icons", "#1F5FBF",
+           "An icon theme for every desktop that follows the freedesktop.org standard. It covers the whole icon naming specification, and adds folders and kinds of files that are in "
+           "daily use. Files, folders and applications have a second, plainer drawing for sizes from 16 to 24 px.",
+           [("File", "NudgeIcons.tar.xz"), ("Names", f"{total}"), ("Sizes", "16\u2013256 px"), ("Files and applications", "16\u2013512 px"), ("Format", "PNG, icon theme"), ("Licence", "MIT")],
+           [(theme("folder-pictures", 256), "folder-pictures"), (large("application-pdf"), "application-pdf"), (large("web-browser"), "web-browser")])
     for c, title in titles.items():
         ns = names_in(c)
-        b.heading(title, note=str(len(ns)))
-        b.grid([(theme(n), n) for n in ns], *((12, 28, 88, 5, 2) if c == "intl" else (9, 36, 112)))
-    b.heading("Small sizes", 60, note="up to 24 px, files, folders and applications have a plainer drawing: here the same icons at 16, 24, 48 and 128 px")
-    x = MARGIN+6
-    b.need(70)
+        b.heading(title, note=f"{len(ns)}")
+        b.grid([(theme(n), n) for n in ns], *((12, 28, 88, 6.4, 2) if c == "intl" else (9, 38, 116)))
+    b.heading("Actual sizes", 110, "16, 24, 48 and 128 px")
+    b.need(84)
+    b.rule(b.y, .4)
+    x = MARGIN
     for n in ("folder-music", "application-pdf", "utilities-terminal"):
         for s, h in ((16, 12), (24, 18), (48, 36), (128, 64)):
-            x += b.draw(theme(n, s), x, b.y-64, h, s) + 7
+            im, k = picture(theme(n, s), s)
+            b.c.drawImage(im, x, b.y-74, h*k, h); x += h*k+7
         x += 14
-    b.y -= 74
+    b.y -= 84
+    b.page()
 
 
 def byo_chapter(b):
     ns = names_in("byo")
     signs = [n for n in ns if n.startswith("license-")]
-    b.open("BYO", "#7A4DF0", f"The {len(ns)} names in the theme that no specification has. They are in a directory of their own, byo/.",
-           [theme(n) for n in ("org.byo.Agents", "org.byo.ColorPicker", "org.byo.Solitaire")])
-    b.heading("Applications and others", note=str(len(ns)-len(signs)))
-    b.grid([(theme(n, 512) or theme(n), n) for n in ns if n not in signs], 7, 48, 170, 6.2)
+    b.open("BYO", "#6C3BC4",
+           "Icons whose names are in no standard: applications of the BYO desktop, and signs for software licences. The general signs are round and have a colour for each kind of "
+           "licence. The licences themselves are rectangular, in the colour of their kind. All are in a directory of their own, byo, in the icon theme.",
+           [("File", "NudgeIcons.tar.xz"), ("Directory", "byo"), ("Applications and others", f"{len(ns)-len(signs)}"), ("Licence signs", f"{len(signs)}"), ("Sizes", "16\u2013512 px"), ("Licence", "MIT")],
+           [(large("org.byo.Agents"), "org.byo.Agents"), (large("org.byo.ColorPicker"), "org.byo.ColorPicker"), (theme("license-gpl-3", 256), "license-gpl-3")])
+    b.heading("Applications and others", note=f"{len(ns)-len(signs)}")
+    b.grid([(theme(n, 512) or theme(n), n) for n in ns if n not in signs], 7, 50, 176, 7.2)
     kinds = [n for n in ("permissive", "weak-copyleft", "copyleft", "strong-copyleft", "public-domain", "restricted", "proprietary", "other", "cc", "cc-attribution",
                          "cc-share-alike", "cc-noncommercial", "cc-no-derivatives") if f"license-{n}" in signs]
-    b.heading("Kinds of licences", note="round, each kind with a colour of its own")
-    b.grid([(theme(f"license-{n}"), f"license-{n}") for n in kinds], 7, 44, 128, 6.2)
-    b.heading("Licences", note="buttons in the colour of their kind")
-    b.grid([(theme(n), n) for n in signs if n.removeprefix("license-") not in kinds], 8, 42, 128, 6)
+    b.heading("Kinds of licences", note=f"{len(kinds)}")
+    b.grid([(theme(f"license-{n}"), f"license-{n}") for n in kinds], 7, 44, 128, 7.2)
+    b.heading("Licences", note=f"{len(signs)-len(kinds)}")
+    b.grid([(theme(n), n) for n in signs if n.removeprefix("license-") not in kinds], 7, 44, 128, 7.2)
+    b.page()
+
+
+def sign(n):
+    import sf
+    return built(sf.picture(n), "symbols", "icons", "png")
 
 
 def symbols_chapter(b):
     import sf
-    names = {n: built(sf.picture(n), "symbols", "icons", "png") for n in sorted(sf.NAMES) if sf.resolve(n)}
+    names = {n: sign(n) for n in sorted(sf.NAMES) if sf.resolve(n)}
     have = [(p, n) for n, p in names.items() if p]
-    less = "" if len(have) == len(names) else f" This edition shows {len(have):,} of them; the others are still being rendered."
-    b.open("Symbols", "#12A594", f"NudgeSymbols has pictures for {len(names):,} SF Symbols names, in alphabetical order here. Only the names and what they mean are shared with "
-           "Apple's set: every drawing is original. Names that mean the same thing share a picture." + less,
-           [names.get(n) for n in ("heart.circle.fill", "folder.badge.plus", "display.2")])
+    less = "" if len(have) == len(names) else f" This edition shows {len(have):,} of them; the others are in preparation."
+    b.open("Symbols", "#0E7F72",
+           f"Pictures for {len(names):,} SF Symbols names, for use on any system. Only the names and their meaning are shared with Apple's set; every drawing is original. Signs are "
+           "outlines, and solid when the name ends in .fill. Names with the same meaning share a picture."+less,
+           [("File", "NudgeSymbols.tar.xz"), ("Names", f"{len(names):,}"), ("Sizes", "64, 128 px"), ("Format", "PNG, names.json"), ("Order", "Alphabetical"), ("Licence", "MIT")],
+           [(names["calendar"], "calendar"), (names["10.circle"], "10.circle"), (names["camera.fill"], "camera.fill")])
     letters = {}
     for p, n in have:
-        letters.setdefault(n[0].upper() if n[0].isalpha() else "0 to 9", []).append((p, n))
+        letters.setdefault(n[0].upper() if n[0].isalpha() else "0\u20139", []).append((p, n))
     for a, items in letters.items():
         b.heading(a, note=f"{len(items):,}")
-        b.grid(items, 10, 30, 92, 4.7, gap=4)
+        b.grid(items, 9, 30, 92, 6.4)
+    b.page()
 
 
 def games_chapter(b):
@@ -310,34 +400,38 @@ def games_chapter(b):
         print("no games: run build_games.py first")
         return
     card = lambda n: d/"cards/768"/f"{n}.png"
-    b.open("Games", "#D9363E", "NudgeGames has a deck of cards from 96 to 2,048 px high, with backs after those of the old card games, and the pieces of a Minesweeper board "
-           "from 16 to 256 px. The court figures, letters and numbers are by Adrian Kennard (CC0).",
-           [card(n) for n in ("spades-a", "hearts-q", "back-robot")])
-    ranks = "a 2 3 4 5 6 7 8 9 10 j q k".split()
-    b.heading("Court cards, aces and jokers")
-    b.grid([(card(f"{s}-{r}"), f"{s}-{r}") for s in ("spades", "hearts", "diamonds", "clubs") for r in ("a", "j", "q", "k")]
-           + [(card(f"joker-{k}"), f"joker-{k}") for k in ("red", "black")], 6, 108, 420, 6.5)
-    b.heading("Number cards")
-    b.grid([(card(f"{s}-{r}"), f"{s}-{r}") for s in ("spades", "hearts", "diamonds", "clubs") for r in ranks[1:10]], 9, 72, 260, 6)
     backs = sorted(p.stem for p in (d/"cards/768").glob("back-*.png"))
+    b.open("Games", "#1E7A45",
+           "Playing cards with a linen finish, and the pieces of a mine field. The deck has court cards, two jokers and a choice of backs; some backs come in two pictures that "
+           "alternate. The hand that holds cards is available in every skin tone.",
+           [("File", "NudgeGames.tar.xz"), ("Cards", "52, and 2 jokers"), ("Backs", str(len(backs))), ("Cards, height", "96\u20132,048 px"), ("Mine field", "16\u2013256 px"),
+            ("Licence", "MIT; court figures CC0")],
+           [(card("spades-a"), "spades-a"), (card("hearts-q"), "hearts-q"), (card("back-robot"), "back-robot")])
+    ranks = "a 2 3 4 5 6 7 8 9 10 j q k".split()
+    suits = ("spades", "hearts", "diamonds", "clubs")
+    b.heading("Aces, court cards and jokers", 130, "18")
+    b.grid([(card(f"{s}-{r}"), f"{s}-{r}") for s in suits for r in ("a", "j", "q", "k")] + [(card(f"joker-{k}"), f"joker-{k}") for k in ("red", "black")], 6, 104, 420, 7.5)
+    b.heading("Number cards", 100, "36")
+    b.grid([(card(f"{s}-{r}"), f"{s}-{r}") for s in suits for r in ranks[1:10]], 9, 70, 260, 7.2)
     hands = [n for n in backs if "sleeve" in n]
-    b.heading("Backs", note="-2 is the second picture of an animation, except for the fish, vines and weaves, which are two designs")
-    b.grid([(card(n), n) for n in backs if n not in hands], 5, 130, 540, 6.5)
-    b.heading("The hand, in every skin tone")
-    b.grid([(card(n), n) for t in ("", "-light", "-medium-light", "-medium", "-medium-dark", "-dark") for f in ("", "-2") if (n := f"back-sleeve{t}{f}") in hands], 6, 108, 420, 6.5)
-    felt = "#2F8F58"
-    b.heading("Places for cards on the table", 110)
-    b.need(104)
-    b.c.setFillColor(HexColor(felt)); b.c.roundRect(MARGIN, b.y-104, W-2*MARGIN, 104, 10, stroke=0, fill=1)
+    b.heading("Backs", 150, f"{len(backs)-len(hands)}")
+    b.grid([(card(n), n) for n in backs if n not in hands], 5, 128, 540, 7.5)
+    b.heading("Backs with a hand", 130, f"{len(hands)}")
+    b.grid([(card(n), n) for t in ("", "-light", "-medium-light", "-medium", "-medium-dark", "-dark") for f in ("", "-2") if (n := f"back-sleeve{t}{f}") in hands], 6, 104, 420, 7.5)
     slots = sorted(p.stem for p in (d/"cards/768").glob("slot-*.png"))
-    for i, n in enumerate(slots):
-        mid = MARGIN+(W-2*MARGIN)*(i+.5)/len(slots)
-        im, k = picture(card(n), 300, felt)
-        b.c.drawImage(im, mid-76*k/2, b.y-84, 76*k, 76)
-        b.text(mid, b.y-96, n, 6.2, TEXT, HexColor("#FFFFFF"), "center")
-    b.y -= 116
-    b.heading("Minesweeper")
-    b.grid([(p, p.stem) for p in sorted((d/"mines/256").glob("*.png"))], 10, 38, 128, 6)
+    b.heading("Places on the table", 100, f"{len(slots)}")
+    b.grid([(on(card(n), "#2F8F58"), n) for n in slots], 8, 76, 300, 7.2)
+    pieces = sorted((d/"mines/256").glob("*.png"))
+    b.heading("Mine field", note=f"{len(pieces)}")
+    b.grid([(p, p.stem) for p in pieces], 9, 38, 128, 6.8)
+    b.page()
+
+
+def on(p, color):
+    """A picture that is see-through, on a ground of that colour."""
+    im = Image.open(p).convert("RGBA")
+    out = Image.new("RGBA", im.size, color); out.alpha_composite(im)
+    return out
 
 
 def crayons_chapter(b):
@@ -351,28 +445,31 @@ def crayons_chapter(b):
         a = np.asarray(im).astype(float)
         c = np.array([int(color[i:i+2], 16)/255 for i in (1, 3, 5)])
         return Image.fromarray(np.dstack([a[..., 1:2]*(1-c)+a[..., :1]*c, a[..., 3]]).round().astype(np.uint8), "RGBA")
-    b.open("Crayons", "#E8488B", "NudgeCrayons has one crayon for a colour picker at ten stages of wear, from 128 to 1,024 px. It is red so that a shader can give it any colour: "
-           "rgb = mix(tex.ggg, tex.rrr, color.rgb). Only the top wears down, so rows of them can stand in front of each other.",
-           [paint(red[i], c) for i, c in ((0, "#FFD21E"), (3, "#2E9BF0"), (8, "#49B84F"))])
-    b.heading("Ten stages", 170)
-    b.grid([(im, f"crayon-{i}") for i, im in enumerate(red)], 10, 140, 420, 6.5)
-    b.heading("Recoloured and stacked", 260)
+    b.open("Crayons", "#C22F6B",
+           "A wax crayon for colour pickers, in ten stages of wear from new to blunt with a torn paper. It is supplied in red. A shader gives it any other colour: rgb = mix(tex.ggg, "
+           "tex.rrr, color.rgb). Only the upper end wears down, so that rows of crayons can stand in front of each other.",
+           [("File", "NudgeCrayons.tar.xz"), ("Stages of wear", "10"), ("Colours", "Any, with a shader"), ("Sizes", "128\u20131,024 px"), ("Format", "PNG"), ("Licence", "MIT")],
+           [(paint(red[0], "#2E9BF0"), "crayon-0"), (paint(red[4], "#FFB02E"), "crayon-4"), (paint(red[9], "#49B84F"), "crayon-9")])
+    b.heading("Stages of wear", 170, "10")
+    b.grid([(im, f"crayon-{i}") for i, im in enumerate(red)], 10, 140, 420, 7.5)
+    b.heading("Coloured and stacked", 270, "42 colours")
     tones = ["#F9E04B #FFB02E #F9782E #E5352C #C41E4A #E8488B #B04BD0 #6A48D7 #2F56D9 #2E9BF0 #27B8C4 #1E9E6A #49B84F #9CCB3B".split(),
              "#FFF1A8 #FFD9A0 #FFBC9A #F7A09A #F49AB4 #F6B6DA #DDB3F0 #B9AAF2 #A3B8F7 #A6D8FA #A6E8EA #A5E3C4 #B4E5B0 #DCEFA8".split(),
              "#8A6A14 #8C5A1E #7A3A1C #74201C #661230 #7A2450 #5A2470 #352470 #1C2F74 #1A4F80 #14606A #10543A #2A6030 #55702A".split()]
     room, tall, step = W-2*MARGIN, 150, 46
-    b.need(tall+step*2+20)
     rng = np.random.default_rng(4)
     n = len(tones[0])
     sheet = Image.new("RGBA", (round(room*3), (tall+step*2)*3))
     for r, row in enumerate(tones):
         for i, color in enumerate(row):
-            im = paint(red[int(rng.integers(0, 10))], color)
-            im = im.resize((round(im.width*tall*3/im.height), tall*3), Image.LANCZOS)
+            im = red[int(rng.integers(0, 10))]
+            im = paint(im.resize((round(im.width*tall*3/im.height), tall*3), Image.LANCZOS), color)
             sheet.alpha_composite(im, (round((i+.5)*sheet.width/n-im.width/2), r*step*3))
     im, k = picture(sheet, sheet.height)
-    b.c.drawImage(im, MARGIN, b.y-sheet.height/3, room, sheet.height/3)
-    b.y -= sheet.height/3+10
+    b.rule(b.y, .4)
+    b.c.drawImage(im, MARGIN, b.y-8-sheet.height/3, room, sheet.height/3)
+    b.y -= sheet.height/3+18
+    b.page()
 
 
 def wine_chapter(b):
@@ -381,59 +478,152 @@ def wine_chapter(b):
         return
     table = json.loads((d/"numbers.json").read_text())
     ico = lambda m, i: d/table[m][str(i)]
-    b.open("Wine", "#8E2A4B", f"NudgeWine replaces the icons of Wine: {sum(map(len, table.values()))} of them, by the file and number that Windows programs ask for. pifmgr.dll, moricons.dll "
-           "and imageres.dll don't exist in Wine and are added. A number without a picture is blank in Wine, too.", [ico("shell32.dll", 4), ico("shell32.dll", 16), ico("pifmgr.dll", 27)])
+    W_ = lambda n: built(n, "wine")
+    b.open("Wine", "#7D1D3F",
+           "Icons for Wine, which runs Windows programs on other systems. They are listed by the file and the number under which programs ask for them. pifmgr.dll, moricons.dll and "
+           "imageres.dll are not part of Wine and are added. A number without a picture is blank in Wine as well.",
+           [("File", "NudgeWine.tar.xz"), ("Icons", f"{sum(map(len, table.values()))}"), ("Before Wine is built", "apply.py"), ("After Wine is built", "by-number"), ("Format", "ICO"), ("Licence", "MIT")],
+           [(W_("wizard-hat"), "pifmgr.dll 28"), (W_("wine-files"), "winefile.exe 100"), (W_("race-car"), "pifmgr.dll 29")])
     few = [m for m in table if len(table[m]) < 12]
-    for m in ["shell32.dll", *sorted((m for m in table if m not in few and m != "shell32.dll"))]:
+    for m in ["shell32.dll", *sorted(m for m in table if m not in few and m != "shell32.dll")]:
         items = sorted(table[m], key=lambda i: (not i.isdigit(), int(i) if i.isdigit() else 0, i))
-        b.heading(m, note=str(len(items)))
-        b.grid([(ico(m, i), i) for i in items], 12, 32, 96, 6.5)
-    b.heading("Other files", note="file and number")
-    b.grid([(ico(m, i), f"{m} {i}") for m in sorted(few) for i in table[m]], 9, 32, 96, 5.8)
+        b.heading(m, note=f"{len(items)}")
+        b.grid([(ico(m, i), i) for i in items], 12, 32, 96, 7.5, numbers=False)
+    b.heading("Other files")
+    b.grid([(ico(m, i), f"{m} {i}") for m in sorted(few) for i in table[m]], 9, 32, 96, 6.8, numbers=False)
+    b.page()
+
+
+def index(b):
+    """Words of the names, and the pages they are on."""
+    words = {w: sorted(p) for w, p in b.index.items() if len(p) < 16}
+    b.number, b.chapter, b.section, b.color = 0, "Index", "", INK
+    b.mark("Index", 0)
+    b.text(MARGIN, b.y-15, "Index", 19, HEAVY); b.y -= 34
+    cols, gap, size, lead = 6, 10, 6.6, 8.1
+    wide = (W-2*MARGIN-gap*(cols-1))/cols
+
+    def spans(p):
+        out = []
+        for n in p:
+            if out and n == out[-1][1]+1:
+                out[-1][1] = n
+            else:
+                out.append([n, n])
+        return ", ".join(str(a) if a == z else f"{a}\u2013{z}" for a, z in out)
+    col, y, letter = 0, b.y, ""
+
+    def room(h):
+        nonlocal col, y
+        if y-h < BOTTOM:
+            col += 1
+            if col == cols:
+                b.page(); col = 0
+            y = b.y
+    for w in sorted(words):
+        if w[0] != letter:
+            letter = w[0]
+            room(26); y -= 6 if y < b.y else 0
+            b.text(MARGIN+col*(wide+gap), y-9, letter.upper(), 9, HEAVY); y -= 13
+        rows = fold(f"{w}  {spans(words[w])}", TEXT, size, wide, 4)
+        room(len(rows)*lead)
+        for j, r in enumerate(rows):
+            b.text(MARGIN+col*(wide+gap)+(6 if j else 0), y-size, r, size); y -= lead
+    b.page()
 
 
 def cover(b):
-    E = lambda s: built(key(s), "png")
     c = b.c
-    sky, deep = np.array((0x3B, 0x8E, 0xF3)), np.array((0x1B, 0x4F, 0xC4))
-    for i in range(120):
-        t = i/119
-        c.setFillColorRGB(*((sky*(1-t)+deep*t)/255)); c.rect(0, H-H*(i+1)/120, W, H/120+1, stroke=0, fill=1)
-
-    def put(p, x, y, s):
-        im = Image.open(p).convert("RGBA")
-        out = io.BytesIO(); im.save(out, "PNG"); out.seek(0)
-        c.drawImage(ImageReader(out), x-s/2, y-s/2, s, s, mask="auto")
-    rows = ["😀🐱🍕🚀🎈", "🥳🌸🎸🦊⏰", None, "🍓😎🐙🎁🌍", "📷🍄😍⚽🦋", "🎨🐢🍩🤖🌈"]
-    ys = [H-88, H-196, 0, 296, 188, 80]
-    for r, (row, y) in enumerate(zip(rows, ys)):
-        for i, s in enumerate(row or ""):
-            if p := E(s):
-                put(p, W*(i+.5)/5, y + (10 if (i+r) % 2 else -10), 84)
-    white = HexColor("#FFFFFF")
-    b.text(W/2, H/2+62, "Nudge Emoji", 60, "Round", white, "center")
-    b.text(W/2, H/2+20, "The catalog", 22, "Round", HexColor("#CFE3FF"), "center")
-    b.text(W/2, H/2-8, "Emoji, icons, symbols, games, crayons and Wine: every picture and its name", 10.5, TEXT, white, "center")
+    b.text(MARGIN-6, H-116, "Nudge", 112, HEAVY)
+    b.text(MARGIN, H-176, "Emoji, icons and symbols", 21, HEAVY)
+    b.text(W-MARGIN, H-176, "Catalog", 21, HEAVY, INK, "right")
+    b.text(MARGIN, H-193, EDITION, 10, ROMAN, SOFT)
+    import sf
+    rows = ["😀 🚀 🍓 🎸 🦊 🌍", "@folder-pictures 😎 @license-mit 🐙 #camera.fill 🍕", "🎈 @org.byo.Agents 🌸 ~wizard-hat 🐱 @application-pdf", "🎁 #10.circle 🤖 @org.byo.ColorPicker 🌈 ⏰",
+            "@web-browser 🍩 ~race-car 🐢 @license-gpl-3 🥳", "📷 🦋 #heart.circle.fill 🍄 @org.byo.Maps ⚽"]
+    cell = W/6
+    top = cell*6
+    for r, row in enumerate(rows):
+        for i, s in enumerate(row.split()):
+            p = large(s[1:]) if s[0] == "@" else sign(s[1:]) if s[0] == "#" else built(s[1:], "wine") if s[0] == "~" else big(s)
+            if p:
+                im, k = picture(p, 300)
+                t = cell*.68
+                c.drawImage(im, cell*(i+.5)-t*k/2, top-cell*(r+.5)-t/2, t*k, t)
+    for i in range(6):
+        b.rule(top-cell*i, .5, 0, W)
+        if i:
+            c.setFillColor(INK); c.rect(cell*i, 0, .5, top, stroke=0, fill=1)
     c.showPage()
 
 
+NUMBERS = {"Emoji": "The font", "Desktop icons": "The icon theme", "BYO": "Our own names in the theme", "Symbols": "Pictures for SF Symbols names", "Games": "Playing cards and mine field",
+           "Crayons": "For colour pickers", "Wine": "Icons by file and number"}
+
+
 def contents(b):
-    b.text(MARGIN, H-86, "Contents", 30, "Round", INK)
-    y, col, x = H-122, 0, MARGIN
-    wide = (W-2*MARGIN-28)/2
-    for title, level, page, k, color in b.toc:
-        if level and (len(title) == 1 or title == "0 to 9"):          # the letters of the symbols are only in the sidebar
-            continue
-        size, lead = (12.5, 25) if level == 0 else (9, 14)
-        if y-(60 if level == 0 else 0) < BOTTOM and col == 0:
-            col, x, y = 1, MARGIN+wide+28, H-122
-        if level == 0:
-            y -= 8
-        b.text(x + (0 if level == 0 else 10), y, title, size, "Round" if level == 0 else TEXT, color if level == 0 else INK)
-        b.text(x+wide, y, str(page), size if level else 11, BOLD if level == 0 else TEXT, color if level == 0 else SOFT, "right")
-        b.c.linkRect("", k, (x, y-4, x+wide, y+size), Border="[0 0 0]")
-        y -= lead if level else 18
-    b.c.showPage()
+    c = b.c
+    b.text(MARGIN-2, H-92, "Contents", 46, HEAVY)
+    heads = [i for i, m in enumerate(b.toc) if m[1] == 0]
+    y, x = H-128, MARGIN+178
+    for j, i in enumerate(heads):
+        title, _, page, k, color = b.toc[i]
+        subs = [m for m in b.toc[i+1:heads[j+1] if j+1 < len(heads) else None] if len(m[0]) > 1 and m[0] != "0\u20139"]
+        b.rule(y, .9)
+        n = list(NUMBERS).index(title)+1 if title in NUMBERS else ""
+        b.text(MARGIN, y-17, str(n), 14, HEAVY, color); b.text(MARGIN+20, y-17, title, 14, HEAVY); b.text(W-MARGIN, y-17, str(page), 14, HEAVY, color, "right")
+        b.text(MARGIN+20, y-30, NUMBERS.get(title, ""), 9, ROMAN, SOFT)
+        c.linkRect("", k, (MARGIN, y-34, x-10, y), Border="[0 0 0]")
+        line, wide = y-16, 148                                      # the sections in two columns
+        for q, (t, _, pg, kk, _) in enumerate(subs):
+            at = x+(q % 2)*(wide+12)
+            b.text(at, line, t, 9, ROMAN); b.text(at+wide-8, line, str(pg), 9, ROMAN, SOFT, "right")
+            c.linkRect("", kk, (at, line-3, at+wide, line+9), Border="[0 0 0]")
+            if q % 2:
+                line -= 13
+        if not subs:
+            b.text(x, line, {"Symbols": "0\u20139, A to Z", "Index": "Words in the names"}.get(title, ""), 9, ROMAN)
+            line -= 13
+        y = min(y-44, line-(13 if len(subs) % 2 else 0)-6)
+    b.rule(y, .9)
+    b.text(MARGIN, 25, "2", 10.5, HEAVY)
+    b.text(W-MARGIN, 25, "Nudge Emoji", 7.5, ROMAN, SOFT, "right")
+    c.showPage()
+
+
+def supply(b):
+    """The last page: the files, how to use them, and the licences."""
+    c = b.c
+    b.number, b.chapter, b.section, b.color = 0, "Files and licences", "", INK
+    b.y = H; b.mark("Files and licences", 0)
+    b.text(MARGIN-1, H-92, "Files and licences", 46, HEAVY)
+    goods = [("NudgeEmoji.ttf", "Emoji", "Install it as a font."), ("NudgeIcons.tar.xz", "Desktop icons, BYO", "Unpack it in ~/.local/share/icons and select the theme Nudge."),
+             ("NudgeSymbols.tar.xz", "Symbols", "PNG files by name; names.json lists which names share a picture."), ("NudgeGames.tar.xz", "Games", "PNG files in directories by height."),
+             ("NudgeCrayons.tar.xz", "Crayons", "PNG files in directories by height."), ("NudgeWine.tar.xz", "Wine", "Run apply.py on the source of Wine, or take the files in by-number.")]
+    x = [MARGIN, MARGIN+118, MARGIN+224, W-MARGIN]
+    y = H-134
+    for at, t in zip(x, ("File", "Chapter", "Use")):
+        b.text(at, y, t, 9.5, HEAVY)
+    b.text(x[3], y, "Size", 9.5, HEAVY, INK, "right")
+    b.rule(y-7, .9); y -= 21
+    for f, what, how in goods:
+        size = (ROOT/"dist"/f).stat().st_size/1e6 if (ROOT/"dist"/f).exists() else 0
+        rows = fold(how, ROMAN, 9.5, 230, 3)
+        b.text(x[0], y, f, 9.5, ROMAN); b.text(x[1], y, what, 9.5, ROMAN); b.text(x[3], y, f"{size:.0f} MB" if size else "In preparation", 9.5, ROMAN, INK, "right")
+        y = b.block(rows, x[2], y, 9.5, 12.5)+4
+        b.rule(y, .4); y -= 14.5
+    b.text(MARGIN, y-6, "All files are in the directory dist of github.com/coreh/emoji-font.", 9.5, ROMAN)
+    c.linkURL("https://github.com/coreh/emoji-font", (MARGIN, y-10, MARGIN+300, y+6))
+    y -= 58
+    b.text(MARGIN, y, "Licences", 19, HEAVY); y -= 12
+    for t, v in (("Font", "SIL Open Font License 1.1"), ("All other pictures, and the programs that make them", "MIT"), ("Flags", "flag-icons, MIT"),
+                 ("Court figures, letters and numbers of the playing cards", "Adrian Kennard, CC0"), ("Lettering on signs", "M PLUS Rounded 1c, SIL Open Font License 1.1"), ("Names of emoji", "Unicode, Inc.")):
+        b.rule(y, .4); y -= 13; b.text(MARGIN, y, t, 9.5, ROMAN); b.text(W-MARGIN, y, v, 9.5, ROMAN, INK, "right"); y -= 6
+    b.rule(y, .4)
+    note = ("SF Symbols is a trademark of Apple Inc., Windows is a trademark of Microsoft Corporation. Neither company is connected with this catalog. The five-digit numbers refer to "
+            "this edition only.")
+    b.block(fold(note, ROMAN, 8.5, W-2*MARGIN, 4), MARGIN, y-20, 8.5, 11.5, ROMAN, SOFT)
+    b.page(opening=True)
 
 
 def key(s):
@@ -448,15 +638,16 @@ def main():
     ap.add_argument("--out", type=Path, default=ROOT/"dist/NudgeCatalog.pdf")
     ap.add_argument("--only", nargs="+", choices=CHAPTERS, default=list(CHAPTERS))
     a = ap.parse_args()
-    toc = []
+    toc, words = [], {}
     for _ in range(2):                                              # the second time the page numbers are known
-        b = Book(a.out, toc)
+        b = Book(a.out, toc, words)
         cover(b)
         contents(b)
         for n in a.only:
             CHAPTERS[n](b)
-        b.page()
-        toc = b.marks
+        index(b)
+        supply(b)
+        toc, words = b.marks, b.words
     b.c.save()
     print(f"{b.c.getPageNumber()-1} pages, {a.out.stat().st_size/1e6:.1f} MB: {a.out}")
 
