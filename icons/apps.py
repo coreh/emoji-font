@@ -280,13 +280,20 @@ def show_desktop(c, small):
 
 @both("org.byo.Mail")
 def mail_app(c, small):
+    from sf.documents import mail
+    draw(c, mail)
+
+
+@both("org.byo.Mail-heart")
+def mail_heart(c, small):
     draw(c, "✉️")
 
 
 @both("org.byo.Mail-unread")
 def mail_unread(c, small):
     """The same with a number, for when there is new mail."""
-    draw(c, "✉️", -.04, .0, .98)
+    from sf.documents import mail
+    draw(c, mail, -.04, .0, .98)
     m = Model(c, .56, .46, .9, (-5, 8, 0), .46 if small else .38)
     m.slab(ell(0, 0, .9), .32, paint("#F08A3C"), bevel=.11)
     if not small:
