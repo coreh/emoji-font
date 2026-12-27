@@ -10,3 +10,4 @@ cairosvg
 imagequant
 scikit-image
 pyoxipng
+reportlab

@@ -21,6 +21,10 @@ A full render takes about two hours on four cores. `render.py --missing` continu
 file's emoji and `--draft` makes quick small versions. `--blend 😀` also saves the scene, and `--library` writes
 `build/library.blend`: every shared part, prop and hand pose as Blender assets.
 
+## Catalog
+
+`build_catalog.py` makes a PDF with every picture of all the sets and its name, with contents and text that can be searched.
+
 ## Desktop icons
 
 `dist/NudgeIcons.tar.xz` is a freedesktop.org icon theme in the same style: every name of the
