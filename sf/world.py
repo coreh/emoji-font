@@ -626,9 +626,13 @@ symbol("eyedropper.halffull")(lambda c: pipette(c, .62))
 symbol("eyedropper.full")(lambda c: pipette(c, 1.0))
 
 
-def pipette(c, level, x=0, y=0, s=1.0):
+def pipette(c, level, x=0, y=0, s=1.0, fine=False):
+    """fine: with a rounder bulb, for pictures that are shown large."""
     m = Gear(c, x, y, 0, (0, -14, -45), s)
-    m.lathe([(.18, .42), (.3, .58), (.32, .86), (.2, 1.12), (.02, 1.18)], "red", bevel=.01, smooth=70)
+    bulb = [(.18, .42), (.3, .58), (.32, .86), (.2, 1.12), (.02, 1.18)]
+    if fine:
+        bulb = np.maximum(spline([(.18, .42), (.29, .56), (.325, .76), (.3, .98), (.19, 1.13), (.004, 1.19)]), (.003, -9))
+    m.lathe(bulb, "red", bevel=0 if fine else .01, smooth=180 if fine else 70)
     m.lathe([(.26, .3), (.3, .33), (.3, .43), (.26, .46), (.02, .46)], BLACK, bevel=.02)
     tube = [(.05, -1.2), (.07, -1.12), (.075, -.92), (.17, -.7), (.18, .32)]
     y1 = -1.1+1.36*level

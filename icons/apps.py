@@ -337,3 +337,27 @@ def color_picker(c, small):
         with c.at(x, 0, 1.02 if small else 1.0):
             crayon(c, stage, pigment=k, wide=1.55 if small else 1.0)
         c.depth -= z
+
+
+@both("org.byo.ColorMeter")
+def color_meter(c, small):
+    """Pixels of the screen seen large through a lens, and a dropper on the one in the middle."""
+    from sf.world import pipette
+    m = Gear(c, -.14, -.14, 0, (-4, 6, 0), 1)
+    n, R0 = (3, .7) if small else (5, .72)
+    # The colours go round; the one in the middle is that of what the dropper holds.
+    rows = ("yYg", "obG", "rvt") if small else ("yyYgg", "oyYgG", "oRbGt", "RpPtT", "ppPvT")
+    paints = {"y": "#FFD84A", "o": "#FF9F3C", "r": "#F0503C", "R": "#F0503C", "p": "#F48AC0", "P": "#A66BE8", "v": "#7C5BDC", "Y": "#C5DD4F", "b": "#3F9BE8",
+              "g": "#62C465", "G": "#3C9E4E", "t": "#2FB5A8", "T": "#3565D8"}
+    s = 2*R0/n
+    lens = ell(0, 0, R0+.02)
+    face = m.slab(lens, .1, "white", bevel=.02)
+    cells = [(rbox((i-n/2)*s, (n/2-j-1)*s, (i-n/2+1)*s, (n/2-j)*s, 0).intersection(lens), paints[k]) for j, row in enumerate(rows) for i, k in enumerate(row)]
+    m.print(face, cells, (-R0-.02, -R0-.02, R0+.02, R0+.02))
+    h, w = s/2, .05 if small else .035
+    m.slab(rbox(-h-w, -h-w, h+w, h+w, .03).difference(rbox(-h, -h, h, h, .01)), .06, "white", z=.06, bevel=.015)
+    m.ring(0, 0, .06, R0+.07, .12 if small else .1, paint("#4A5478"), (90, 0, 0))
+    c.depth += .6
+    with c.at(.44, .44, .72 if small else .66):
+        pipette(c, .5, fine=True)
+    c.depth -= .6
