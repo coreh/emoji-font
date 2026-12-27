@@ -55,11 +55,15 @@ def main():
         list(ex.map(one, [(s, k) for k in reversed(SCALES) for s in SCHEMES]))
     toml()
     shutil.copy(ROOT/"LICENSE", DEST/"LICENSE")
+    paper = ROOT/"build/meadow.png"                                       # made by themes/wallpaper.py
+    if paper.exists():
+        from PIL import Image
+        Image.open(paper).convert("RGB").save(DEST/"wallpaper.jpg", quality=93, subsampling=0)
     print(len(PARTS), "parts in", len(SCHEMES), "schemes")
     if a.preview:
         from themes.preview import desktop
         for s in SCHEMES:
-            desktop(DEST, s, 2).save(ROOT/f"build/theme-{s}.png")
+            desktop(DEST, s, 2, paper=paper if paper.exists() else None).save(ROOT/f"build/theme-{s}.png")
 
 
 if __name__ == "__main__":

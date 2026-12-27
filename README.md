@@ -82,6 +82,18 @@ high. The wear is all at the top, for crayons that stand in rows. All stand on t
 
     .venv/bin/python build_crayons.py --render -j 4 && .venv/bin/python build_crayons.py
 
+## Desktop theme
+
+![Meadow in blue](docs/theme.png)
+
+`dist/NudgeTheme.tar.xz` holds Meadow, a glossy and rounded theme in the spirit of the early 2000s, in blue, olive and silver: window frames and their buttons,
+push buttons, check boxes, tabs, scroll bars, a taskbar, a start menu and more, for 1x, 2x and 3x, and a wallpaper. `theme.toml` gives the size, the nine-slice margins
+and the colours. Everything is drawn in `themes/`; no picture is taken from another system.
+
+    .venv/bin/python build_theme.py --preview           # -> dist/theme/Meadow, build/theme-<scheme>.png
+    .venv/bin/python -m themes.wallpaper build/meadow.png
+    .venv/bin/python tools/check_theme.py
+
 ## Icons for Wine
 
 `dist/NudgeWine.tar.xz` puts these pictures into a Wine source tree: all of its own .ico files, a picture for the icons of `shell32.dll` that Wine only
@@ -104,6 +116,7 @@ share a file: `by-number/numbers.json` says which.
 | `icons/` | The desktop icons, and the table of names that borrow an emoji |
 | `sf/` | The symbols: `__init__.py` explains how a name finds its picture |
 | `games/`, `wine/`, `crayons.py` | Cards and Minesweeper; what Wine needs beyond the icons and symbols; the crayons |
+| `themes/` | The desktop theme: drawing kit, parts, preview, wallpaper |
 | `emojikit/parts.py` | Face parts: eyes, brows, mouths, tongue, blush, hearts, stars |
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |
 | `emojikit/hand.py` | Hand poses for the rigged `models/hand.blend` |

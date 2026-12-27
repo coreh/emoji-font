@@ -98,12 +98,14 @@ def main(out, W=3840, samples=48):
         y = float(near(x, z))
         k = ("#FFFFFF", "#FFD84A", "#FFFFFF", "#F48AB8")[rng.integers(4)]
         flower(x, y, z, .035+.02*rng.random(), k, rng.random()*6)
+    clouds = []
     for x, y, z, sz, yaw in ((-6.4, 5.1, -13, 2.3, -18), (-1.7, 6.5, -17, 1.6, 200), (7.0, 5.8, -15, 1.9, 24), (12.2, 3.7, -20, 1.5, 170), (-13.6, 3.7, -21, 1.6, 150), (1.4, 3.6, -22, 1.05, 30)):
-        m = cloud(c, x, y, z, sz, rot=(0, yaw, 0))
-    for o in bpy.data.objects:
-        if o.type == "MESH" and o.location.z < -12.5:
-            o.visible_shadow = False                                                     # their shadows would lie on the hills as dark spots
+        names = set(bpy.data.objects.keys())
+        cloud(c, x, y, z, sz, rot=(0, yaw, 0))
+        clouds += [o.name for o in bpy.data.objects if o.name not in names]
     c.finish()
+    for n in clouds:
+        bpy.data.objects[n].visible_shadow = False                                       # their shadows would lie on the hills as dark spots
     s.render.image_settings.file_format = "PNG"
     s.render.filepath = str(Path(out).resolve())
     bpy.ops.render.render(write_still=True)
