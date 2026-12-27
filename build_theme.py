@@ -5,6 +5,7 @@
   build_theme.py --preview  also build/theme-<scheme>.png, a desktop put together from the finished files
 
 <scheme>/<scale>x/<part>.png; theme.toml has the size and the slices of every part, and the colours of every scheme.
+byo/<scheme>/<part>[@2x|@3x].png and byo/parts.toml: the parts under the names BYO/OS uses.
 """
 import argparse, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -13,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from themes.kit import Art                                                # noqa: E402
+from themes import byo                                                    # noqa: E402
 from themes.meadow import FADES, PARTS, SCHEMES, colors                   # noqa: E402
 
 DEST, SCALES = ROOT/"dist/theme/Meadow", (1, 2, 3)
@@ -26,6 +28,12 @@ def one(job):
         a = Art(w, h, k)
         fn(a, SCHEMES[scheme], )
         a.image().save(d/f"{name}.png", optimize=True)
+    d = DEST/"byo"/scheme
+    d.mkdir(parents=True, exist_ok=True)
+    for name, (w, h, cut, _, fn) in byo.PARTS.items():
+        a = Art(w, h, k)
+        fn(a, SCHEMES[scheme])
+        a.image().save(d/(f"{name}@{k}x.png" if k > 1 else f"{name}.png"), optimize=True)
 
 
 def toml():
@@ -40,6 +48,10 @@ def toml():
             how = "both"
         out += ["", f"[parts.{n}]", f"size = [{w}, {h}]", f"slice = [{t}, {r}, {b}, {l}]", f'stretch = "{how}"', *(['fade = "x"'] if n in FADES else [])]
     (DEST/"theme.toml").write_text("\n".join(out)+"\n")
+    out = ["# The parts under the names of BYO/OS: <scheme>/<part>.png, @2x and @3x. Sizes and slices (top, right, bottom, left) at 1x.", "# tile-x: repeat from left to right instead of stretching. x: draw it at its own height. fade: runs smoothly from one colour to another."]
+    for n, (w, h, cut, how, _) in byo.PARTS.items():
+        out += ["", f"[parts.{n}]", f"size = [{w}, {h}]", f"slice = {list(cut)}", f'stretch = "{how}"', *(['fade = "x"'] if n in byo.FADES else [])]
+    (DEST/"byo/parts.toml").write_text("\n".join(out)+"\n")
 
 
 FREE = {"taskbar": "x", "toolbar": "x", "menu-highlight": "both", "scroll-track-vertical": "y", "scroll-track-horizontal": "x"}
@@ -59,7 +71,7 @@ def main():
     if paper.exists():
         from PIL import Image
         Image.open(paper).convert("RGB").save(DEST/"wallpaper.jpg", quality=93, subsampling=0)
-    print(len(PARTS), "parts in", len(SCHEMES), "schemes")
+    print(len(PARTS), "parts and", len(byo.PARTS), "for BYO/OS in", len(SCHEMES), "schemes")
     if a.preview:
         from themes.preview import desktop
         for s in SCHEMES:

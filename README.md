@@ -88,7 +88,7 @@ high. The wear is all at the top, for crayons that stand in rows. All stand on t
 
 `dist/NudgeTheme.tar.xz` holds Meadow, a glossy and rounded theme in the spirit of the early 2000s, in blue, olive and silver: window frames and their buttons,
 push buttons, check boxes, tabs, scroll bars, a taskbar, a start menu and more, for 1x, 2x and 3x, and a wallpaper. `theme.toml` gives the size, the nine-slice margins
-and the colours. Everything is drawn in `themes/`; no picture is taken from another system.
+and the colours. `byo/` has the parts BYO/OS draws its own controls with, under its names (`button-primary-hover@2x.png`), with `parts.toml`. Everything is drawn in `themes/`; no picture is taken from another system.
 
     .venv/bin/python build_theme.py --preview           # -> dist/theme/Meadow, build/theme-<scheme>.png
     .venv/bin/python -m themes.wallpaper build/meadow.png
