@@ -86,7 +86,8 @@ high. The wear is all at the top, for crayons that stand in rows. All stand on t
 
 `dist/NudgeWine.tar.xz` puts these pictures into a Wine source tree: all of its own .ico files, a picture for the icons of `shell32.dll` that Wine only
 repeats, and three DLLs Wine doesn't have: `pifmgr.dll` and `moricons.dll`, in the order of the originals but without any product's logo, and
-`imageres.dll` with the 19 icon numbers whose meaning is known.
+`imageres.dll` with the 19 icon numbers whose meaning is known. It also has the toolbars that Wine shares between programs (`comctl32.dll`, `shell32.dll`)
+and those of WordPad, the help viewer and the web browser, drawn for 16 and 24 pixels in `wine/strips.py`. These are built into Wine and can't be added later.
 
     python3 apply.py path/to/wine            # then build Wine as usual; git checkout undoes it
 

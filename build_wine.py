@@ -91,6 +91,25 @@ def ico(images):
     return struct.pack("<3H", 0, 1, len(images))+b"".join(entries)+b"".join(data)
 
 
+def strip(path):
+    """A bitmap of toolbar pictures side by side: 32 bits with plain alpha, black where it is clear, as Wine's own."""
+    from PIL import Image
+    from wine import STRIPS
+    from wine.strips import GREY
+    s, names = STRIPS[path]
+    out = Image.new("RGBA", (s*len(names), s))
+    for i, n in enumerate(names):
+        if n != ".":
+            out.paste(shrink(Image.open(source(n)).convert("RGBA"), s), (i*s, 0))
+    if path in GREY:
+        out = Image.alpha_composite(Image.new("RGBA", out.size, "#C0C0C0"), out)
+    out.paste((0, 0, 0, 0), mask=out.getchannel("A").point(lambda a: 255*(a == 0)))
+    r, g, b, a = out.transpose(1).split()
+    bits = Image.merge("RGBA", (b, g, r, a)).tobytes()
+    head = struct.pack("<IiiHHIIiiII", 40, *out.size, 1, 32, 0, len(bits), 2835, 2835, 0, 0)
+    return struct.pack("<2sIHHI", b"BM", 54+len(bits), 0, 0, 54)+head+bits
+
+
 ABOUT = {"pifmgr": "Icons for DOS programs", "moricons": "More icons for DOS programs", "imageres": "Windows icons"}
 
 
@@ -154,7 +173,7 @@ def by_number(dest):
 
 
 def assemble(dest):
-    from wine import ICONS, LIBRARIES, SHELL
+    from wine import ICONS, LIBRARIES, SHELL, STRIPS
     if dest.exists():
         shutil.rmtree(dest)
     own = {f"dlls/shell32/resources/nudge_{file(v)}": v for v in SHELL.values()}
@@ -163,13 +182,17 @@ def assemble(dest):
         to.parent.mkdir(parents=True, exist_ok=True)
         dims = [(76, 24)] if name.startswith("pages:") else [(s, s) for s in sizes(path)]
         to.write_bytes(ico([picture(name, *d) for d in dims]))
+    for path in STRIPS:
+        to = dest/"files"/path
+        to.parent.mkdir(parents=True, exist_ok=True)
+        to.write_bytes(strip(path))
     for name, icons in LIBRARIES.items():
         library(dest, name, icons)
     table = {k: next(Path(p).name for p, v in own.items() if v == w) for k, w in SHELL.items()}
     (dest/"apply.py").write_text((ROOT/"wine/apply.py").read_text().replace("SHELL = {}", "SHELL = {\n"+"".join(f"    {k!r}: {v!r},\n" for k, v in table.items())+"}"))
     count = by_number(dest)
     licences(dest)
-    print(f"{len(ICONS)} files, {len(own)} more for {len(SHELL)} icons of shell32, and {', '.join(f"{n}.dll with {len(i)}" for n, i in LIBRARIES.items())}; {count} by number, in {dest}")
+    print(f"{len(ICONS)} files, {len(own)} more for {len(SHELL)} icons of shell32, and {', '.join(f"{n}.dll with {len(i)}" for n, i in LIBRARIES.items())}; {count} by number; {len(STRIPS)} toolbars; in {dest}")
 
 
 def main():

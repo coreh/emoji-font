@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Puts the Nudge icons into a Wine source tree, before Wine is built:   python3 apply.py path/to/wine
 
-Replaces .ico files that exist there, points icons of shell32 to added ones, and adds pifmgr.dll, moricons.dll and imageres.dll,
+Replaces .ico files and the bitmaps of toolbars that exist there, points icons of shell32 to added ones, and adds pifmgr.dll, moricons.dll and imageres.dll,
 which hold nothing but icons and which Wine doesn't have. Running it twice changes nothing more; `git checkout .` undoes it.
 """
 import re
@@ -14,6 +14,12 @@ SHELL = {}
 
 
 LIBRARIES = "imageres", "moricons", "pifmgr"
+
+
+def size(bitmap):
+    """Width and height: a toolbar with more or fewer pictures than ours must not be replaced."""
+    b = bitmap.read_bytes()
+    return b[18:26]
 
 
 def insert(text, line, like):
@@ -61,9 +67,11 @@ def main():
     wine, done = Path(sys.argv[1]), 0
     text = rc.read_bytes().decode("utf8")
     added = libraries(wine)
-    for src in sorted(p for p in HERE.rglob("*.ico") if p.parent.name not in LIBRARIES):
+    for src in sorted(p for p in HERE.rglob("*.*") if p.suffix in (".ico", ".bmp") and p.parent.name not in LIBRARIES):
         to = wine/src.relative_to(HERE)
-        if to.exists() or src.name.startswith("nudge_"):
+        if to.exists() and src.suffix == ".bmp" and size(to) != size(src):
+            print(f"the toolbar {src.relative_to(HERE)} of this Wine has another size and stays")
+        elif to.exists() or src.name.startswith("nudge_"):
             shutil.copyfile(src, to); done += 1
         else:
             print(f"this Wine has no {src.relative_to(HERE)}")
@@ -76,7 +84,7 @@ def main():
         if not n:
             print(f"this Wine has no {name}")
     rc.write_bytes(text.encode("utf8"))
-    print(f"{done} icon files, {count} icons of shell32 with a picture of their own, new: {', '.join(added) or 'no DLLs'}")
+    print(f"{done} icon and toolbar files, {count} icons of shell32 with a picture of their own, new: {', '.join(added) or 'no DLLs'}")
 
 
 if __name__ == "__main__":

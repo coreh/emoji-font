@@ -488,6 +488,11 @@ def wine_chapter(b):
         items = sorted(table[m], key=lambda i: (not i.isdigit(), int(i) if i.isdigit() else 0, i))
         b.heading(m, note=f"{len(items)}")
         b.grid([(ico(m, i), i) for i in items], 12, 32, 96, 7.5, numbers=False)
+    b.heading("Toolbars")
+    from wine.strips import HIST, STD, STRIPS, VIEW
+    bars = dict.fromkeys(n for names in (HIST, STD, VIEW, *(n for _, n in STRIPS.values())) for n in names if n != ".")
+    from build_wine import source
+    b.grid([(source(n), n.removeprefix("bar-")) for n in bars], 12, 24, 96, 6.8, numbers=False)
     b.heading("Other files")
     b.grid([(ico(m, i), f"{m} {i}") for m in sorted(few) for i in table[m]], 9, 32, 96, 6.8, numbers=False)
     b.page()

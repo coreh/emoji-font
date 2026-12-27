@@ -523,3 +523,4 @@ SHELL = {k: v for k, v in (line.split() for line in """
 
 
 from .dlls import LIBRARIES                           # noqa: E402,F401  (its drawings register themselves)
+from .strips import STRIPS                            # noqa: E402,F401
