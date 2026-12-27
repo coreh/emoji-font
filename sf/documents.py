@@ -491,7 +491,7 @@ def drive_with_cable(c):
 def joined_up(c):
     """The globe with three places on it that are connected."""
     draw(c, "🌐")
-    m = Model(c, 0, 0, 1.0, (0, 0, 0), 1)
+    m = Gear(c, 0, 0, 1.0, (0, 0, 0), 1)
     P = [(-.4, .34, .0), (.46, .14, .0), (-.1, -.46, .0)]
     for i in range(3):
         m.rod(P[i], P[(i+1) % 3], .05, "white")
