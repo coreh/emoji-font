@@ -1,4 +1,7 @@
 """What the icons share: badges in the lower right corner, pages, windows, screens, envelopes."""
+import bpy
+import numpy as np
+
 from emoji import REGISTRY, key
 from emoji.objects import cell, magnifier, screen_picture          # noqa: F401
 from emoji.office import arrow_solid, calendar, folder, tray                          # noqa: F401
@@ -92,9 +95,38 @@ def monitor(c, marks=None, body="blue"):
     return m
 
 
+def folded(m, w, h, mat="paper"):
+    """A closed envelope of one piece of paper: the flaps begin flush at the edges they are folded over, and rise towards their tips."""
+    from emojikit import sculpt
+    d, lift = .1, .055
+    body = sculpt.slab(rbox(-w/2, -h/2, w/2, h/2, .035), d, .03)
+
+    def flap(y0, tip, rise, base):
+        """From the edge at y0 to the tip; base: how far it lies above the body at the edge."""
+        k = np.sign(tip-y0)
+        g = poly((-w/2, y0), (w/2, y0), (w*.07, tip), (-w*.07, tip), r=.035)
+        f, thick = sculpt.slab(g, .07, .02), .07
+
+        def at(P):
+            Q = P.copy()
+            Q[..., 2] = P[..., 2] - (d/2-thick/2+base) - rise*(P[..., 1]-y0)*k/abs(tip-y0)
+            return f(Q)
+        return at
+    low, top = flap(-h/2, .06*h, .032, 0), flap(h/2, -.13*h, lift, 0)
+    solid = lambda P: np.minimum(np.minimum(body(P), low(P)), top(P))
+    v, f, n = sculpt.mesh(solid, (-w/2-.03, -h/2-.03, -d/2-.03), (w/2+.03, h/2+.03, d/2+lift+.04), (.012, .012, .008))
+    me = bpy.data.meshes.new("envelope")
+    me.from_pydata(v.tolist(), [], f.tolist())
+    me.shade_smooth()
+    me.normals_split_custom_set_from_vertices(n)
+    return m._link(me, mat)
+
+
 def mail(c, seal=None):
     m = Gear(c, 0, 0, 0, (-6, -16, -5), .96)
-    letter(m, 1.84, 1.24, seal=seal)
+    folded(m, 1.84, 1.24)
+    if seal:
+        m.slab(heart(0, -.09, .19), .1, seal, z=.13, bevel=.045)
     return m
 
 
