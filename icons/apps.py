@@ -1,6 +1,6 @@
 """Applications of a desktop that the specification has no name for. "name@small" is the plainer picture for 16 to 24 pixels."""
-from emojikit.palette import glass, shiny
-from emojikit.places import globe
+from emojikit.palette import glass, shiny, tint
+from emojikit.places import cloud, globe, sunny
 from . import icon
 from .files import BLUE, GOLD, GREEN, GREY, RED, cog
 from .kit import *
@@ -280,6 +280,12 @@ def show_desktop(c, small):
 
 @both("org.byo.Mail")
 def mail_app(c, small):
+    draw(c, "✉️")
+
+
+@both("org.byo.Mail-unread")
+def mail_unread(c, small):
+    """The same with a number, for when there is new mail."""
     draw(c, "✉️", -.04, .0, .98)
     m = Model(c, .56, .46, .9, (-5, 8, 0), .46 if small else .38)
     m.slab(ell(0, 0, .9), .32, paint("#F08A3C"), bevel=.11)
@@ -380,3 +386,12 @@ def launcher(c, small):
     colours = (RED, "#F08A3C", GOLD, "#F06BA8", GREEN, "#2FB5C8", BLUE, "#8E62E0", "#4A5478")
     for i, (g, k) in enumerate(zip(shapes, colours)):
         m.slab(moved(g, (i % 3-1)*d, (1-i//3)*d), .16, shiny(k), z=.17, bevel=.06)
+
+
+@both("org.byo.Weather")
+def weather(c, small):
+    """The sun behind a cloud. No degrees, as they would never be right."""
+    sunny(c, .3, .3, -.7, .7, rays=8 if small else 10, turn=0 if small else 9)
+    if not small:
+        cloud(c, -.5, .0, -.35, .5, tint("#B9D2F4"))
+    cloud(c, -.02, -.36, .2, .98)
