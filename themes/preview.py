@@ -108,7 +108,7 @@ def desktop(top, scheme, k, W=1000, H=680, paper=None):
 
     # start menu
     mx, my, mw = 0, H-30-330, 340
-    put("start-menu-header", mx, my, mw); icon("avatar-default", mx+10, my+7, 46); say(mx+66, my+31, "Guest", "#FFFFFF", 17, "title-text-shadow")
+    put("start-menu-header", mx, my, mw); icon("face-smile", mx+10, my+7, 46); say(mx+66, my+31, "Guest", "#FFFFFF", 17, "title-text-shadow")
     put("start-menu-left", mx, my+62, 180, 228); put("start-menu-right", mx+180, my+62, 160, 228); put("start-menu-footer", mx, my+290, mw)
     for i, (n, s) in enumerate((("web-browser", "Browser"), ("org.byo.Mail", "Mail"), ("org.byo.Notes", "Notes"), ("org.byo.Solitaire", "Solitaire"), ("org.byo.Maps", "Maps"))):
         yy = my+68+i*42

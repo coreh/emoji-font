@@ -84,7 +84,7 @@ high. The wear is all at the top, for crayons that stand in rows. All stand on t
 
 ## Desktop theme
 
-![Meadow in blue](docs/theme.png)
+![Meadow in blue](docs/theme.jpg)
 
 `dist/NudgeTheme.tar.xz` holds Meadow, a glossy and rounded theme in the spirit of the early 2000s, in blue, olive and silver: window frames and their buttons,
 push buttons, check boxes, tabs, scroll bars, a taskbar, a start menu and more, for 1x, 2x and 3x, and a wallpaper. `theme.toml` gives the size, the nine-slice margins
