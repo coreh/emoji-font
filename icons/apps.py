@@ -400,3 +400,132 @@ def weather(c, small):
     if not small:
         cloud(c, -.5, .0, -.35, .5, tint("#B9D2F4"))
     cloud(c, -.02, -.36, .2, .98)
+
+
+# ---------------------------------------------------------------- disks and other computers
+
+def disk_case(c, x=0, y=0, s=1.0, small=False):
+    """The case of a hard disk from above, open."""
+    m = Gear(c, x, y, 0, (-8, -14, 0), s)
+    m.slab(rbox(-.76, -.94, .76, .94, .12), .24, "steel", bevel=.05)
+    if not small:
+        for i in (-1, 1):
+            for j in (-1, 1):
+                m.slab(ell(i*.64, j*.82, .055), .04, T("#5A648C"), z=.13, bevel=.012)
+    return m
+
+
+@both("org.byo.DiskUtility")
+def disk_utility(c, small):
+    m = disk_case(c, -.14, .02, .98, small)
+    m.slab(ell(0, .2, .62), .05, T("#5A648C"), z=.12, bevel=.015)
+    m.slab(ell(0, .2, .57), .06, T("#B4C1E0"), z=.15, bevel=.02)
+    m.slab(ell(0, .2, .2), .06, paint(BLUE), z=.19, bevel=.02)
+    m.slab(ell(0, .2, .07), .06, "white", z=.22, bevel=.02)
+    m.slab(poly((-.4, -.74), (-.6, -.6), (-.2, -.02), (-.12, -.06), r=.02), .06, "white", z=.22, bevel=.02)
+    m.slab(ell(-.48, -.66, .15), .12, paint(RED if small else "#7383AE"), z=.2, bevel=.04)
+    draw(c, "🪛", .36, -.3, .84 if small else .78, .8)
+
+
+@both("org.byo.DiskUsage")
+def disk_usage(c, small):
+    """What fills a disk, as blocks of its size."""
+    m = Gear(c, 0, 0, 0, (-8, -14, 0), 1)
+    m.slab(rbox(-.94, -.86, .94, .86, .14), .22, "steel", bevel=.05)
+    m.slab(rbox(-.82, -.74, .82, .74, .06), .04, T("#4A5478"), z=.11, bevel=.012)
+    blocks = [(-.8, -.72, .02, .72, BLUE, .2), (.02, .06, .8, .72, "#F08A3C", .16), (.02, -.72, .46, .06, GREEN, .13), (.46, -.72, .8, .06, "#8E62E0", .1)] if small else \
+             [(-.8, -.16, .06, .72, BLUE, .24), (-.8, -.72, -.3, -.16, "#2FB5C8", .16), (-.3, -.72, .06, -.16, GREEN, .13), (.06, .16, .8, .72, "#F08A3C", .2),
+              (.06, -.3, .48, .16, GOLD, .14), (.48, -.08, .8, .16, RED, .1), (.48, -.3, .8, -.08, "#F06BA8", .08), (.06, -.72, .42, -.3, "#8E62E0", .11), (.42, -.72, .8, -.3, GREY, .07)]
+    g = .03 if small else .022
+    for x0, y0, x1, y1, k, h in blocks:
+        m.slab(rbox(x0+g, y0+g, x1-g, y1-g, .035), h, paint(k), z=.13+h/2, bevel=.03)
+
+
+@both("org.byo.Machines")
+def machines(c, small):
+    """A computer in a computer."""
+    draw(c, lambda c: monitor(c, [(rbox(-.8, -.52, .8, .52, .001), "#24304F")]), 0, 0, 1)
+    draw(c, lambda c: monitor(c), .02, .21, .56 if small else .5, .5)
+
+
+def pointer(c, x, y, s, z=1.0):
+    m = Model(c, x, y, z, (-6, 10, 0), s)
+    g = poly((-.42, .72), (-.42, -.5), (-.14, -.26), (.04, -.7), (.26, -.6), (.08, -.18), (.46, -.16), r=.02)
+    m.slab(g.buffer(.08), .16, paint("#3A4262"), bevel=.05)
+    m.slab(g, .1, "white", z=.09, bevel=.035)
+
+
+@both("org.byo.RemoteDesktop")
+def remote_desktop(c, small):
+    """The screen of a computer elsewhere, and the hand of who is here."""
+    draw(c, lambda c: monitor(c), 0, -.16, .84)
+    m = Model(c, 0, .62, -.2)
+    w = .12 if small else .08
+    m.slab(union(*[stroke(arc(0, -.12, r, r, 38, 142), w) for r in ((.32, .56) if small else (.24, .42, .6))]), .12, paint("#F08A3C"), bevel=.035)
+    pointer(c, .4, -.4, .62 if small else .54)
+
+
+@both("org.byo.RemoteApps")
+def remote_apps(c, small):
+    """A program's window in front of the computer that runs it."""
+    from .desktop import server
+    draw(c, lambda c: server(c), -.28, .1, .88)
+    k = [(rbox(-.84, -.7, .84, .44, .001), "#EAF1FD")]
+    with c.at(.24, -.3, .7 if small else .66):
+        c.depth += .9
+        m = window(c, k, bar="#4A86E8")
+        for g, x, col in ((star(0, 0, .3, .16, soft=.02), -.46, GOLD), (ell(0, 0, .22), .04, RED), (rbox(-.2, -.2, .2, .2, .06), .5, GREEN)) if not small else ((ell(0, 0, .3), -.38, RED), (rbox(-.28, -.28, .28, .28, .06), .38, GREEN)):
+            m.slab(moved(g, x, -.14), .14, shiny(col), z=.14, bevel=.05)
+        c.depth -= .9
+
+
+@both("org.byo.Rules")
+def rules(c, small):
+    """A wall, and a shield that knows who may pass."""
+    from sf import SHIELD
+    m = Gear(c, 0, .06, 0, (-6, -16, 0), 1)
+    W, H, rows = .92, .72, 3 if small else 5
+    m.slab(rbox(-W+.02, -H+.02, W-.02, H-.02, .03), .26, T("#E9DCCB"), bevel=.03)
+    h, b = 2*H/rows, .92 if small else .62
+    for j in range(rows):
+        for i in range(-3, 4):
+            x = i*b + (b/2 if j % 2 else 0)
+            g = rbox(max(x-b/2, -W)+.02, -H+j*h+.02, min(x+b/2, W)-.02, -H+(j+1)*h-.02, .03) if min(x+b/2, W)-max(x-b/2, -W) > .1 else None
+            if g is not None:
+                m.slab(g, .34, paint(("#D9593F", "#C94A34", "#E26B4C")[(i*2+j) % 3]), bevel=.035)
+    m = Model(c, .36, -.34, .7, (-6, 10, 0), .66 if small else .6)
+    m.slab(SHIELD, .24, "white", bevel=.08)
+    m.slab(SHIELD.buffer(-.13), .1, paint(BLUE), z=.12, bevel=.035)
+    m.slab(moved(CHECK, 0, .02, .56), .1, "white", z=.18, bevel=.035)
+
+
+@both("org.byo.Containers")
+def containers(c, small):
+    """Freight containers, one on the other."""
+    for x, y, z, k, dark in ((-.02, -.4, 0, "#3F7FE8", "#2D62C4"), (.06, .36, 0, "#F08A3C", "#CF6A22")):
+        m = Gear(c, x, y, z, (16, -32, 0), .92)
+        w, h, d = 1.62, .72, .86
+        m.box(0, 0, 0, w, h, d, paint(k), .03)
+        n = 5 if small else 10
+        for i in range(n):                                          # corrugated sides
+            m.box(-w/2+.12+(i+.5)*(w-.24)/n, 0, d/2+.01, (w-.24)/n*.5, h-.2, .05, paint(dark), .015)
+        for y_ in (-1, 1):
+            m.box(0, y_*(h/2-.045), d/2+.015, w+.02, .09, .06, paint(k), .02)
+            for x_ in (-1, 1):
+                m.box(x_*(w/2-.05), y_*(h/2-.05), d/2+.02, .13, .13, .08, "steel", .02)
+        s = 1                                                       # the doors at the end that is seen
+        m.box(s*(w/2+.01), 0, 0, .03, h-.14, .03, paint(dark), .006)
+        for z_ in ((-.2, .2) if small else (-.29, -.11, .11, .29)):
+            m.rod((s*(w/2+.035), -h/2+.06, z_), (s*(w/2+.035), h/2-.06, z_), .022, "white")
+
+
+@both("org.byo.Shelf")
+def shelf(c, small):
+    """Things that wait above a shelf until they are fetched."""
+    m = Gear(c, 0, -.62, 0, (18, -14, 0), 1)
+    wood = T("#C98F52")
+    m.box(0, 0, 0, 1.86, .15, .72, wood, .04)
+    for x in (-.6, .6):
+        m.slab(Polygon([(-.0, .0), (.42, .0), (0, -.34)]).buffer(.03), .12, "steel", loc=(x, -.1, -.2), rot=(0, -90, 0), bevel=.03)
+    for what, x, y, s in ((("🖼️", -.42, .24, .5), ("🎵", .46, .2, .5)) if small else (("🖼️", -.52, .06, .42), ("📄", .06, .3, .46), ("🎵", .6, .0, .38))):
+        draw(c, what, x, y, s, .2)
