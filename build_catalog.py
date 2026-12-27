@@ -398,8 +398,8 @@ def games_chapter(b):
     if not (d/"cards/768").exists():
         print("no games: run build_games.py first")
         return
-    card = lambda n: d/"cards/768"/f"{n}.png"
-    backs = sorted(p.stem for p in (d/"cards/768").glob("back-*.png"))
+    card = lambda n: d/"cards/768"/f"{n}.webp"
+    backs = sorted(p.stem for p in (d/"cards/768").glob("back-*.webp"))
     b.open("Games",
            "Playing cards with a linen finish, and the pieces of a mine field. The deck has court cards, two jokers and a choice of backs; some backs come in two pictures that "
            "alternate. The hand that holds cards is available in every skin tone.",
@@ -417,7 +417,7 @@ def games_chapter(b):
     b.grid([(card(n), n) for n in backs if n not in hands], 5, 128, 540, 7.5)
     b.heading("Backs with a hand", 130, f"{len(hands)}")
     b.grid([(card(n), n) for t in ("", "-light", "-medium-light", "-medium", "-medium-dark", "-dark") for f in ("", "-2") if (n := f"back-sleeve{t}{f}") in hands], 6, 104, 420, 7.5)
-    slots = sorted(p.stem for p in (d/"cards/768").glob("slot-*.png"))
+    slots = sorted(p.stem for p in (d/"cards/768").glob("slot-*.webp"))
     b.heading("Places on the table", 100, f"{len(slots)}")
     b.grid([(on(card(n), "#9A9A9A"), n) for n in slots], 8, 76, 300, 7.2)
     pieces = sorted((d/"mines/256").glob("*.png"))
@@ -597,7 +597,7 @@ def supply(b):
     b.y = H; b.mark("Files and licences", 0)
     b.text(MARGIN-1, H-92, "Files and licences", 46, HEAVY)
     goods = [("NudgeEmoji.ttf", "Emoji", "Install it as a font."), ("NudgeIcons.tar.xz", "Desktop icons, BYO", "Unpack it in ~/.local/share/icons and select the theme Nudge."),
-             ("NudgeSymbols.tar.xz", "Symbols", "PNG files by name; names.json lists which names share a picture."), ("NudgeGames.tar.xz", "Games", "PNG files in directories by height."),
+             ("NudgeSymbols.tar.xz", "Symbols", "PNG files by name; names.json lists which names share a picture."), ("NudgeGames.tar.xz", "Games", "PNG files, the large cards WebP, in directories by height."),
              ("NudgeCrayons.tar.xz", "Crayons", "PNG files in directories by height."), ("NudgeWine.tar.xz", "Wine", "Run apply.py on the source of Wine, or take the files in by-number.")]
     x = [MARGIN, MARGIN+118, MARGIN+224, W-MARGIN]
     y = H-134

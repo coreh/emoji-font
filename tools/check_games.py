@@ -7,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from build_games import HEIGHTS                          # noqa: E402
+from build_games import FINE, HEIGHTS                          # noqa: E402
 from games import DRAWN, faces, mines                    # noqa: E402
 
 board = {n for n in DRAWN if DRAWN[n].__module__ == mines.__name__}
@@ -15,11 +15,11 @@ deck = {*faces.NAMES, "joker-red", "joker-black", *(n for n in DRAWN if n.starts
 bad, count = [], 0
 for kind, names in (("cards", deck), ("mines", board)):
     for h in HEIGHTS[kind]:
-        here = ROOT/"dist/games"/kind/str(h)
-        found = {p.stem for p in here.glob("*.png")}
+        here, ext = ROOT/"dist/games"/kind/str(h), "webp" if h >= FINE else "png"
+        found = {p.stem for p in here.glob(f"*.{ext}")}
         bad += [f"{kind}/{h}: missing {n}" for n in sorted(names - found)] + [f"{kind}/{h}: unexpected {n}" for n in sorted(found - names)]
         for n in sorted(names & found):
-            im = Image.open(here/f"{n}.png").convert("RGBA")
+            im = Image.open(here/f"{n}.{ext}").convert("RGBA")
             a = im.getchannel("A")
             count += 1
             if im.height != h or a.getextrema()[1] < 40:

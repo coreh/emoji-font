@@ -110,7 +110,8 @@ def cards():
             yield n, cut(art(n), CARD).resize(paper.size, 1)
 
 
-HEIGHTS = {"cards": (96, 192, 288, 384, 768, 1152, 1536, 2048), "mines": (16, 24, 32, 48, 64, 128, 256)}
+FINE = 768                                               # from this height on cards are WebP: the linen makes PNG files five to ten times as large
+HEIGHTS = {"cards": (96, 192, 288, 384, 768, 2048), "mines": (16, 24, 32, 48, 64, 128, 256)}
 
 
 def assemble(dest):
@@ -128,10 +129,10 @@ def assemble(dest):
         d, n, im = job
         for h in HEIGHTS[d]:
             w = round(h*71/96) if d == "cards" else round(h*13/23) if n.startswith("led-") else h
-            p = dest/d/str(h)/f"{n}.png"
+            p = dest/d/str(h)/f"{n}.{'webp' if h >= FINE else 'png'}"
             p.parent.mkdir(parents=True, exist_ok=True)
             small = im.convert("RGBa").resize((w, h), 1).convert("RGBA")
-            small.save(p, optimize=True)
+            small.save(p, quality=92, method=5) if h >= FINE else small.save(p, optimize=True)
     with ThreadPoolExecutor() as pool:
         list(pool.map(save, jobs))
     shutil.copy(ROOT/"assets/cards/README.md", dest/"COURT-CARDS.md")

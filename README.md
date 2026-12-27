@@ -61,7 +61,7 @@ the kind of thing, a phone or a laptop with a tablet, without a logo (`sf/makes.
 
 ## Games
 
-`dist/NudgeGames.tar.xz` has a deck of cards, 96 to 2048 px high, and the pieces of a Minesweeper board, 16 to 256 px:
+`dist/NudgeGames.tar.xz` has a deck of cards, 96 to 2048 px high (PNG up to 384 px, WebP at 768 and 2048), and the pieces of a Minesweeper board, 16 to 256 px:
 
 - `cards/<height>/`: `spades-a` … `clubs-k`, `joker-red`, `joker-black`, the empty places `slot-*`, and the backs: remakes of those of the old Windows
   Solitaire and Spider. Backs with a `-2` are the second picture of the four that move now and then: the robot's gauges, the castle's bats, the sun on
