@@ -361,3 +361,23 @@ def color_meter(c, small):
     with c.at(.44, .44, .72 if small else .66):
         pipette(c, .5, fine=True)
     c.depth -= .6
+
+
+@both("org.byo.Launcher")
+def launcher(c, small):
+    """Every application at once: nine shapes like sweets in a tray."""
+    m = Model(c, 0, 0, 0, (-7, 9, 0), 1)
+    R0, rim = .92, .12
+    tray = rbox(-R0, -R0, R0, R0, .3)
+    m.slab(tray, .2, paint("#EEF3FC"), bevel=.05)
+    m.slab(tray.difference(tray.buffer(-rim)), .22, paint(BLUE), z=.12, bevel=.06)
+    d, r = (.5, .2) if small else (.5, .185)
+    square, disc = rbox(-r, -r, r, r, .07), ell(0, 0, r*1.06)
+    if small:
+        shapes = [square]*9
+    else:
+        shapes = [square, disc, star(0, -.01, r*1.32, r*.72, soft=.02), heart(0, 0, r*1.1), square, poly((-r*1.12, -r), (r*1.12, -r), (0, r*1.1), r=.05),
+                  disc, poly((0, -r*1.3), (r*1.3, 0), (0, r*1.3), (-r*1.3, 0), r=.05), square]
+    colours = (RED, "#F08A3C", GOLD, "#F06BA8", GREEN, "#2FB5C8", BLUE, "#8E62E0", "#4A5478")
+    for i, (g, k) in enumerate(zip(shapes, colours)):
+        m.slab(moved(g, (i % 3-1)*d, (1-i//3)*d), .16, shiny(k), z=.17, bevel=.06)
