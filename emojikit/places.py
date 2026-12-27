@@ -341,10 +341,10 @@ def cap(m, g, r, h, mat):
             m._link(me, mat)
 
 
-def globe(c, lon, lat, r=.9):
+def globe(c, lon, lat, r=.9, land=.022):
     m = Model(c)
     m.ball(0, 0, 0, r, tint("#4A8CE4", "#2450A8", "#A4D0FF"))
-    cap(m, continents(lon, lat, r), r, .022, tint("#7CC24E", "#3E8A34", "#C4EA8C"))
+    cap(m, continents(lon, lat, r), r, land, tint("#7CC24E", "#3E8A34", "#C4EA8C"))
     return m
 
 

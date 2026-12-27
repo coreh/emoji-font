@@ -16,22 +16,23 @@ def both(name):
 
 # ---------------------------------------------------------------- the browser
 
-def web(c, lon, small, r=.9, tilt=14, hub=64):
-    """A spider web around the globe. Its hub lies near the north pole; the rounds sag between the threads that run down from there."""
-    globe(c, lon, tilt)
-    m = Model(c)
-    silk = glass("#F7FAFF", .74)
-    a = np.radians(90-hub)
-    north = np.array((0, np.cos(a), np.sin(a)))                     # the hub, and two directions across
-    e1, e2 = np.array((1., 0, 0)), np.array((0, -np.sin(a), np.cos(a)))
-    n = 10 if small else 16
-    R0 = r + (.045 if small else .034)
+def web(c, lon, small, r=.9, tilt=14):
+    """A spider web thrown over the globe: a few thick threads from a hub that leans to the right, and three rounds that sag between them.
+    It ends well above the bottom, so that the globe stays in sight."""
+    m = globe(c, lon, tilt, land=.008)                              # flat land, that the web can lie close to it
+    silk = "white"
+    north = np.array((.15, .77, 0))                                # the hub, and two directions across
+    north[2] = np.sqrt(1-north@north)
+    e1 = np.cross((0, 1, 0), north); e1 /= np.linalg.norm(e1)
+    e2 = np.cross(north, e1)
+    n = 7 if small else 9
+    R0 = r
 
     def at(d, t):
         """d: angle from the hub, t: direction, both in radians."""
         return R0*(np.cos(d)*north + np.sin(d)*(np.cos(t)*e1 + np.sin(t)*e2))
-    turns = np.radians(np.arange(n)*360/n + (0 if small else 5))
-    w = (.03, .022) if small else (.0145, .0095)
+    turns = np.radians(np.arange(n)*360/n + (270-16 if small else 270-13))
+    w = (.062, .05) if small else (.036, .029)
 
     def thread(pts, wide):
         pts = np.array(pts)
@@ -41,13 +42,11 @@ def web(c, lon, small, r=.9, tilt=14, hub=64):
             if keep[q[0]] and len(q) > 2:
                 m.tube([tuple(p) for p in pts[q]], wide, silk).visible_shadow = True
     for t in turns:
-        thread([at(d, t) for d in np.linspace(0, np.radians(150), 60)], w[0])
-    rounds = (24, 50, 80, 112) if small else (9, 18, 28.5, 40, 53, 67, 82, 98, 115)
-    for d in np.radians(rounds):
-        for i, t in enumerate(turns):
-            step = 2*np.pi/n
-            thread([at(d*(1-(.13 if small else .115)*np.sin(np.pi*u)), t+step*u) for u in np.linspace(0, 1, 12)], w[1])
-    m.ball(*at(0, 0), (.05 if small else .03), silk)
+        thread([at(d, t) for d in np.linspace(0, np.radians(106), 48)], w[0])
+    for d in np.radians((34, 80) if small else (24, 52, 82)):
+        for t in turns:
+            thread([at(d*(1-.24*np.sin(np.pi*u)**.8), t+2*np.pi/n*u) for u in np.linspace(0, 1, 16)], w[1])
+    m.ball(*at(0, 0), (.08 if small else .05), silk)
 
 
 for _name, _lon in (("web-browser", 17), ("web-browser-americas", -84), ("web-browser-asia-australia", 118)):
