@@ -540,7 +540,7 @@ def cover(b):
     b.text(MARGIN, H-193, EDITION, 10, ROMAN, SOFT)
     import sf
     rows = ["😀 🚀 🍓 🎸 🦊 🌍", "@folder-pictures 😎 @license-mit 🐙 #camera.fill 🍕", "🎈 @org.byo.Agents 🌸 ~wizard-hat 🐱 @application-pdf", "🎁 #10.circle 🤖 @org.byo.ColorPicker 🌈 ⏰",
-            "@web-browser 🍩 ~race-car 🐢 @license-gpl-3 🥳", "📷 🦋 #heart.circle.fill 🍄 @org.byo.Maps ⚽"]
+            "@web-browser 🍩 ~race-car 🐢 @license-gpl-3 🥳", "📷 🦋 🏆 🍄 @org.byo.Maps ⚽"]
     cell = W/6
     top = cell*6
     for r, row in enumerate(rows):
@@ -639,7 +639,7 @@ def main():
     ap.add_argument("--only", nargs="+", choices=CHAPTERS, default=list(CHAPTERS))
     a = ap.parse_args()
     toc, words = [], {}
-    for _ in range(2):                                              # the second time the page numbers are known
+    for _ in range(3):                                              # the page numbers are known the second time, the length of the index the third
         b = Book(a.out, toc, words)
         cover(b)
         contents(b)
