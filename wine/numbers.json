@@ -99,7 +99,7 @@
   "39": "=folder-fonts",
   "40": "dlls/shell32/resources/menu.ico",
   "41": "dlls/shell32/resources/optical_disc.ico",
-  "42": "dlls/shell32/resources/menu.ico",
+  "42": "=sf:tree",
   "43": "=folder-remote",
   "44": "dlls/shell32/resources/favorites.ico",
   "45": "dlls/shell32/resources/log_off.ico",

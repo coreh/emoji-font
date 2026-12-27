@@ -352,6 +352,7 @@ LEFT_ALONE = {"dlls/comctl32/idi_dragarrow.ico": "a mark that shows where a drag
 
 SHELL = {k: v for k, v in (line.split() for line in """
     IDI_SHELL_ENTIRE_NETWORK        sf:network
+    IDI_SHELL_TREE                  sf:tree
     IDI_SHELL_MODEM_FOLDER          modem
     IDI_SHELL_APP_FOLDER            folder-system
     IDI_SHELL_PRINTERS_FOLDER       folder-print
