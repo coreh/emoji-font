@@ -49,12 +49,12 @@ def taskbar(a, p, s):
     a.put(a.rr(0, 0, 16, 30), band(a, p["bar"]))
 
 
-@part("start-button", 48, 24, (4, 12, 4, 4), ("", "pressed"), "x")
+@part("start-button", 48, 24, (4, 12, 4, 4), ("", "hover", "pressed"), "x")
 def start(a, p, s):
-    c = dk(p["start"], .2) if s else p["start"]
+    c = {"": p["start"], "hover": lt(p["start"], .14), "pressed": dk(p["start"], .2)}[s]
     r = (0, 11, 11, 0)
     a.put(a.rr(0, 0, 48, 24, r), dk(c, .45), .6)
-    a.put(a.rr(0, 0, 47, 24, r), a.down(0, 24, (0, dk(c, .34)), (.12, dk(c, .14)), (.5, c), (1, lt(c, .08))) if s else
+    a.put(a.rr(0, 0, 47, 24, r), a.down(0, 24, (0, dk(c, .34)), (.12, dk(c, .14)), (.5, c), (1, lt(c, .08))) if s == "pressed" else
           a.down(0, 24, (0, dk(c, .06)), (.07, lt(c, .5)), (.17, lt(c, .24)), (.42, lt(c, .04)), (.72, dk(c, .05)), (.9, dk(c, .18)), (1, dk(c, .4))))
 
 

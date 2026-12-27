@@ -529,3 +529,91 @@ def shelf(c, small):
         m.slab(Polygon([(-.0, .0), (.42, .0), (0, -.34)]).buffer(.03), .12, "steel", loc=(x, -.1, -.2), rot=(0, -90, 0), bevel=.03)
     for what, x, y, s in ((("🖼️", -.42, .24, .5), ("🎵", .46, .2, .5)) if small else (("🖼️", -.52, .06, .42), ("📄", .06, .3, .46), ("🎵", .6, .0, .38))):
         draw(c, what, x, y, s, .2)
+
+
+# ---------------------------------------------------------------- help, words, sound and pictures
+
+@both("org.byo.Feedback")
+def feedback(c, small):
+    """Something to say, and a pencil to write it down."""
+    m = Model(c, -.08, .1, 0, (-6, 10, 0), 1)
+    bubble = union(rbox(-.86, -.5, .86, .78, .3), poly((-.56, -.3), (-.02, -.4), (-.62, -.92), r=.05))
+    m.slab(bubble, .26, paint(BLUE), bevel=.08)
+    m.slab(moved(BANG, -.3, .15, .82 if small else .72), .12, "white", z=.16, bevel=.04)
+    draw(c, "✏️", .5, -.42, .72 if small else .66, .9)
+
+
+@both("org.byo.Help")
+def help_app(c, small):
+    draw(c, "🛟", 0, 0, 1)
+    m = Model(c, 0, 0, .1, (-6, 10, 0), 1)
+    m.slab(ell(0, 0, .47 if small else .43), .2, paint(BLUE), bevel=.06)
+    m.slab(text("?", 0, 0, .66 if small else .56, bold=.02 if small else 0), .1, "white", z=.14, bevel=.03)
+
+
+@both("org.byo.Dictionary")
+def dictionary_app(c, small):
+    from .desktop import dictionary
+    if not small:
+        return dictionary(c)
+    m = Gear(c, -.03, 0, 0, (12, -30, 0), 1)
+    book(m, "red", marks=[(text("A", .03, 0, .86, bold=.03), "#FFFFFF")])
+
+
+@both("org.byo.Mixer")
+def mixer(c, small):
+    """Faders of a mixing desk, one colour each."""
+    m = Gear(c, 0, 0, 0, (-8, -14, 0), 1)
+    m.slab(rbox(-.92, -.84, .92, .84, .16), .22, paint("#4A5478"), bevel=.06)
+    rows = ((-.52, .3, RED), (0, -.3, GOLD), (.52, .08, GREEN)) if small else ((-.63, .22, RED), (-.21, -.32, GOLD), (.21, .4, GREEN), (.63, -.06, "#6AA5FF"))
+    w, hw, hh = (.075, .21, .15) if small else (.045, .16, .11)
+    for x, y, k in rows:
+        m.slab(rbox(x-w, -.64, x+w, .64, w*.98), .05, "#1E2438", z=.11, bevel=.01)
+        if not small:
+            for i, t in enumerate(np.linspace(-.6, .6, 7)):
+                for s in (-1, 1):
+                    m.slab(rbox(x+s*.13-.035, t-.011, x+s*.13+.035, t+.011, .01), .012, paint("#8F9BC4"), z=.115, bevel=.003)
+        m.slab(rbox(x-hw, y-hh, x+hw, y+hh, .05), .2, paint(k), z=.2, bevel=.05)
+        m.slab(rbox(x-hw+.03, y-.022, x+hw-.03, y+.022, .015), .03, "white", z=.31, bevel=.008)
+
+
+@both("org.byo.Paint")
+def paint_app(c, small):
+    """The palette, and a brush that has just been in the blue."""
+    from emojikit.wardrobe import paintbrush
+    draw(c, "🎨", -.06, -.04, 1.02)
+    paintbrush(c, .42, -.34, .95, (0, 0, 40), 1.0 if small else .92, paint(BLUE))
+
+
+@both("org.byo.Photos")
+def photos(c, small):
+    """Prints on a pile: the sea in front, others below."""
+    def print_(m, back):
+        m.slab(rbox(-.72, -.78, .72, .72, .05), .07, "white", bevel=.025)
+        pic = rbox(-.6, -.48, .6, .6, .02)
+        ob = m.slab(pic, .02, "white", z=.04, bevel=.005)
+        hills = lambda *p: Polygon([*spline(list(p)), (1, -1), (-1, -1)]).intersection(pic)
+        m.print(ob, [(pic, back)] if back else
+                [(pic, "#7FC8F6"), (rbox(-.6, -.2, .6, .16, 0), "#BFE7FB"), (ell(.26, .32, .16 if small else .13), "#FFE066"), (rbox(-.6, -.48, .6, -.06, 0), "#2F86D8"),
+                 (hills((-1, .3), (-.5, .22), (-.14, -.06), (.02, -.2), (.2, -.6)), "#5FB45C"), (hills((-1, -.3), (-.3, -.28), (.2, -.42), (1, -.4)), "#FFE0A0")])
+    for x, y, z, turn, back in ((.12, .08, 0, -15, "#F7A6C4"), (-.1, .08, .14, 10, "#FFC46B"), (0, -.06, .28, -3, None)):
+        if small and back == "#FFC46B":
+            continue
+        print_(Gear(c, x, y, z, (0, -8, turn), 1), back)
+
+
+@both("org.byo.Stocks")
+def stocks(c, small):
+    """A course on a dark board, on its way up."""
+    m = Gear(c, 0, 0, 0, (-6, -12, 0), 1)
+    m.slab(rbox(-.94, -.84, .94, .84, .16), .2, "steel", bevel=.05)
+    board = rbox(-.82, -.72, .82, .72, .07)
+    ob = m.slab(board, .04, "white", z=.1, bevel=.01)
+    line = [(-.7, -.36), (-.34, .02), (-.1, -.2), (.3, .3)] if small else [(-.72, -.4), (-.5, -.12), (-.34, -.26), (-.1, .1), (.08, -.06), (.36, .28)]
+    grid = [] if small else [(union(*[rbox(-.82, y-.007, .82, y+.007, 0) for y in (-.42, -.14, .14, .42)], *[rbox(x-.007, -.72, x+.007, .72, 0) for x in (-.55, -.27, 0, .27, .55)]).intersection(board), "#34406A")]
+    m.print(ob, [(board, "#1F2847"), (Polygon([*line, (.62, .56), (.62, -.72), (line[0][0], -.72)]).intersection(board), "#1F4B4C"), *grid], (-.82, -.72, .82, .72))
+    w = .15 if small else .1
+    m.slab(stroke(line+[(.5, .46)], w), .1, paint("#3CCB5A"), z=.15, bevel=.03)
+    (x0, y0), k = (.5, .46), .3 if small else .24
+    tip = moved(rotated(poly((k, 0), (-k*.55, k*.95), (-k*.55, -k*.95), r=.02), 48), x0, y0)
+    m.slab(tip, .11, paint("#3CCB5A"), z=.16, bevel=.03)
