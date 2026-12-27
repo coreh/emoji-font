@@ -5,7 +5,7 @@
   build_catalog.py --out other.pdf --only symbols games
 
 It looks like the catalogs of graphic arts suppliers and picture libraries of the early 1990s: Helvetica, hairlines and reference numbers. The typeface
-comes from the package fonts-urw-base35.
+comes from the package fonts-urw-base35. The pages have no colour of their own, which would change how the pictures look.
 What has no picture yet is left out, and its chapter says so.
 """
 import argparse, functools, io, json, re, sys
@@ -138,7 +138,7 @@ class Book:
         self.c.setTitle("Nudge Emoji: catalog"); self.c.setSubject("Every picture and its name")
         self.toc, self.marks = toc, []                              # marks of the pass before, and of this one
         self.index, self.words = words, {}                          # in the same way: word -> pages
-        self.chapter, self.number, self.color, self.section, self.y = None, 0, INK, "", TOP
+        self.chapter, self.number, self.section, self.y = None, 0, "", TOP
         self.guide, self.count = [], 0
 
     def text(self, x, y, s, size=9, font=TEXT, color=INK, align="left"):
@@ -162,7 +162,7 @@ class Book:
         a, z, to = (MARGIN, W-MARGIN, "right") if right else (W-MARGIN, MARGIN, "left")
         if self.number:
             y = H-78-self.number*46
-            self.c.setFillColor(self.color); self.c.rect(W-15 if right else 0, y, 15, 34, stroke=0, fill=1)
+            self.c.setFillColor(INK); self.c.rect(W-15 if right else 0, y, 15, 34, stroke=0, fill=1)
             self.text(W-7.5 if right else 7.5, y+13, str(self.number), 11, HEAVY, WHITE, "center")
         if not opening:
             self.text(MARGIN, H-41, self.chapter, 10.5, HEAVY)
@@ -185,16 +185,15 @@ class Book:
     def mark(self, title, level):
         key = f"m{len(self.marks)}"
         self.c.bookmarkHorizontal(key, 0, min(H, self.y+20)); self.c.addOutlineEntry(title, key, level, closed=level == 0)
-        self.marks.append((title, level, self.c.getPageNumber(), key, self.color))
+        self.marks.append((title, level, self.c.getPageNumber(), key))
 
-    def open(self, title, color, copy, facts, shown):
+    def open(self, title, copy, facts, shown):
         """The first page of a chapter: its number, a few pictures at a good size, what it is, and the facts in a table. shown: (picture, name), three of them."""
         self.number = list(NUMBERS).index(title)+1
-        self.chapter, self.color, self.section, self.count = title, HexColor(color), "", 0
+        self.chapter, self.section, self.count = title, "", 0
         self.y = H; self.mark(title, 0)
-        self.c.setFillColor(self.color); self.c.rect(0, H-262, W, 262, stroke=0, fill=1)
-        self.text(MARGIN-9, H-236, str(self.number), 250, HEAVY, WHITE)
-        self.text(W-MARGIN, H-236, title, 46, HEAVY, WHITE, "right")
+        self.text(MARGIN-9, H-236, str(self.number), 250, HEAVY)
+        self.text(W-MARGIN, H-236, title, 46, HEAVY, INK, "right")
         cell, y = (W-2*MARGIN)/3, H-290
         for i, (p, name) in enumerate(shown):
             x = MARGIN+cell*i
@@ -254,7 +253,7 @@ class Book:
                 if numbers:
                     self.count += 1
                     ref = f"{self.number*10000+self.count}"
-                    self.text(x, y, ref, size-.6, BOLD, self.color); y -= lead
+                    self.text(x, y, ref, size-.6, BOLD); y -= lead
                     self.guide.append(ref)
                 for r in rs:
                     self.text(x, y, r, size, TEXT); y -= lead
@@ -295,7 +294,7 @@ def big(s):
 def emoji_chapter(b):
     groups, rest = emoji_groups()
     plain, toned = sum(len(g[1]) for g in groups), sum(len(g[2]) for g in groups)
-    b.open("Emoji", "#E3461F",
+    b.open("Emoji",
            f"The complete set of Unicode emoji as a colour font. Every picture is a three dimensional model, drawn in one style and lit from the upper left. The {plain:,} emoji "
            "are shown in the order of an emoji keyboard, with their Unicode names. Versions in other skin tones follow each group.",
            [("File", "NudgeEmoji.ttf"), ("Emoji", f"{plain:,}"), ("Versions in skin tones", f"{toned:,}"), ("Standard", "Unicode Emoji 18.0"), ("Sizes", "32, 64, 128 px"),
@@ -329,7 +328,7 @@ def icons_chapter(b):
     titles = {"places": "Places and folders", "mimetypes": "Kinds of files", "apps": "Applications", "categories": "Categories", "actions": "Actions",
               "devices": "Devices", "status": "Status", "emblems": "Emblems", "emotes": "Emotes", "intl": "Flags"}
     total = sum(len(names_in(c)) for c in titles)
-    b.open("Desktop icons", "#1F5FBF",
+    b.open("Desktop icons",
            "An icon theme for every desktop that follows the freedesktop.org standard. It covers the whole icon naming specification, and adds folders and kinds of files that are in "
            "daily use. Files, folders and applications have a second, plainer drawing for sizes from 16 to 24 px.",
            [("File", "NudgeIcons.tar.xz"), ("Names", f"{total}"), ("Sizes", "16\u2013256 px"), ("Files and applications", "16\u2013512 px"), ("Format", "PNG, icon theme"), ("Licence", "MIT")],
@@ -354,7 +353,7 @@ def icons_chapter(b):
 def byo_chapter(b):
     ns = names_in("byo")
     signs = [n for n in ns if n.startswith("license-")]
-    b.open("BYO", "#6C3BC4",
+    b.open("BYO",
            "Icons whose names are in no standard: applications of the BYO desktop, and signs for software licences. The general signs are round and have a colour for each kind of "
            "licence. The licences themselves are rectangular, in the colour of their kind. All are in a directory of their own, byo, in the icon theme.",
            [("File", "NudgeIcons.tar.xz"), ("Directory", "byo"), ("Applications and others", f"{len(ns)-len(signs)}"), ("Licence signs", f"{len(signs)}"), ("Sizes", "16\u2013512 px"), ("Licence", "MIT")],
@@ -380,7 +379,7 @@ def symbols_chapter(b):
     names = {n: sign(n) for n in sorted(sf.NAMES) if sf.resolve(n)}
     have = [(p, n) for n, p in names.items() if p]
     less = "" if len(have) == len(names) else f" This edition shows {len(have):,} of them; the others are in preparation."
-    b.open("Symbols", "#0E7F72",
+    b.open("Symbols",
            f"Pictures for {len(names):,} SF Symbols names, for use on any system. Only the names and their meaning are shared with Apple's set; every drawing is original. Signs are "
            "outlines, and solid when the name ends in .fill. Names with the same meaning share a picture."+less,
            [("File", "NudgeSymbols.tar.xz"), ("Names", f"{len(names):,}"), ("Sizes", "64, 128 px"), ("Format", "PNG, names.json"), ("Order", "Alphabetical"), ("Licence", "MIT")],
@@ -401,7 +400,7 @@ def games_chapter(b):
         return
     card = lambda n: d/"cards/768"/f"{n}.png"
     backs = sorted(p.stem for p in (d/"cards/768").glob("back-*.png"))
-    b.open("Games", "#1E7A45",
+    b.open("Games",
            "Playing cards with a linen finish, and the pieces of a mine field. The deck has court cards, two jokers and a choice of backs; some backs come in two pictures that "
            "alternate. The hand that holds cards is available in every skin tone.",
            [("File", "NudgeGames.tar.xz"), ("Cards", "52, and 2 jokers"), ("Backs", str(len(backs))), ("Cards, height", "96\u20132,048 px"), ("Mine field", "16\u2013256 px"),
@@ -420,7 +419,7 @@ def games_chapter(b):
     b.grid([(card(n), n) for t in ("", "-light", "-medium-light", "-medium", "-medium-dark", "-dark") for f in ("", "-2") if (n := f"back-sleeve{t}{f}") in hands], 6, 104, 420, 7.5)
     slots = sorted(p.stem for p in (d/"cards/768").glob("slot-*.png"))
     b.heading("Places on the table", 100, f"{len(slots)}")
-    b.grid([(on(card(n), "#2F8F58"), n) for n in slots], 8, 76, 300, 7.2)
+    b.grid([(on(card(n), "#9A9A9A"), n) for n in slots], 8, 76, 300, 7.2)
     pieces = sorted((d/"mines/256").glob("*.png"))
     b.heading("Mine field", note=f"{len(pieces)}")
     b.grid([(p, p.stem) for p in pieces], 9, 38, 128, 6.8)
@@ -445,7 +444,7 @@ def crayons_chapter(b):
         a = np.asarray(im).astype(float)
         c = np.array([int(color[i:i+2], 16)/255 for i in (1, 3, 5)])
         return Image.fromarray(np.dstack([a[..., 1:2]*(1-c)+a[..., :1]*c, a[..., 3]]).round().astype(np.uint8), "RGBA")
-    b.open("Crayons", "#C22F6B",
+    b.open("Crayons",
            "A wax crayon for colour pickers, in ten stages of wear from new to blunt with a torn paper. It is supplied in red. A shader gives it any other colour: rgb = mix(tex.ggg, "
            "tex.rrr, color.rgb). Only the upper end wears down, so that rows of crayons can stand in front of each other.",
            [("File", "NudgeCrayons.tar.xz"), ("Stages of wear", "10"), ("Colours", "Any, with a shader"), ("Sizes", "128\u20131,024 px"), ("Format", "PNG"), ("Licence", "MIT")],
@@ -479,7 +478,7 @@ def wine_chapter(b):
     table = json.loads((d/"numbers.json").read_text())
     ico = lambda m, i: d/table[m][str(i)]
     W_ = lambda n: built(n, "wine")
-    b.open("Wine", "#7D1D3F",
+    b.open("Wine",
            "Icons for Wine, which runs Windows programs on other systems. They are listed by the file and the number under which programs ask for them. pifmgr.dll, moricons.dll and "
            "imageres.dll are not part of Wine and are added. A number without a picture is blank in Wine as well.",
            [("File", "NudgeWine.tar.xz"), ("Icons", f"{sum(map(len, table.values()))}"), ("Before Wine is built", "apply.py"), ("After Wine is built", "by-number"), ("Format", "ICO"), ("Licence", "MIT")],
@@ -497,7 +496,7 @@ def wine_chapter(b):
 def index(b):
     """Words of the names, and the pages they are on."""
     words = {w: sorted(p) for w, p in b.index.items() if len(p) < 16}
-    b.number, b.chapter, b.section, b.color = 0, "Index", "", INK
+    b.number, b.chapter, b.section = 0, "Index", ""
     b.mark("Index", 0)
     b.text(MARGIN, b.y-15, "Index", 19, HEAVY); b.y -= 34
     cols, gap, size, lead = 6, 10, 6.6, 8.1
@@ -567,15 +566,15 @@ def contents(b):
     heads = [i for i, m in enumerate(b.toc) if m[1] == 0]
     y, x = H-128, MARGIN+178
     for j, i in enumerate(heads):
-        title, _, page, k, color = b.toc[i]
+        title, _, page, k = b.toc[i]
         subs = [m for m in b.toc[i+1:heads[j+1] if j+1 < len(heads) else None] if len(m[0]) > 1 and m[0] != "0\u20139"]
         b.rule(y, .9)
         n = list(NUMBERS).index(title)+1 if title in NUMBERS else ""
-        b.text(MARGIN, y-17, str(n), 14, HEAVY, color); b.text(MARGIN+20, y-17, title, 14, HEAVY); b.text(W-MARGIN, y-17, str(page), 14, HEAVY, color, "right")
+        b.text(MARGIN, y-17, str(n), 14, HEAVY); b.text(MARGIN+20, y-17, title, 14, HEAVY); b.text(W-MARGIN, y-17, str(page), 14, HEAVY, INK, "right")
         b.text(MARGIN+20, y-30, NUMBERS.get(title, ""), 9, ROMAN, SOFT)
         c.linkRect("", k, (MARGIN, y-34, x-10, y), Border="[0 0 0]")
         line, wide = y-16, 148                                      # the sections in two columns
-        for q, (t, _, pg, kk, _) in enumerate(subs):
+        for q, (t, _, pg, kk) in enumerate(subs):
             at = x+(q % 2)*(wide+12)
             b.text(at, line, t, 9, ROMAN); b.text(at+wide-8, line, str(pg), 9, ROMAN, SOFT, "right")
             c.linkRect("", kk, (at, line-3, at+wide, line+9), Border="[0 0 0]")
@@ -594,7 +593,7 @@ def contents(b):
 def supply(b):
     """The last page: the files, how to use them, and the licences."""
     c = b.c
-    b.number, b.chapter, b.section, b.color = 0, "Files and licences", "", INK
+    b.number, b.chapter, b.section = 0, "Files and licences", ""
     b.y = H; b.mark("Files and licences", 0)
     b.text(MARGIN-1, H-92, "Files and licences", 46, HEAVY)
     goods = [("NudgeEmoji.ttf", "Emoji", "Install it as a font."), ("NudgeIcons.tar.xz", "Desktop icons, BYO", "Unpack it in ~/.local/share/icons and select the theme Nudge."),
