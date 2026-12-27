@@ -543,7 +543,7 @@ def cover(b):
     b.text(W-MARGIN, H-176, "Catalog", 21, HEAVY, INK, "right")
     b.text(MARGIN, H-193, EDITION, 10, ROMAN, SOFT)
     import sf
-    rows = ["😀 🚀 🍓 🎸 🦊 🌍", "@folder-pictures 😎 @license-mit 🐙 #camera.fill 🍕", "🎈 @org.byo.Agents 🌸 ~wizard-hat 🐱 @application-pdf", "🎁 #10.circle 🤖 @org.byo.ColorPicker 🌈 ⏰",
+    rows = ["😀 🚀 🍓 🎸 🦊 🌍", "@folder-pictures 😎 @license-mit 🐙 #lock.shield 🍕", "🎈 @org.byo.Agents 🌸 ~wizard-hat 🐱 @application-pdf", "🎁 #10.circle 🤖 @org.byo.ColorPicker 🌈 ⏰",
             "@web-browser 🍩 ~race-car 🐢 @license-gpl-3 🥳", "📷 🦋 🏆 🍄 @org.byo.Maps ⚽"]
     cell = W/6
     top = cell*6

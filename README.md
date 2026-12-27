@@ -23,7 +23,7 @@ file's emoji and `--draft` makes quick small versions. `--blend 😀` also saves
 
 ## Catalog
 
-`build_catalog.py` makes a PDF with every picture of all the sets and its name, with contents and text that can be searched.
+`dist/NudgeCatalog.pdf`, made by `build_catalog.py`, shows every picture of all the sets with its name, and has contents, an index and text that can be searched.
 
 ## Desktop icons
 

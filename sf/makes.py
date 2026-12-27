@@ -12,7 +12,7 @@ BLACK = T(DARK)
 GENERAL = [(r"\.gen\d(?=\.|$)", ""), (r"\bipodtouch", "ipod.touch"), (r"\bipodshuffle", "ipod.shuffle"), (r"\bhomepodmini", "homepod.mini"), (r"\bairpodspro|\bairpods\.pro", "airpods"),
            (r"\bairpodsmax|\bairpods\.max", "headphones.over.ear"), (r"^airpods?\.(left|right)", r"earbuds.stemless.\1"), (r"^earpods$", "airpods"), (r"\bappletvremote", "av.remote"), (r"\bmacpro(?!\.server)", "pc"),
            (r"\bairplay(audio|video)", r"airplay.\1"), (r"\bvisionpro", "vision.pro"), (r"\bmacbook", "laptopcomputer"), (r"\bicloud", "cloud"), (r"\bmessage", "bubble.left"),
-           (r"^(?:lock\.shield|xserve)(\.raid)?$", "server.rack"), (r"^macpro\.server", "server.rack"), (r"^airport\.ex.*", "wifi.router"), (r"ckeckmark", "checkmark")]
+           (r"^xserve(\.raid)?$", "server.rack"), (r"^macpro\.server", "server.rack"), (r"^airport\.ex.*", "wifi.router"), (r"ckeckmark", "checkmark")]
 
 
 def general(name):

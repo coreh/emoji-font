@@ -743,7 +743,7 @@ def cone_(c, x=-.34, s=.8):
 @family(r"speaker\.(plus|minus)")
 def volume(c, m):
     cone_(c)
-    Model(c, .56, .04, .5, (-6, 10, 0), .62).slab(MARKS[m[1]](), .34, paint(BADGE_COLOR[m[1]]), bevel=.09)
+    Model(c, .56, .04, .5, (-6, 10, 0), .62).slab(MARKS[m[1]](), .34, paint(BADGE_COLOR.get(m[1], "blue")), bevel=.09)
 
 
 @family(r"speaker\.(?:wave\.)?([123])")
