@@ -17,7 +17,7 @@ from . import sculpt
 from .lettering import text
 from .mesh import inflate, triangulate
 from .palette import WHITE, glass, tint
-from .props import Model, R
+from .props import Model, R, folded
 from .sculpt import capsule3, ellipsoid, roundbox, smax, smin
 from .shapes import *
 
@@ -450,14 +450,11 @@ def spiral(m, xs, y, z, r=.075, mat="steel", w=.018, vertical=False):
         m.tube(p, w, mat, True)
 
 
-def letter(m, w=1.7, h=1.16, mat="paper", seal=None, z=0):
+def letter(m, w=1.7, h=1.16, mat="paper", seal=None):
     """Closed envelope."""
-    m.box(0, 0, z, w, h, .1, mat, .03)
-    for k in (-1, 1):
-        m.tube([(k*w*.48, -h*.46, z+.052), (k*w*.1, .0, z+.052)], .012, "steel")
-    m.slab(poly((-w*.483, h*.483), (w*.483, h*.483), (w*.055, -h*.1), (-w*.055, -h*.1), r=.05), .05, mat, z=z+.075, bevel=.02)
+    folded(m, w, h, mat)
     if seal:
-        m.slab(heart(0, -.06, .19), .1, seal, z=z+.12, bevel=.045)
+        m.slab(heart(0, -.09, .19), .1, seal, z=.13, bevel=.045)
 
 
 def coin(m, x, y, z, r, mark=None, mat="gold", rot=(0, 0, 0), depth=.14):

@@ -269,19 +269,10 @@ def folded(m, w, h, mat="paper"):
     return m._link(me, mat)
 
 
-def folded_envelope(c):
+def envelope(c):
     m = Model(c, 0, 0, 0, (-6, -16, -5), .94)
     folded(m, 1.84, 1.24)
     m.slab(heart(0, -.09, .19), .1, "red", z=.13, bevel=.045)
-
-
-def envelope(c):
-    m = Model(c, 0, 0, 0, (-6, -16, -5), .94)
-    m.box(0, 0, 0, 1.84, 1.24, .1, "paper", .03)
-    for k in (-1, 1):
-        m.tube([(k*.88, -.57, .052), (k*.2, .0, .052)], .014, "steel")
-    m.slab(poly((-.89, .6), (.89, .6), (.1, -.12), (-.1, -.12), r=.05), .05, "paper", z=.075, bevel=.02)
-    m.slab(heart(0, -.06, .19), .1, "red", z=.12, bevel=.045)
 
 
 def rose(c):
