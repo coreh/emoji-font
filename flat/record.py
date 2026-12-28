@@ -131,6 +131,15 @@ def drive(c, y=0.0, mat="steel", slot=False):
     return m
 
 
+def tray(c, y=-.3):
+    """The tray from the front, open at the top."""
+    from emojikit.shapes import poly
+    m = Gear(c, 0, y+.04, 0, (0, 0, 0), .95)
+    m.slab(poly((-.78, .42), (.78, .42), (.92, -.02), (.92, -.5), (-.92, -.5), (-.92, -.02), r=.05), .1, "paper", z=-.3)
+    m.slab(poly((-.92, .02), (-.42, .02), (-.3, -.2), (.3, -.2), (.42, .02), (.92, .02), (.92, -.56), (-.92, -.56), r=.05), .1, "#6F8FD6", z=.52)
+    return m
+
+
 def sheet(m, w, h, marks=(), x=0, y=0, z=0, curl=None, mat="white", bend=.0, thick=.02, amount=.42, rot=(0, 0, 0), r=.1):
     """Paper with a corner folded over."""
     from emojikit.shapes import rbox
@@ -160,10 +169,10 @@ class Recording:
         for c, n, f in self.swaps:
             setattr(c, n, f)
         self.names = []
-        for f in (folded, sheet, drive):                               # functions that many modules have imported
+        for f in (folded, sheet, drive, tray):                               # functions that many modules have imported
             for mod in list(sys.modules.values()):
                 if getattr(mod, "__name__", "").split(".")[0] in ("emojikit", "emoji", "icons", "sf") and callable(old := mod.__dict__.get(f.__name__)) \
-                        and getattr(old, "__module__", "") in ("emojikit.props", "emojikit.gear", "icons.kit"):
+                        and getattr(old, "__module__", "") in ("emojikit.props", "emojikit.gear", "icons.kit", "emoji.office"):
                     self.names.append((mod, f.__name__, old)); setattr(mod, f.__name__, f)
 
     def __exit__(self, *_):

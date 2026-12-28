@@ -1,6 +1,7 @@
 """Flat drawings for the few things that the 3D ones build in a way which has no good outline, in their place and of their shape."""
 import numpy as np
 
+import sf
 from emoji import REGISTRY, key
 from emojikit.props import Model
 from icons import DRAWN
@@ -12,7 +13,10 @@ DEEP = "#8C9BC8"                                            # lines on steel and
 
 def own(what):
     def deco(fn):
-        (DRAWN if what in DRAWN else REGISTRY)[what if what in DRAWN else key(what)] = fn
+        if what in sf.DRAWN:
+            sf.DRAWN[what] = fn
+        else:
+            (DRAWN if what in DRAWN else REGISTRY)[what if what in DRAWN else key(what)] = fn
         return fn
     return deco
 
@@ -226,3 +230,11 @@ def folded_map(c, pin=False):
 
 mono(key("🗺️"))(lambda c: folded_map(c))
 DRAWN["org.byo.Maps@small"] = lambda c: folded_map(c, True)
+
+
+@own("greetingcard")
+def greeting(c):
+    m = Model(c)
+    m.slab(poly((.3, -.72), (.92, -.6), (.92, .8), (.3, .72), r=.04), .05, "white", z=-.1)
+    m.slab(rbox(-.82, -.86, .52, .86, .07), .1, "pink", z=.05)
+    m.slab(heart(-.15, .02, .42), .1, "red", z=.2)

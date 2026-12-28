@@ -16,6 +16,9 @@ def load(f):
     return None if isinstance(found, str) else [Layer(wkb.loads(g), k, how) for g, k, how in found]
 
 
+ONE_OF = re.compile(r"(square|circle)\.grid|dpad|arrowkeys")            # one of several is meant
+
+
 def figure(k):
     """People are drawn as one silhouette in one colour."""
     return k.startswith("figure") or bool(re.match(r"(1f3c[2-4a-c]|1f6b[4-6]|1f93[4-e]|1f9d[0-f]|1f6a3|1f483|1f57a|26f9|1f9cd|1f46[7-f])", k))
@@ -31,7 +34,7 @@ def draw(job):
     for grid in (0, 1e-6, 1e-5, 1e-4):                      # rarely two outlines meet so closely that they need a grid
         fix = lambda ls: [q._replace(shape=set_precision(q.shape, grid)) for q in ls] if grid else ls
         try:
-            return f.stem, svg_mono(fix(small or big), figure(f.stem)), svg_color(fix(big))
+            return f.stem, svg_mono(fix(small or big), figure(f.stem), bool(ONE_OF.match(f.stem))), svg_color(fix(big))
         except GEOSException as e:
             problem = repr(e)
     return f.stem, None, problem

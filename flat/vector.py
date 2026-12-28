@@ -144,14 +144,30 @@ def together(layers):
 
 
 def silhouettes(layers):
-    """The parts of a person in one colour; plates, arrows and the like keep theirs."""
-    return [q if q.kind == "slab" and q.shape.area > 1.6 or light(q.color) and q.shape.area > .5 else q._replace(color="#111111") for q in layers]
+    """The parts of a person in one colour. Plates keep theirs, and so does everything on a badge or a sign beside the person."""
+    out, signs = [], Polygon()
+    for q in layers:
+        g = q.shape
+        if light(q.color) and q.kind == "slab" and .03 < g.area < 1.6 and g.area > .96*g.convex_hull.area:
+            signs = signs.union(g.buffer(.03))
+        keep = q.kind == "slab" and g.area > 1.6 or light(q.color) and g.area > .5 or not signs.is_empty and g.difference(signs).area < .1*g.area
+        out.append(q if keep else q._replace(color="#111111"))
+    return out
 
 
-def mono(layers, person=False):
+GREYS = ("#8C98B8", "#BCD6FA", "#98A4C6")
+
+
+def emphasis(layers):
+    """Of a row of things of which one is meant, the others are only outlined."""
+    grey = [q for q in layers if q.color in GREYS]
+    return layers if not grey or len(grey) == len(layers) else [q._replace(color="#E9EDF8") if q in grey else q for q in layers]
+
+
+def mono(layers, person=False, one_of=False):
     """All in one colour. Dark parts are solid. Light ones are cut out of what lies below them; if nothing dark follows along their edge they get a
     border, and if they are lines, they are drawn as lines. Where parts of different colour meet, a gap parts them."""
-    layers = silhouettes(layers) if person else together(layers)
+    layers = silhouettes(layers) if person else together(emphasis(layers) if one_of else layers)
     ink, tops = Polygon(), []                               # tops: (colour, visible area) of what is drawn, to know where gaps belong
     darks = [None if light(q.color) else q.shape for q in layers]
 
@@ -207,8 +223,8 @@ def frame(b):
 HEAD = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VIEW} {VIEW}" width="{VIEW}" height="{VIEW}"'
 
 
-def svg_mono(layers, person=False):
-    g = mono(layers, person)
+def svg_mono(layers, person=False, one_of=False):
+    g = mono(layers, person, one_of)
     if g.is_empty:
         return None
     return f'{HEAD} fill="currentColor"><path d="{path(g, frame(g.bounds))}"/></svg>\n'
