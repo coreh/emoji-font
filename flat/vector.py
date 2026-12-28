@@ -161,14 +161,21 @@ def mono(layers, person=False):
         tops = [(k, b) for k, a in tops if not (b := a.difference(g)).is_empty]
     for i, q in enumerate(layers):
         g = q.shape
-        if light(q.color) and not (slim(g) and g.difference(ink).area > .5*g.area):
+        near = [d for d in darks[i+1:i+3] if d is not None]
+        edge = bool(near) and unary_union(near).intersection(g).area > .4*g.area                    # the white edge of the sign that follows
+        if light(q.color) and edge and g.intersection(ink).area > .02 and slim(g):
+            cut(g)
+        elif light(q.color) and not (slim(g) and g.intersection(unary_union([a for c, a in tops if c != "line"])).area < .5*g.area):
             free = g.difference(ink).area > .25*g.area and g.area > .02
             before = ink
             cut(g)
             if not free:
                 continue
             later = unary_union([d for d in darks[i+1:i+6] if d is not None])
-            halo = not later.is_empty and g.intersection(before).area > .02 and g.buffer(-.088*np.sqrt(g.area)).difference(later).area < .04*g.area
+            halo = not later.is_empty and g.intersection(before).area > .02 and g.buffer(-.082*np.sqrt(g.area)).difference(later).area < .015*g.area
+            if near and not halo and g.intersection(before).area > .02:                            # around letters and other thin signs
+                sign = unary_union(near).intersection(g)
+                halo = .25*g.area < sign.area < .56*g.area and g.difference(sign.buffer(.11)).area < .08*g.area
             w = min(LINE, .3*np.sqrt(g.area))
             rim = g.difference(g.buffer(-w, 16, join_style="mitre"))
             if halo or not later.is_empty and later.intersection(rim).area > .6*rim.area:
@@ -207,8 +214,17 @@ def svg_mono(layers, person=False):
     return f'{HEAD} fill="currentColor"><path d="{path(g, frame(g.bounds))}"/></svg>\n'
 
 
+def told_apart(layers):
+    """White things on a white plate become a little darker."""
+    if not layers or not (light(layers[0].color) and layers[0].kind == "slab" and layers[0].shape.area > 1.6):
+        return layers
+    far = lambda k: max(abs(int(k[i:i+2], 16)-int(layers[0].color[i:i+2], 16)) for i in (1, 3, 5))
+    return [q if i == 0 or q.kind == "print" or far(q.color) > 14 else q._replace(color="#BECAEE") for i, q in enumerate(layers)]
+
+
 def svg_color(layers, tone=lambda k: k):
     """Flat colours: neighbours in the stack with one colour become one path, and what nobody sees is left out."""
+    layers = told_apart(layers)
     seen, cover = [], Polygon()
     for q in reversed(layers):
         vis = q.shape.difference(cover)

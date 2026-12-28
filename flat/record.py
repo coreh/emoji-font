@@ -214,15 +214,6 @@ def shade(h, side):
     return "#" + "".join(f"{round(int(h[i:i+2], 16)*(1-k)+int(to[i-1:i+1], 16)*k):02X}" for i in (1, 3, 5))
 
 
-def lost():
-    """Whether something was printed as pixels, which a vector cannot show."""
-    for ob in bpy.data.objects:
-        rec = NOTES.get(ob.name, {})
-        if rec.get("picture") or ob.type == "MESH" and not rec and any(n.type == "TEX_IMAGE" for m in ob.data.materials if m and m.node_tree for n in m.node_tree.nodes):
-            return True
-    return False
-
-
 def silhouette(M, ob, turned=False):
     """Of a mesh, by colour: [(material index, area, highest z)]."""
     me = ob.data

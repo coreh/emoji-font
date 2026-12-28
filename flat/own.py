@@ -108,3 +108,121 @@ def dice(c):
     m = Model(c)
     ob = m.slab(rbox(-.82, -.82, .82, .82, .2), .1, "white")
     m.print(ob, [(union(*[ell(x*.44, y*.44, .165) for x, y in ((-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0))]), "#3A4060")])
+
+
+# ---------------------------------------------------------------- balls and flags, whose marks are painted on the 3D ones
+
+def ball(c, color, seams, ink, w=.09):
+    m = Model(c)
+    disc = ell(0, 0, .9)
+    ob = m.slab(disc, .1, color)
+    m.print(ob, [(union(*[stroke(s, w) if isinstance(s, (list, np.ndarray)) else s for s in seams]), ink)])
+
+
+own("🏀")(lambda c: ball(c, "#EE7F2D", [[(-1, 0), (1, 0)], [(0, -1), (0, 1)], arc(-1.12, 0, .74, .86, -90, 90), arc(1.12, 0, .74, .86, 90, 270)], "#3A2A2A"))
+own("🎾")(lambda c: ball(c, "#B9D633", [arc(-1.12, 0, .74, .9, -90, 90), arc(1.12, 0, .74, .9, 90, 270)], "#5C7A12", .12))
+own("⚾")(lambda c: ball(c, "white", [*[arc(k*1.12, 0, .74, .9, 90-k*0, 270) if k > 0 else arc(k*1.12, 0, .74, .9, -90, 90) for k in (-1, 1)],
+                                     *[[(k*(1.12-.74*np.cos(t))-.09, .9*np.sin(t)-.02), (k*(1.12-.74*np.cos(t))+.09, .9*np.sin(t)+.02)] for k in (-1, 1) for t in (-.7, -.35, 0, .35, .7)]], "#D8402C", .06))
+
+
+@own("⚽")
+def football(c):
+    at = lambda r, a: (r*np.cos(np.radians(a)), r*np.sin(np.radians(a)))
+    spots = [poly(*[at(.34, 90+72*i) for i in range(5)], r=.02)]
+    spots += [poly(at(.7, 90+72*i-19), at(.62, 90+72*i), at(.7, 90+72*i+19), at(1.1, 90+72*i+20), at(1.1, 90+72*i-20)) for i in range(5)]
+    lines = [[at(.3, 90+72*i), at(.66, 90+72*i)] for i in range(5)]
+    ball(c, "white", [*spots, *lines], "#2E3450", .07)
+
+
+@own("🏐")
+def volleyball(c):
+    turned = lambda p, a: [(x*np.cos(a)-y*np.sin(a), x*np.sin(a)+y*np.cos(a)) for x, y in p]
+    seams = []
+    for i in range(3):
+        a = np.radians(120*i+90)
+        seams += [turned(spline([(0, 0), (.3, .2), (.62, .22), (1, .05)]), a), turned(spline([(.27, -.19), (.55, -.12), (.95, -.3)]), a), turned(spline([(.13, .1), (.3, .46), (.6, .8)]), a)]
+    ball(c, "#F4D35E", seams, "#3F6FC4", .07)
+
+
+WAVE = spline([(-.62, .78), (-.3, .86), (.1, .7), (.5, .62), (.88, .74)])
+
+
+def banner(c, marks, color):
+    m = Model(c)
+    down = [(x, y-1.02) for x, y in WAVE]
+    ob = m.slab(Polygon([*WAVE, *down[::-1]]).buffer(-.02).buffer(.02), .1, color)
+    m.print(ob, marks(WAVE))
+    m.slab(rbox(-.76, -.92, -.6, .94, .07), .1, "#6E7DB2", z=.1)
+
+
+own("🏳️")(lambda c: banner(c, lambda w: [], "white"))
+
+
+@own("🏁")
+def finish(c):
+    def squares(w):
+        w = np.array(w)
+        x = np.linspace(w[0, 0], w[-1, 0], 6)
+        y = lambda v: float(np.interp(v, w[:, 0], w[:, 1]))
+        return [(union(*[Polygon([(x[i], y(x[i])-.255*j), (x[i+1], y(x[i+1])-.255*j), (x[i+1], y(x[i+1])-.255*(j+1)), (x[i], y(x[i])-.255*(j+1))]).buffer(.004) for i in range(5) for j in range(4) if (i+j) % 2]), "#2A2F45")]
+    banner(c, squares, "white")
+
+
+def bell(c):
+    m = Model(c)
+    m.slab(ell(0, -.72, .2), .06, "#D88A1E", z=-.1)
+    m.slab(ell(0, .84, .11), .06, "#F9CB2E")
+    side = spline([(0, .84), (.3, .76), (.5, .5), (.56, .1), (.64, -.3), (.84, -.56)])
+    m.slab(Polygon([*side, (.8, -.66), (-.8, -.66), *[(-x, y) for x, y in side[::-1]]]).buffer(-.02).buffer(.05), .1, "#F9CB2E")
+
+
+own("🔔")(bell)
+
+
+@own("🔕")
+def bell_off(c):
+    bell(c)
+    m = Model(c, 0, 0, 1)
+    m.slab(stroke([(-.72, .74), (.72, -.74)], .28), .1, "white")
+    m.slab(stroke([(-.72, .74), (.72, -.74)], .15), .1, "#CE1C12", z=.1)
+
+
+@own("folder-favorites")
+def favourites(c):
+    from icons.kit import shut_folder, star
+    shut_folder(c)
+    m = Model(c, .44, -.34, 1, (0, 0, 0), .56)
+    g = star(0, 0, .95, .45, soft=.04)
+    m.slab(g.buffer(.13), .1, "white")
+    m.slab(g, .1, "#F08A1C", z=.1)
+
+
+# ---------------------------------------------------------------- pictures that need another drawing in one colour
+
+MONO = {}
+
+
+def mono(*keys):
+    def deco(fn):
+        for k in keys:
+            MONO[k+"@small"] = fn
+        return fn
+    return deco
+
+
+def folded_map(c, pin=False):
+    m = Model(c)
+    x, d = (-.9, -.3, .3, .9), (.08, -.08, .08, -.08)
+    panels = [poly((x[i], .62+d[i]), (x[i+1], .62+d[i+1]), (x[i+1], -.66+d[i+1]), (x[i], -.66+d[i]), r=.02) for i in range(3)]
+    m.slab(union(*panels), .1, "white")
+    m.slab(union(*[stroke([(x[i], .6+d[i]), (x[i], -.64+d[i])], .09) for i in (1, 2)]), .1, "#3A4060", z=.1)
+    if pin:
+        g = Model(c, .16, .3, 1, (0, 0, 0), .62)
+        a = np.radians(np.linspace(-32, 212, 40))
+        drop = Polygon([*np.c_[.62*np.cos(a), .3+.62*np.sin(a)], (0, -.92)]).difference(ell(0, .3, .24))
+        g.slab(Polygon(drop.exterior).buffer(.13), .1, "white"); g.slab(drop, .1, "#E8442E", z=.1)
+    return m
+
+
+mono(key("🗺️"))(lambda c: folded_map(c))
+DRAWN["org.byo.Maps@small"] = lambda c: folded_map(c, True)

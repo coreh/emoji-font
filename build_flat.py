@@ -17,12 +17,12 @@ def drawings():
     import icons, sf
     from emoji import REGISTRY
     from flat import own                                    # noqa: F401  (replaces a few drawings)
-    keys = {sf.picture(n) for n in sf.NAMES if sf.resolve(n)} | {k for n, k in icons.ICONS.items() if n not in icons.FLAGS} | {f"{n}@small" for n in icons.SMALL}
-    return {k: icons.DRAWN.get(k) or REGISTRY.get(k) or sf.drawing(k) for k in sorted(keys)}
+    keys = {sf.picture(n) for n in sf.NAMES if sf.resolve(n)} | {k for n, k in icons.ICONS.items() if n not in icons.FLAGS} | {f"{n}@small" for n in icons.SMALL} | set(own.MONO)
+    return {k: own.MONO.get(k) or icons.DRAWN.get(k) or REGISTRY.get(k) or sf.drawing(k) for k in sorted(keys)}
 
 
 def worker(part, of):
-    from flat.record import lost, record
+    from flat.record import record
 
     class Late(Exception):
         pass
@@ -37,7 +37,7 @@ def worker(part, of):
         signal.alarm(60)
         try:
             found = [(q.shape.wkb, q.color, q.kind) for q in record(fn)]
-            found = (found, lost())
+
         except Late:
             found = "took too long"
         except Exception as e:
