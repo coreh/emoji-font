@@ -4,6 +4,7 @@ https://specifications.freedesktop.org/icon-naming-spec/latest/
 The International context (flag-xx) is open-ended and comes from the flag emoji instead, see icons/__init__.py.
 """
 EXTRA = {                                       # what desktops ask for beyond the specification
+    "actions": ["bookmark-new"],
     "apps": """
         web-browser
         """.split(),

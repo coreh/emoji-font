@@ -30,7 +30,6 @@
 🎂 birthday.cake
 📖 book
 📕 book.closed text.book.closed
-🔖 bookmark
 📚 books.vertical
 🧠 brain
 💼 briefcase

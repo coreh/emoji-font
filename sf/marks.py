@@ -213,6 +213,7 @@ def lobed(half=34, width=.86, tip=-.82):
     return Polygon(side+[(-x, y) for x, y in side[::-1][1:-1]]).buffer(0).buffer(-.03).buffer(.03)
 put("heart", lambda: moved(lobed(), 0, 0, .8))
 put("suit.heart", lobed)
+put("bookmark", lambda: poly((-.4, .65), (.4, .65), (.4, -.65), (0, -.3), (-.4, -.65), r=.045))      # a ribbon with a notch
 for _s in ("diamond", "club", "spade"):
     MARKS[f"suit.{_s}"] = lambda s=_s: __import__("emoji.activities", fromlist=["SUITS"]).SUITS[s]()
 put("sparkle", lambda: spark(.74, .3))

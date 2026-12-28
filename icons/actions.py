@@ -31,6 +31,11 @@ for _n, _what in (("address-book-new", "📇"), ("appointment-new", "📅"), ("c
     def new_thing(c, what=_what):
         base(c, what); badge(c, PLUS)
 
+@icon("bookmark-new")
+def new_bookmark(c):
+    from sf.marks import MARKS
+    base(c, lambda c: glyph(c, moved(MARKS["bookmark"](), 0, 0, 1.36), "blue"), 1); badge(c, PLUS)
+
 @icon("document-new")
 def new_page(c):
     base(c, lambda c: page(c, [])); badge(c, PLUS)
