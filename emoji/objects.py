@@ -55,7 +55,7 @@ def coffee(c): props.cup(c)
 def rose(c): props.rose(c)
 
 @emoji("✉")
-def envelope(c): props.envelope(c)
+def envelope(c): props.folded_envelope(c)
 
 @emoji("🎵")
 def note(c): props.note(c)

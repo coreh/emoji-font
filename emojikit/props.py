@@ -243,6 +243,38 @@ def cake(c):
         m.lathe(np.maximum(spline([(.004, 0), (.06, .06), (.075, .12), (.045, .22), (.004, .32)]), [.003, -9]), "orange", (x, .54, z), smooth=180, bevel=0)
 
 
+def folded(m, w, h, mat="paper"):
+    """A closed envelope of one piece of paper: the flaps begin flush at the edges they are folded over, and rise towards their tips."""
+    d, lift = .1, .055
+    body = sculpt.slab(rbox(-w/2, -h/2, w/2, h/2, .035), d, .03)
+
+    def flap(y0, tip, rise, base):
+        """From the edge at y0 to the tip; base: how far it lies above the body at the edge."""
+        k = np.sign(tip-y0)
+        g = poly((-w/2, y0), (w/2, y0), (w*.07, tip), (-w*.07, tip), r=.035)
+        f, thick = sculpt.slab(g, .07, .02), .07
+
+        def at(P):
+            Q = P.copy()
+            Q[..., 2] = P[..., 2] - (d/2-thick/2+base) - rise*(P[..., 1]-y0)*k/abs(tip-y0)
+            return f(Q)
+        return at
+    low, top = flap(-h/2, .06*h, .032, 0), flap(h/2, -.13*h, lift, 0)
+    solid = lambda P: np.minimum(np.minimum(body(P), low(P)), top(P))
+    v, f, n = sculpt.mesh(solid, (-w/2-.03, -h/2-.03, -d/2-.03), (w/2+.03, h/2+.03, d/2+lift+.04), (.012, .012, .008))
+    me = bpy.data.meshes.new("envelope")
+    me.from_pydata(v.tolist(), [], f.tolist())
+    me.shade_smooth()
+    me.normals_split_custom_set_from_vertices(n)
+    return m._link(me, mat)
+
+
+def folded_envelope(c):
+    m = Model(c, 0, 0, 0, (-6, -16, -5), .94)
+    folded(m, 1.84, 1.24)
+    m.slab(heart(0, -.09, .19), .1, "red", z=.13, bevel=.045)
+
+
 def envelope(c):
     m = Model(c, 0, 0, 0, (-6, -16, -5), .94)
     m.box(0, 0, 0, 1.84, 1.24, .1, "paper", .03)
