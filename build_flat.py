@@ -16,12 +16,13 @@ def drawings():
     """Key -> the drawing, for every picture of the symbols and the icon theme; flags stay as they are."""
     import icons, sf
     from emoji import REGISTRY
+    from flat import own                                    # noqa: F401  (replaces a few drawings)
     keys = {sf.picture(n) for n in sf.NAMES if sf.resolve(n)} | {k for n, k in icons.ICONS.items() if n not in icons.FLAGS} | {f"{n}@small" for n in icons.SMALL}
     return {k: icons.DRAWN.get(k) or REGISTRY.get(k) or sf.drawing(k) for k in sorted(keys)}
 
 
 def worker(part, of):
-    from flat.record import record
+    from flat.record import lost, record
 
     class Late(Exception):
         pass
@@ -36,6 +37,7 @@ def worker(part, of):
         signal.alarm(60)
         try:
             found = [(q.shape.wkb, q.color, q.kind) for q in record(fn)]
+            found = (found, lost())
         except Late:
             found = "took too long"
         except Exception as e:

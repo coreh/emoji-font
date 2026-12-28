@@ -59,6 +59,23 @@ the kind of thing, a phone or a laptop with a tablet, without a logo (`sf/makes.
     .venv/bin/python build_symbols.py                   # -> dist/symbols/Nudge
     .venv/bin/python tools/check_symbols.py
 
+## Flat vectors
+
+![Some of the flat icons](docs/flat.png)
+
+`dist/NudgeFlat.tar.xz` holds the icons and symbols as flat SVGs, for themes with a plainer look. They are the same shapes: the drawings run without modelling anything, and
+their outlines become lines and Bezier curves (`flat/`). There are two kinds:
+
+- in one colour, `currentColor`, to be tinted by whoever draws them. Light parts are cut out, and what lies on top has a gap around it.
+- in flat colours, without light or shadow.
+
+`NudgeFlat/` is a freedesktop.org icon theme with both (`go-next`, `go-next-symbolic`). It inherits from Nudge, which fills in for flags and pictures that do not work flat.
+`NudgeFlatSymbols/mono/` and `color/` have the symbols by name; `names.json` says which exist.
+
+    .venv/bin/python build_flat.py --record      # draws all outlines -> build/flat
+    .venv/bin/python build_flat.py               # -> dist/flat
+    .venv/bin/python tools/check_flat.py
+
 ## Games
 
 `dist/NudgeGames.tar.xz` has a deck of cards, 96 to 2048 px high (PNG up to 384 px, WebP at 768 and 2048), and the pieces of a Minesweeper board, 16 to 256 px:
@@ -116,6 +133,7 @@ share a file: `by-number/numbers.json` says which.
 | `icons/` | The desktop icons, and the table of names that borrow an emoji |
 | `sf/` | The symbols: `__init__.py` explains how a name finds its picture |
 | `games/`, `wine/`, `crayons.py` | Cards and Minesweeper; what Wine needs beyond the icons and symbols; the crayons |
+| `flat/` | Flat vectors: recording the drawings, curves, one colour, the theme |
 | `themes/` | The desktop theme: drawing kit, parts, preview, wallpaper |
 | `emojikit/parts.py` | Face parts: eyes, brows, mouths, tongue, blush, hearts, stars |
 | `emojikit/props.py` | Modelled props: hats, glasses, cup, cake, gift... |

@@ -132,9 +132,26 @@ def slim(g):
     return g.buffer(-.062).area < .06*g.area
 
 
-def mono(layers):
+def together(layers):
+    """Neighbours in the stack that are pieces of one light body, such as the balls of a cloud, as one."""
+    out = []
+    for q in layers:
+        if out and q.color == out[-1].color and q.kind in ("mesh", "tube") and out[-1].kind in ("mesh", "tube") and light(q.color) and not (q.kind == "tube" and slim(q.shape)) and q.shape.distance(out[-1].shape) < .01:
+            out[-1] = q._replace(shape=out[-1].shape.union(q.shape).buffer(.02).buffer(-.02))      # no hairlines between them
+        else:
+            out.append(q)
+    return out
+
+
+def silhouettes(layers):
+    """The parts of a person in one colour; plates, arrows and the like keep theirs."""
+    return [q if q.kind == "slab" and q.shape.area > 1.6 or light(q.color) and q.shape.area > .5 else q._replace(color="#111111") for q in layers]
+
+
+def mono(layers, person=False):
     """All in one colour. Dark parts are solid. Light ones are cut out of what lies below them; if nothing dark follows along their edge they get a
     border, and if they are lines, they are drawn as lines. Where parts of different colour meet, a gap parts them."""
+    layers = silhouettes(layers) if person else together(layers)
     ink, tops = Polygon(), []                               # tops: (colour, visible area) of what is drawn, to know where gaps belong
     darks = [None if light(q.color) else q.shape for q in layers]
 
@@ -146,11 +163,12 @@ def mono(layers):
         g = q.shape
         if light(q.color) and not (slim(g) and g.difference(ink).area > .5*g.area):
             free = g.difference(ink).area > .25*g.area and g.area > .02
+            before = ink
             cut(g)
             if not free:
                 continue
             later = unary_union([d for d in darks[i+1:i+6] if d is not None])
-            halo = not later.is_empty and later.intersection(g).area > .56*g.area and later.area < 1.1*g.area
+            halo = not later.is_empty and g.intersection(before).area > .02 and g.buffer(-.088*np.sqrt(g.area)).difference(later).area < .04*g.area
             w = min(LINE, .3*np.sqrt(g.area))
             rim = g.difference(g.buffer(-w, 16, join_style="mitre"))
             if halo or not later.is_empty and later.intersection(rim).area > .6*rim.area:
@@ -159,7 +177,7 @@ def mono(layers):
             tops.append(("rim", rim))
         else:
             k = "line" if light(q.color) else q.color
-            if k != "line" and g.area < .7*ink.area and g.intersection(ink).area > (.6 if slim(g) and q.kind == "tube" else .9)*g.area and all(c != k for c, a in tops if a.intersects(g)):
+            if k != "line" and g.area < .7*ink.area and g.intersection(ink).area > (.6 if slim(g) and q.kind == "tube" else .9)*g.area and not person and all(c != k for c, a in tops if a.intersects(g)):
                 cut(g)                                      # a mark on a face
                 continue
             other = [a for c, a in tops if c not in (k, "rim")]
@@ -182,8 +200,8 @@ def frame(b):
 HEAD = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VIEW} {VIEW}" width="{VIEW}" height="{VIEW}"'
 
 
-def svg_mono(layers):
-    g = mono(layers)
+def svg_mono(layers, person=False):
+    g = mono(layers, person)
     if g.is_empty:
         return None
     return f'{HEAD} fill="currentColor"><path d="{path(g, frame(g.bounds))}"/></svg>\n'

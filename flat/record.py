@@ -22,7 +22,7 @@ from emojikit.gear import Gear
 from emojikit.props import Model
 
 Layer = namedtuple("Layer", "shape color kind")             # kind: slab, print, tube, or mesh (a solid that has no outline of its own)
-TURN = 42                                                   # a group turned less than this is seen from the front instead
+TURN = 46                                                   # a group turned less than this is seen from the front instead
 NOTES = {}                                                  # object name -> what was drawn
 ORDER = []
 
@@ -121,6 +121,16 @@ def folded(m, w, h, mat="paper"):
     return ob
 
 
+def drive(c, y=0.0, mat="steel", slot=False):
+    """The disk drive from the front."""
+    from emojikit.shapes import ell, rbox, stroke, union
+    m = Gear(c, 0, y, 0, (0, 0, 0), .96)
+    ob = m.slab(rbox(-.92, -.36, .92, .36, .12), .3, mat)
+    m.print(ob, [(rbox(-.7, .02, .7, .13, .04), "#484C66"), (rbox(.42, -.2, .7, -.09, .04), "#3F7BDC")] if slot else
+            [(union(*[stroke([(-.62+i*.2, -.14), (-.62+i*.2, .14)], .08) for i in range(4)]), "#484C66"), (ell(.62, 0, .1), "#3DA35D")])
+    return m
+
+
 def sheet(m, w, h, marks=(), x=0, y=0, z=0, curl=None, mat="white", bend=.0, thick=.02, amount=.42, rot=(0, 0, 0), r=.1):
     """Paper with a corner folded over."""
     from emojikit.shapes import rbox
@@ -150,10 +160,10 @@ class Recording:
         for c, n, f in self.swaps:
             setattr(c, n, f)
         self.names = []
-        for f in (folded, sheet):                               # functions that many modules have imported
+        for f in (folded, sheet, drive):                               # functions that many modules have imported
             for mod in list(sys.modules.values()):
                 if getattr(mod, "__name__", "").split(".")[0] in ("emojikit", "emoji", "icons", "sf") and callable(old := mod.__dict__.get(f.__name__)) \
-                        and getattr(old, "__module__", "") in ("emojikit.props", "emojikit.gear"):
+                        and getattr(old, "__module__", "") in ("emojikit.props", "emojikit.gear", "icons.kit"):
                     self.names.append((mod, f.__name__, old)); setattr(mod, f.__name__, f)
 
     def __exit__(self, *_):
@@ -196,7 +206,24 @@ def on_picture(M, g, z=0.0):
     return affinity.affine_transform(g, [M[0][0], M[0][1], M[1][0], M[1][1], M[0][2]*z+M[0][3], M[1][2]*z+M[1][3]])
 
 
-def silhouette(M, ob):
+def shade(h, side):
+    """Top faces lighter, faces to the right darker."""
+    if not side:
+        return h
+    to, k = ("FFFFFF", .3) if side == 1 else ("20264A", .16)
+    return "#" + "".join(f"{round(int(h[i:i+2], 16)*(1-k)+int(to[i-1:i+1], 16)*k):02X}" for i in (1, 3, 5))
+
+
+def lost():
+    """Whether something was printed as pixels, which a vector cannot show."""
+    for ob in bpy.data.objects:
+        rec = NOTES.get(ob.name, {})
+        if rec.get("picture") or ob.type == "MESH" and not rec and any(n.type == "TEX_IMAGE" for m in ob.data.materials if m and m.node_tree for n in m.node_tree.nodes):
+            return True
+    return False
+
+
+def silhouette(M, ob, turned=False):
     """Of a mesh, by colour: [(material index, area, highest z)]."""
     me = ob.data
     n = len(me.vertices)
@@ -210,8 +237,12 @@ def silhouette(M, ob):
         q = v[list(p.vertices)]
         nz = np.cross(q[1]-q[0], q[2]-q[0])[2] if len(q) == 3 else sum(a[0]*b[1]-a[1]*b[0] for a, b in zip(q, np.roll(q, -1, 0)))
         if nz > 1e-9:
-            out.setdefault((p.material_index, int((q[:, 2].mean()-low)/step)), []).append((Polygon(q[:, :2]), q[:, 2].max()))
-    return [(i, clean(unary_union([g if g.is_valid else g.buffer(0) for g, _ in gs]).buffer(.002).buffer(-.002)), max(z for _, z in gs)) for (i, _), gs in out.items()]
+            side = 0
+            if turned:                                      # the faces of a box seen from a corner
+                a = np.cross(q[1]-q[0], q[2]-q[0]); a /= max(np.linalg.norm(a), 1e-9)
+                side = 1 if a[1] > .55 else 2 if a[0] > .45 else 3 if a[0] < -.45 else 0
+            out.setdefault((p.material_index, int((q[:, 2].mean()-low)/step), side), []).append((Polygon(q[:, :2]), q[:, 2].max()))
+    return [(i, side, clean(unary_union([g if g.is_valid else g.buffer(0) for g, _ in gs]).buffer(.002).buffer(-.002)), max(z for _, z in gs)) for (i, _, side), gs in out.items()]
 
 
 def layers():
@@ -259,11 +290,12 @@ def layers():
             g = affinity.rotate(g, math.degrees(math.atan2(u[1, 1], u[0, 1])), origin=(0, 0))
             body = affinity.translate(g, M[0][3], M[1][3])
             m = rec["mat"] if isinstance(rec["mat"], str) else rec["mat"][0]
-            out.append((M[2][3], i, Layer(body, color(m), "tube")))      # at the height of its middle: what lies on it is in front
+            big = math.sqrt(sum(M[2][j]**2 for j in range(3)))
+            out.append((M[2][3]+(big if big < .3 else 0), i, Layer(body, color(m), "tube")))      # a big one at the height of its middle: what lies on it is in front
         else:
-            for mi, g, z in silhouette(M, ob):
+            for mi, side, g, z in silhouette(M, ob, facing < .72 and len(ob.data.polygons) <= 80):
                 m = ob.data.materials[mi].name if mi < len(ob.data.materials) else "#888888"
-                out.append((z, i, Layer(g, color(m), "mesh")))
+                out.append((z, i, Layer(g, shade(color(m), side), "box" if len(ob.data.polygons) <= 80 else "mesh")))
                 body = g if body is None else body.union(g)
             face = max((q[2] for q in ob.bound_box), default=0)
         if body is not None and rec.get("marks") and facing > .3:
