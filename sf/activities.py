@@ -204,7 +204,7 @@ def grown_up(c, style="tousled", hair="hair"):
 def little_one(c, style="tousled", hair="blond"):
     J = stance((0, -.42), (0, -.13), 0, (.37, -.4), (-.37, -.4), (.13, -.93), (-.13, -.93), el=(1, 0), er=(-1, 0), kl=(0, 0, 1), kr=(0, 0, 1), s=.84, wide=1.15,
                head=(0, .38), toeL=(.3, -.2, 1), toeR=(-.3, -.2, 1), palmL=(0, 0, 1), palmR=(0, 0, 1))
-    person(c, J, wear=CHILD, style=style, hair=hair, skull=1.6, cheeks=True)
+    person(c, J, wear=CHILD, style=style, hair=hair, skull=1.6, freckled=True)
 
 
 symbol("figure.stand")(fitted(grown_up, 1.86))

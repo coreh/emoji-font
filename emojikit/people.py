@@ -107,7 +107,13 @@ def _hair(style, hat, bow=0.0):
             core = ellipsoid(P, (0, HEAD[1]+.02, -.04), [r+.05 for r in HEAD_R])
             core = smax(core, np.interp(z, [-.3, -.1, .06, .2, .34], [-.05, .02, .3, .5, .56]) - y, .04)
             return smin(core, _balls(_curl_points(style == "curlylong"), .098)(P), .025)
-        if style == "tousled" and not hat:                   # short, over the tops of the ears, with a fringe in three locks
+        if style == "tousled" and hat:                       # what shows of it below a hat
+            d = ellipsoid(P, (0, HEAD[1]+.01, -.02), [r+.06 for r in HEAD_R])
+            for k in (-1, 1):
+                d = smin(d, ellipsoid(P, (k*.41, .28, .0), (.11, .24, .27)), .08)
+            low = np.interp(z, [-.4, -.1, .16, .28, .36], [-.04, .05, .12, .32, .36]) - .1*np.clip(np.abs(x)-.3, 0, .1)/.1 - bow
+            return smax(smax(d, low + .02*np.cos(x*22) - y, .04), y - .5, .02)
+        if style == "tousled":                               # short, over the tops of the ears, with a fringe in three locks
             d = ellipsoid(P, (0, HEAD[1]+.01, -.02), [r+.085 for r in HEAD_R])
             d = smin(d, ellipsoid(P, (0, .62, .02), (.36, .15, .32)), .12)
             for k in (-1, 1):

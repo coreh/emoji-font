@@ -28,7 +28,7 @@ HAIR = ("blond", "blond", "blond", "hair", "hairdark", "hairdark")     # default
 DENIM = tint("#4C5A9C")
 SHOE = tint("#343858")
 CLOTHES = {"person": "purple", "man": "green", "woman": "blue"}
-STYLE = {"person": "medium", "man": "short", "woman": "long"}
+STYLE = {"person": "tousled", "man": "short", "woman": "long"}
 HEAD_R = (.43, .47, .42)            # head space: origin in the middle of the skull, y up, z out of the face
 HEAD = .64                          # head space to canvas units at s=1
 GENDERS = {"person": "", "man": "\u200d♂️", "woman": "\u200d♀️"}
@@ -395,7 +395,8 @@ def _hair(P, style, tail, covered):
         for a, b in (((-.02, .5, .2), (-.3, .25, .36)), ((.08, .5, .22), (-.02, .26, .44)), ((.16, .48, .2), (.29, .27, .36))):
             d = smin(d, capsule3(P, a, b, .13, .06), .045)
         low = np.interp(z, [-.4, -.1, .12, .24, .34], [-.26, -.14, -.06, .15, .18])
-        return smax(d, low + .02*np.cos(x*22) - y, .04)
+        d = smax(d, low + .02*np.cos(x*22) - y, .04)
+        return smax(d, ellipsoid(P, (0, .01, -.02), [r+.045 for r in HEAD_R]) - 3*np.clip(.2-y, 0, 1), .03) if covered else d
     else:
         d = smin(d, ellipsoid(P, (0, .4, .0), (.3, .12, .3)), .14)
     if style in ("medium", "long", "flow"):
@@ -516,8 +517,8 @@ def _headpart(kind, *opt):
     return sculpt.mesh(lambda P: _hat(P, kind), (-.95, -.9, -.95), (.95, 1.4, 1.1), .026)
 
 
-def blush(c, skull, J, color="#FF7A4A", r=.17, alpha=.6, spots=((-.25, -.17), (.25, -.17))):
-    """Rosy cheeks, for children: soft spots in the skin itself, so that no outline makes eyes of them."""
+def freckles(c, skull, J, color="#A04808", r=.05, alpha=.85, spots=tuple((k*x, y) for k in (-1, 1) for x, y in ((.15, -.13), (.27, -.12), (.21, -.21)))):
+    """On the cheeks of children: spots in the skin itself, so that no outline makes eyes of them."""
     from .canvas import linear
     m = skull.active_material.copy()
     skull.data.materials[0] = m
@@ -563,8 +564,8 @@ def head(c, J, tone, hair=None, style="short", hats=(), tail=None):
 
 # ------------------------------------------------------------------ the whole person
 
-def person(c, J, tone="skin0", who="person", wear=None, hair=None, style=None, hats=(), tail=None, skull=1.0, cheeks=False):
-    """who: person, man or woman; picks clothes and hair unless wear / style say otherwise. skull: size of the head for its body. cheeks: with blush."""
+def person(c, J, tone="skin0", who="person", wear=None, hair=None, style=None, hats=(), tail=None, skull=1.0, freckled=False):
+    """who: person, man or woman; picks clothes and hair unless wear / style say otherwise. skull: size of the head for its body. freckled: for children."""
     w = dict(top=CLOTHES[who], sleeve=.75, legs=DENIM, leg=1.95, shoes=SHOE, sole=None, socks=None, gloves=None, skirt=None, low=.03, patches=())
     w.update(wear or {})
     j = dict(J)
@@ -591,6 +592,6 @@ def person(c, J, tone="skin0", who="person", wear=None, hair=None, style=None, h
                     place(c, "sole", _part(J, "sole"+k), w["sole"])
     J = J if skull == 1 else _freeze(j | {"s": j["s"]*skull})
     top = head(c, J, tone, hair, style or STYLE[who], hats, tail)
-    if cheeks:
-        blush(c, top, J)
+    if freckled:
+        freckles(c, top, J)
     return j
