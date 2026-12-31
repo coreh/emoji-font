@@ -516,7 +516,7 @@ def _headpart(kind, *opt):
     return sculpt.mesh(lambda P: _hat(P, kind), (-.95, -.9, -.95), (.95, 1.4, 1.1), .026)
 
 
-def blush(c, skull, J, color="#FF7A4A", r=.17, alpha=.6):
+def blush(c, skull, J, color="#FF7A4A", r=.17, alpha=.6, spots=((-.25, -.17), (.25, -.17))):
     """Rosy cheeks, for children: soft spots in the skin itself, so that no outline makes eyes of them."""
     from .canvas import linear
     m = skull.active_material.copy()
@@ -527,10 +527,10 @@ def blush(c, skull, J, color="#FF7A4A", r=.17, alpha=.6):
     M = matrix(c)@headspace(J)
     size = np.linalg.norm(M[:3, 0])*r
     at = add("ShaderNodeTexCoord").outputs["Object"]
-    for k in (-1, 1):
+    for x, y in spots:
         far, fade, mix = add("ShaderNodeVectorMath"), add("ShaderNodeMapRange"), add("ShaderNodeMix")
         far.operation, fade.interpolation_type, mix.data_type = "DISTANCE", "SMOOTHSTEP", "RGBA"
-        far.inputs[1].default_value = (M@(k*.25, -.17, .33, 1))[:3]
+        far.inputs[1].default_value = (M@(x, y, HEAD_R[2]*(1 - (x/HEAD_R[0])**2 - (y/HEAD_R[1])**2)**.5, 1))[:3]
         fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = .25*size, size
         fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = alpha, 0
         mix.inputs[7].default_value = linear(color)
