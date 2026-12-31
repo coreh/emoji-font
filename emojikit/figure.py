@@ -388,6 +388,14 @@ def _hair(P, style, tail, covered):
         d, opening = _cap(P)
     if style == "short":
         d = smin(d, ellipsoid(P, (-.1, .42, .12), (.3, .13, .26)), .12)
+    elif style == "tousled":                               # short, over the tops of the ears, with a fringe in three locks
+        d = smin(d, ellipsoid(P, (0, .4, .02), (.36, .17, .32)), .12)
+        for k in (-1, 1):
+            d = smin(d, ellipsoid(P, (k*.42, .1, -.06), (.13, .24, .26)), .08)
+        for a, b in (((-.02, .5, .2), (-.3, .25, .36)), ((.08, .5, .22), (-.02, .26, .44)), ((.16, .48, .2), (.29, .27, .36))):
+            d = smin(d, capsule3(P, a, b, .13, .06), .045)
+        low = np.interp(z, [-.4, -.1, .12, .24, .34], [-.26, -.14, -.06, .15, .18])
+        return smax(d, low + .02*np.cos(x*22) - y, .04)
     else:
         d = smin(d, ellipsoid(P, (0, .4, .0), (.3, .12, .3)), .14)
     if style in ("medium", "long", "flow"):
@@ -508,6 +516,31 @@ def _headpart(kind, *opt):
     return sculpt.mesh(lambda P: _hat(P, kind), (-.95, -.9, -.95), (.95, 1.4, 1.1), .026)
 
 
+def blush(c, skull, J, color="#FF7A4A", r=.17, alpha=.6):
+    """Rosy cheeks, for children: soft spots in the skin itself, so that no outline makes eyes of them."""
+    from .canvas import linear
+    m = skull.active_material.copy()
+    skull.data.materials[0] = m
+    t = m.node_tree
+    add, link = t.nodes.new, t.links.new
+    base = t.nodes["Principled BSDF"].inputs["Base Color"]
+    M = matrix(c)@headspace(J)
+    size = np.linalg.norm(M[:3, 0])*r
+    at = add("ShaderNodeTexCoord").outputs["Object"]
+    for k in (-1, 1):
+        far, fade, mix = add("ShaderNodeVectorMath"), add("ShaderNodeMapRange"), add("ShaderNodeMix")
+        far.operation, fade.interpolation_type, mix.data_type = "DISTANCE", "SMOOTHSTEP", "RGBA"
+        far.inputs[1].default_value = (M@(k*.25, -.17, .33, 1))[:3]
+        fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = .25*size, size
+        fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = alpha, 0
+        mix.inputs[7].default_value = linear(color)
+        link(at, far.inputs[0])
+        link(far.outputs["Value"], fade.inputs["Value"])
+        link(fade.outputs[0], mix.inputs[0])
+        link(base.links[0].from_socket, mix.inputs[6])
+        link(mix.outputs[2], base)
+
+
 def headspace(J):
     J = dict(J)
     M = np.eye(4)
@@ -519,18 +552,19 @@ def headspace(J):
 def head(c, J, tone, hair=None, style="short", hats=(), tail=None):
     """The head alone. hats: list of (kind, material), see _hat."""
     M = headspace(J)
-    place(c, "head", _headpart("skull", abs(dict(J)["look"][0]) > 40), tone, M)
+    skull = place(c, "head", _headpart("skull", abs(dict(J)["look"][0]) > 40), tone, M)
     if style and style != "none":
         covered = any(k in COVERS for k, _ in hats)
         place(c, "hair", _headpart("hair", style, tail, covered), hair or HAIR[int(tone[-1])], M)
     for kind, mat in hats:
         place(c, kind, _headpart(kind), mat, M)
+    return skull
 
 
 # ------------------------------------------------------------------ the whole person
 
-def person(c, J, tone="skin0", who="person", wear=None, hair=None, style=None, hats=(), tail=None):
-    """who: person, man or woman; picks clothes and hair unless wear / style say otherwise."""
+def person(c, J, tone="skin0", who="person", wear=None, hair=None, style=None, hats=(), tail=None, skull=1.0, cheeks=False):
+    """who: person, man or woman; picks clothes and hair unless wear / style say otherwise. skull: size of the head for its body. cheeks: with blush."""
     w = dict(top=CLOTHES[who], sleeve=.75, legs=DENIM, leg=1.95, shoes=SHOE, sole=None, socks=None, gloves=None, skirt=None, low=.03, patches=())
     w.update(wear or {})
     j = dict(J)
@@ -555,5 +589,8 @@ def person(c, J, tone="skin0", who="person", wear=None, hair=None, style=None, h
                 place(c, "shoe", _part(J, "shoe"+k), w["shoes"] or tone)
                 if w["sole"]:
                     place(c, "sole", _part(J, "sole"+k), w["sole"])
-    head(c, J, tone, hair, style or STYLE[who], hats, tail)
+    J = J if skull == 1 else _freeze(j | {"s": j["s"]*skull})
+    top = head(c, J, tone, hair, style or STYLE[who], hats, tail)
+    if cheeks:
+        blush(c, top, J)
     return j

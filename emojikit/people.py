@@ -79,7 +79,7 @@ def _curtain(P, rx, rz, bottom, soft=.16, top=.3):
 
 
 STYLES = ("short", "crop", "medium", "long", "straight", "bun", "ponytail", "pigtails", "curly", "curlylong", "spiky", "fringe",
-          "quiff", "bob", "low", "bunches")
+          "quiff", "bob", "low", "bunches", "tousled")
 
 
 @lru_cache(None)
@@ -107,6 +107,16 @@ def _hair(style, hat, bow=0.0):
             core = ellipsoid(P, (0, HEAD[1]+.02, -.04), [r+.05 for r in HEAD_R])
             core = smax(core, np.interp(z, [-.3, -.1, .06, .2, .34], [-.05, .02, .3, .5, .56]) - y, .04)
             return smin(core, _balls(_curl_points(style == "curlylong"), .098)(P), .025)
+        if style == "tousled" and not hat:                   # short, over the tops of the ears, with a fringe in three locks
+            d = ellipsoid(P, (0, HEAD[1]+.01, -.02), [r+.085 for r in HEAD_R])
+            d = smin(d, ellipsoid(P, (0, .62, .02), (.36, .15, .32)), .12)
+            for k in (-1, 1):
+                d = smin(d, ellipsoid(P, (k*.4, .36, -.06), (.11, .22, .26)), .08)
+            for a, b, q in (((.06, .71, .16), (-.36, .46, .28), .1), ((.08, .71, .2), (-.2, .46, .38), .1), ((.1, .7, .22), (0, .48, .42), .1),
+                            ((.13, .69, .2), (.2, .48, .39), .1), ((.16, .68, .16), (.37, .47, .27), .1)):
+                d = smin(d, capsule3(P, a, b, q, .045), .03)
+            low = np.interp(z, [-.4, -.1, .12, .24, .34], [-.02, .1, .2, .4, .43]) - bow
+            return smax(d, low + .02*np.cos(x*22) - y, .04)
         thick = .05 if hat else .06 if style == "crop" else .1 if style == "fringe" else .085
         d = ellipsoid(P, (0, HEAD[1]+.01, -.02), [r+thick for r in HEAD_R])
         if not hat and style not in ("crop", "fringe", "pigtails", "bunches", "ponytail", "straight", "spiky"):
@@ -271,7 +281,7 @@ def head_only(c, tone="skin0", hair=None, style="short", hat=False, ears=None, b
     m = Model(c)
     if style:
         box = ((-.98, -.85, -.62), (.98 if style == "pigtails" else .86, 1.12, .6))
-        if style in ("short", "crop", "medium", "bun", "bob", "long", "fringe"):
+        if style in ("short", "crop", "medium", "bun", "bob", "long", "fringe", "tousled"):
             box = ((-.68, -.55, -.62), (.68, 1.12, .55))
         _place(c, "hair", _cached(_hair, (style, hat, bow), *box, .02), hair)
     if style == "pigtails":
@@ -289,7 +299,7 @@ def head_only(c, tone="skin0", hair=None, style="short", hat=False, ears=None, b
 # What a head without shoulders takes up, in head space: left, bottom, right, top.
 _EXTENT = {"long": (-.58, -.46, .58, .82), "straight": (-.58, -.78, .58, .82), "ponytail": (-.86, -.25, .54, .85), "bun": (-.53, -.25, .53, 1.04),
            "pigtails": (-.86, -.42, .86, .8), "bunches": (-.66, -.5, .66, .8), "curly": (-.64, -.25, .64, .96), "curlylong": (-.68, -.54, .68, .96), "medium": (-.58, -.25, .58, .82),
-           "quiff": (-.53, -.25, .53, .97), None: (-.51, -.25, .51, .73)}
+           "quiff": (-.53, -.25, .53, .97), "tousled": (-.54, -.25, .54, .82), None: (-.51, -.25, .51, .73)}
 
 
 def portrait(c, tone="skin0", hair=None, style="short", hat=False, ears=None, grow=(0, 0, 0, 0), shine=False):

@@ -233,7 +233,6 @@ folder folder
 ⛷️ figure.skiing.downhill
 🏂 figure.snowboarding
 ⛹️ figure.basketball
-🧍 figure.stand
 ☕ cup.and.saucer
 ⛽ fuelpump
 📱 smartphone iphone

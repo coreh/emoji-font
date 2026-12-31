@@ -152,7 +152,7 @@ def on_plate(c, name, shape):
         sign(c, moved(g, 0, dy, s*.94), k, shape=outline)
     else:
         sign(c, [], SKY, shape=outline)
-        seat(c, resolve(name), 0, dy, s*.74, .24)
+        seat(c, getattr(resolve(name), "alone", resolve(name)), 0, dy, s*.74, .24)
 
 
 def dotted(c, name):

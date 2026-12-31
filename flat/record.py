@@ -295,6 +295,8 @@ def layers():
         else:
             for mi, side, g, z in silhouette(M, ob, facing < .72 and len(ob.data.polygons) <= 80):
                 m = ob.data.materials[mi].name if mi < len(ob.data.materials) else "#888888"
+                if ob.name.split(".")[0] == "skin":                                 # clothes fit so closely that the bands of both overlap
+                    z -= max(.05, ob.dimensions.z/6)
                 out.append((z, i, Layer(g, shade(color(m), side), "box" if len(ob.data.polygons) <= 80 else "mesh")))
                 body = g if body is None else body.union(g)
             face = max((q[2] for q in ob.bound_box), default=0)
