@@ -257,3 +257,11 @@ for _n in range(3):
     MONO[f"wifi.bars.{_n}@small"] = lambda c, n=_n: Model(c).slab(moved(union(fan(n), *[stroke(arc(0, -.44, r, r, 45, 135), .05) for r in (.44, .78, 1.1)[n:]]), 0, 0, 1.1), .1, "blue")
 for _n in range(1, 6):
     MONO[f"signal.bars.{_n}@small"] = lambda c, n=_n: Model(c).slab(union(*[rbox(-.9+i*.38, -.72, -.62+i*.38, (-.36+i*.28) if i < n else -.58, .05) for i in range(5)]), .1, "blue")
+
+
+@mono("hifispeaker")
+def floor_speaker(c):
+    box = union(rbox(-.5, -.84, .5, .94, .08), rbox(-.62, -.96, .62, -.86, .03))
+    for y, r in ((-.4, .32), (.24, .24), (.68, .13)):
+        box = box.difference(ell(0, y, r)).union(ell(0, y, r*.4))
+    Model(c).slab(box, .1, "blue")
