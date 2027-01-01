@@ -399,8 +399,8 @@ captions.bubble closed_caption subtitles | CC Subtitles
 captions.bubble.slash closed_caption_disabled subtitles_off
 headphones headphones | Headphone
 headset headset_mic | Headset
-speaker.1 speaker | Speakers
-speaker.2 speaker_group
+hifispeaker speaker | Speakers
+hifispeaker.2 speaker_group
 radio radio
 tv tv
 tv.slash tv_off

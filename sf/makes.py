@@ -275,3 +275,40 @@ def sending(c, m):
 @when(rf"({ONE})\.badge\.(location|play|shield\.checkmark|minus|plus)", lambda m: resolve(m[1]) and (flat(m[2]) or resolve(m[2])))
 def device_badge(c, m):
     badged(c, m[1], m[2])
+
+
+# ---------------------------------------------------------------- names of earlier and later lists that programs still use
+
+def tower(c, x=0.0, s=1.0, turn=-20):
+    """A speaker that stands on the floor beside the television."""
+    m = Gear(c, x, 0, 0, (8, turn, 0), s)
+    m.box(0, .03, -.1, 1.02, 1.8, .74, T("#5C6894"), .07)
+    m.box(0, -.9, -.1, 1.14, .09, .86, BLACK, .03)
+    m.slab(rbox(-.44, -.8, .44, .86, .07), .04, BLACK, z=.27, bevel=.014)
+    for y, r in ((-.42, .33), (.25, .26), (.67, .13)):
+        m.lathe([(r, 0), (r*.98, .05), (r*.84, .05), (r*.74, -.01), (r*.3, -.05), (.01, -.05)], "steel", (0, y, .29), (90, 0, 0), bevel=.01)
+        m.lathe([(r*.8, .03), (r*.34, -.02), (.01, -.02)], paint("blue"), (0, y, .29), (90, 0, 0), bevel=.004)
+        m.ball(0, y, .3, (r*.3, r*.3, r*.16), BLACK)
+
+
+symbol("hifispeaker")(lambda c: tower(c))
+symbol("hifispeaker.2")(lambda c: (tower(c, -.49, .72, 16), tower(c, .49, .72, -16)))
+
+
+@symbol("macwindow.on.rectangle")
+def window_before(c):
+    m = Model(c, .17, .25, -.5, (0, 0, 0), .8)
+    m.slab(rbox(-.92, -.78, .92, .78, .14), .16, paint("blue"), bevel=.05)
+    draw(c, resolve("macwindow"), -.17, -.2, .8, .3)
+
+
+@symbol("pencil.tip.crop.circle")
+def tip_in_circle(c):
+    m = Model(c)
+    m.slab(ell(0, 0, .92).difference(ell(0, 0, .78)), .3, paint("blue"), z=.02, bevel=.07)
+    m.slab(ell(0, 0, .86), .12, "white", bevel=.02)
+    inside = ell(0, 0, .775)
+    for g, mat in ((rbox(-.36, -1, .36, -.3, .001), "sun"), (poly((-.36, -.302), (.36, -.302), (.1, .36), (-.1, .36)), T("#E8BE8A")), (poly((-.1, .362), (.1, .362), (0, .62), r=.02), paint("blue"))):
+        m.slab(g.intersection(inside), .3, mat, z=.12, bevel=.03)
+    for x in (-.12, .12):
+        m.slab(rbox(x-.012, -1, x+.012, -.34, .001).intersection(inside), .04, "orange", z=.28, bevel=.004)

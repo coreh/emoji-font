@@ -3813,6 +3813,10 @@ hexagon.righthalf.filled
 hexagon.tophalf.filled
 hifireceiver
 hifireceiver.fill
+hifispeaker
+hifispeaker.2
+hifispeaker.2.fill
+hifispeaker.fill
 highlighter
 highlighter.badge.ellipsis
 hockey.puck
@@ -4342,6 +4346,7 @@ lanyardcard
 lanyardcard.fill
 laptopcomputer
 laptopcomputer.and.arrow.down
+laptopcomputer.and.iphone
 laptopcomputer.badge.checkmark
 laptopcomputer.slash
 laptopcomputer.trianglebadge.exclamationmark
@@ -4678,6 +4683,7 @@ macstudio.badge.checkmark.fill
 macstudio.fill
 macwindow
 macwindow.badge.plus
+macwindow.on.rectangle
 magazine
 magazine.fill
 magicmouse
@@ -5140,6 +5146,10 @@ pencil.circle.fill
 pencil.line
 pencil.slash
 pencil.tip
+pencil.tip.crop.circle
+pencil.tip.crop.circle.badge.arrow.forward
+pencil.tip.crop.circle.badge.minus
+pencil.tip.crop.circle.badge.plus
 pentagon
 pentagon.bottomhalf.filled
 pentagon.fill
