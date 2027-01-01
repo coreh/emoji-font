@@ -40,5 +40,10 @@ if __name__ == "__main__":
     bad += [f"{f}: leads nowhere" for f in links if not f.exists()]
     index = json.loads((top/"NudgeFlatSymbols/names.json").read_text())
     bad += [f"{n}: {kind} differs from names.json" for kind in ("mono", "color") for n, v in index.items() if v[kind] != (top/f"NudgeFlatSymbols/{kind}/{n}.svg").exists()]
+    for k in ("material", "fluent"):
+        table = json.loads((top/f"NudgeFlatSymbols/names-{k}.json").read_text())
+        for kind in ("mono", "color"):
+            d = top/"NudgeFlatSymbols"/kind
+            bad += [f"{d/k/n}.svg: does not show {to}" for n, to in table.items() if (d/f"{to}.svg").exists() and (d/k/f"{n}.svg").resolve() != (d/f"{to}.svg").resolve()]
     print(f"{len(files)} pictures and {len(links)} names checked, {len(bad)} problems", *bad[:40], sep="\n  ")
     sys.exit(bool(bad))

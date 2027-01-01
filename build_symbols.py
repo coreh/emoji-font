@@ -7,6 +7,8 @@
 
 In the assembled set <size>/<name>.png exists for every name; pictures are stored once, under <size>/pictures, and names link to them.
 names.json gives the picture of each name for programs that would rather not follow links.
+Folders material and fluent do the same for the names of Material Symbols and Segoe Fluent Icons (othernames.py); names-material.json
+and names-fluent.json say which file each of those names stands for.
 """
 import argparse, json, shutil, sys
 from pathlib import Path
@@ -17,13 +19,30 @@ SIZES = (64, 128)
 from build_icons import licences, render_all, shrink, work      # noqa: E402
 
 
+def all_names():
+    """Name -> key of its picture: SF Symbols, and what only the names of other libraries need."""
+    import othernames, sf
+    return {n: sf.picture(n) for n in sf.NAMES if sf.resolve(n)} | othernames.names()[1]
+
+
+def other_libraries(top, folders, ending):
+    """Links under the names of other libraries in each folder that has the files, and the tables of those names."""
+    import othernames
+    tables, _ = othernames.names()
+    for f in folders:
+        for n, to in othernames.links():
+            if (f/n).parent.joinpath(f"{to}{ending}").exists():
+                (f/f"{n}{ending}").parent.mkdir(exist_ok=True)
+                (f/f"{n}{ending}").symlink_to(f"{to}{ending}")
+    for k, t in tables.items():
+        (top/f"names-{k}.json").write_text(json.dumps(dict(sorted(t.items())), indent=0))
+
+
 def pictures():
     """Every picture only this set needs, each under one of its names."""
-    import sf
     from emoji import REGISTRY
     from icons import DRAWN
-    keys = {sf.picture(n) for n in sf.NAMES if sf.resolve(n)}
-    return sorted(k for k in keys if k not in REGISTRY and k not in DRAWN)
+    return sorted(k for k in set(all_names().values()) if k not in REGISTRY and k not in DRAWN)
 
 
 def assemble(dest):
@@ -31,8 +50,7 @@ def assemble(dest):
     import imagequant
     import oxipng
     from PIL import Image
-    import sf
-    names = {n: sf.picture(n) for n in sf.NAMES if sf.resolve(n)}
+    names = all_names()
     source = lambda k: next((p for d in ("symbols", "icons", "png") if (p := ROOT/"build"/d/f"{k}.png").exists()), None)
     if missing := sorted({k for k in names.values() if not source(k)}):
         sys.exit(f"{len(missing)} pictures are not rendered yet: {' '.join(missing[:12])} ...")
@@ -51,7 +69,10 @@ def assemble(dest):
         list(pool.map(one, sorted(set(names.values()))))
     for s in SIZES:
         for n, k in names.items():
-            (dest/str(s)/f"{n}.png").symlink_to(f"pictures/{k}.png")
+            f = dest/str(s)/f"{n}.png"
+            f.parent.mkdir(exist_ok=True)
+            f.symlink_to("../"*n.count("/")+f"pictures/{k}.png")
+    other_libraries(dest, [dest/str(s) for s in SIZES], ".png")
     (dest/"names.json").write_text(json.dumps(dict(sorted(names.items())), indent=0))
     licences(dest)
     print(f"{len(names)} names, {len(set(names.values()))} pictures in {dest}")

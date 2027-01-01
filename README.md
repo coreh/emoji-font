@@ -55,6 +55,11 @@ names that show the same thing link to one picture, and `names.json` lists which
 Only the names and what they mean are shared with Apple's set: every drawing is original. Names of Apple devices (`iphone`, `macbook.and.ipad`) show
 the kind of thing, a phone or a laptop with a tablet, without a logo (`sf/makes.py`); logos and names of Apple features are left out.
 
+The same pictures also answer to names of Material Symbols (`material/arrow_back.png`) and Segoe Fluent Icons (`fluent/Back.png`), in a folder for each because some names mean
+different things. `names-material.json` and `names-fluent.json` say which file each name stands for: one of the SF Symbols names where that means the same, or else a file in
+`material/` or `fluent/` that was drawn for these names. Names without a picture are left out. The names are all we took: the pictures are drawn from scratch.
+`sf/other-names.txt` is the list.
+
     .venv/bin/python build_symbols.py --render -j 4     # -> build/symbols
     .venv/bin/python build_symbols.py                   # -> dist/symbols/Nudge
     .venv/bin/python tools/check_symbols.py
@@ -132,6 +137,7 @@ share a file: `by-number/numbers.json` says which.
 | `emoji/` | The drawings: one short function per emoji |
 | `icons/` | The desktop icons, and the table of names that borrow an emoji |
 | `sf/` | The symbols: `__init__.py` explains how a name finds its picture |
+| `othernames.py` | The names of Material Symbols and Segoe Fluent Icons, from `sf/other-names.txt`; what only they need is drawn in `sf/signs.py` |
 | `games/`, `wine/`, `crayons.py` | Cards and Minesweeper; what Wine needs beyond the icons and symbols; the crayons |
 | `flat/` | Flat vectors: recording the drawings, curves, one colour, the theme |
 | `themes/` | The desktop theme: drawing kit, parts, preview, wallpaper |

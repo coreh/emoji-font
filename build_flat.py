@@ -15,9 +15,10 @@ KEEP = ROOT/"build/flat"
 def drawings():
     """Key -> the drawing, for every picture of the symbols and the icon theme; flags stay as they are."""
     import icons, sf
+    from build_symbols import all_names
     from emoji import REGISTRY
     from flat import own                                    # noqa: F401  (replaces a few drawings)
-    keys = {sf.picture(n) for n in sf.NAMES if sf.resolve(n)} | {k for n, k in icons.ICONS.items() if n not in icons.FLAGS} | {f"{n}@small" for n in icons.SMALL} | set(own.MONO)
+    keys = set(all_names().values()) | {k for n, k in icons.ICONS.items() if n not in icons.FLAGS} | {f"{n}@small" for n in icons.SMALL} | set(own.MONO)
     return {k: own.MONO.get(k) or icons.DRAWN.get(k) or REGISTRY.get(k) or sf.drawing(k) for k in sorted(keys)}
 
 

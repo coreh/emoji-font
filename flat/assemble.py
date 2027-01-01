@@ -72,12 +72,14 @@ def store(top, names, pics, which):
             (top/"pictures"/f"{k}.svg").write_text(pics[k][which])
     for name, k in names.items():
         if (top/"pictures"/f"{k}.svg").exists():
-            (top/f"{name}.svg").symlink_to(f"pictures/{k}.svg"); n += 1
+            (top/f"{name}.svg").parent.mkdir(exist_ok=True)
+            (top/f"{name}.svg").symlink_to("../"*name.count("/")+f"pictures/{k}.svg"); n += 1
     return n
 
 
 def assemble(dest, keep):
-    import icons, sf
+    import icons
+    from build_symbols import all_names, other_libraries
     pics = pictures(keep)
     if dest.exists():
         shutil.rmtree(dest)
@@ -96,10 +98,11 @@ def assemble(dest, keep):
     for d, context in dirs:
         text += [f"[{d}]", "Size=24" if d.startswith("sc") else "Size=16", "MinSize=8", "MaxSize=1024", "Type=Scalable", f"Context={context}", ""]
     (top/"index.theme").write_text("\n".join(text))
-    names = {n: sf.picture(n) for n in sf.NAMES if sf.resolve(n)}
+    names = all_names()
     s = dest/"NudgeFlatSymbols"
     mono, color = store(s/"mono", names, pics, 0), store(s/"color", names, pics, 1)
     (s/"names.json").write_text(json.dumps({n: {"picture": k, "mono": bool(pics.get(k) and pics[k][0]), "color": bool(pics.get(k) and pics[k][1])} for n, k in sorted(names.items())}, indent=0))
+    other_libraries(s, (s/"mono", s/"color"), ".svg")
     for t in (top, s):
         shutil.copy(ROOT/"LICENSE", t/"LICENSE")
     print(f"icons: {count[1]} in colour, {count[0]} symbolic; symbols: {mono} in one colour, {color} in colour, of {len(names)} names")

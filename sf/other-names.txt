@@ -1,0 +1,1180 @@
+# The names of two other libraries. First the picture, then the Material Symbols it stands for, then after a bar the Segoe Fluent Icons.
+# A picture that is an SF Symbols name is only linked to. Anything else gets a file of its own, called like the first name of its line:
+# an emoji, an icon of icons/, a combination sf.resolve() can draw, or a drawing of its own in sf/signs.py.
+# Only names that mean the same belong on a line, not the nearest. "name.fill" of Material Symbols follows by itself.
+
+# arrows
+arrow.left arrow_back west | Back
+arrow.right arrow_forward east | Forward
+arrow.up arrow_upward north | Up
+arrow.down arrow_downward south | Down
+arrow.up.right arrow_outward north_east call_made
+arrow.up.left north_west
+arrow.down.right south_east
+arrow.down.left south_west call_received
+arrow.left.circle arrow_circle_left
+arrow.right.circle arrow_circle_right
+arrow.up.circle arrow_circle_up
+arrow.down.circle arrow_circle_down download_for_offline
+chevron.left chevron_left keyboard_arrow_left arrow_back_ios arrow_back_ios_new chevron_backward | ChevronLeft ChevronLeftMed ChevronLeftSmall ChevronLeft20 ChevronLeft32 ChromeBack
+chevron.right chevron_right keyboard_arrow_right arrow_forward_ios chevron_forward | ChevronRight ChevronRightMed ChevronRightSmall ChevronRight20 ChevronRight32
+chevron.up keyboard_arrow_up | ChevronUp ChevronUpMed ChevronUpSmall
+chevron.down keyboard_arrow_down | ChevronDown ChevronDownMed ChevronDownSmall
+chevron.left.2 keyboard_double_arrow_left
+chevron.right.2 keyboard_double_arrow_right double_arrow
+chevron.up.2 keyboard_double_arrow_up
+chevron.down.2 keyboard_double_arrow_down
+chevron.left.to.line first_page
+chevron.right.to.line last_page
+chevron.up.chevron.down unfold_more
+chevron.up.circle expand_circle_up
+chevron.down.circle expand_circle_down
+chevron.right.circle expand_circle_right
+arrowtriangle.left.fill arrow_left | CaretSolidLeft CaretLeftSolid8
+arrowtriangle.right.fill arrow_right | CaretSolidRight CaretRightSolid8
+arrowtriangle.up.fill arrow_drop_up | CaretSolidUp CaretUpSolid8
+arrowtriangle.down.fill arrow_drop_down | CaretSolidDown CaretDownSolid8
+arrowtriangle.left arrow_back_2 | CaretLeft8
+arrowtriangle.right | CaretRight8
+arrowtriangle.up | CaretUp8
+arrowtriangle.down | CaretDown8
+arrowtriangle.down.circle arrow_drop_down_circle
+arrowshape.up arrow_shape_up
+arrowshape.turn.up.left reply | MailReply Reply
+arrowshape.turn.up.left.2 reply_all | MailReplyAll
+arrowshape.turn.up.right forward | MailForward
+arrow.uturn.backward undo | Undo
+arrow.uturn.forward redo | Redo
+arrow.clockwise refresh | Refresh
+arrow.counterclockwise replay
+arrow.triangle.2.circlepath sync autorenew cached | Sync
+arrow.triangle.2.circlepath.circle | StatusCircleSync
+arrow.triangle.branch call_split
+arrow.triangle.merge merge merge_type call_merge
+arrow.triangle.turn.up.right.diamond directions | MapDirections Directions
+arrow.left.arrow.right swap_horiz sync_alt
+arrow.up.arrow.down swap_vert | Sort
+arrow.left.arrow.right.circle swap_horizontal_circle
+arrow.up.arrow.down.circle swap_vertical_circle
+arrow.left.and.right arrow_range
+arrow.up.and.down height
+arrow.up.and.down.and.arrow.left.and.right open_with drag_pan | Move
+arrow.up.left.and.down.right.and.arrow.up.right.and.down.left zoom_out_map
+arrow.up.left.and.arrow.down.right open_in_full fullscreen | FullScreen ChromeFullScreen
+arrow.down.right.and.arrow.up.left close_fullscreen fullscreen_exit | BackToWindow ChromeBackToWindow
+arrow.up.to.line vertical_align_top | Upload
+arrow.down.to.line vertical_align_bottom | Download
+arrow.left.to.line keyboard_tab_rtl
+arrow.right.to.line keyboard_tab | HorizontalTabKey
+arrow.up.and.line.horizontal.and.arrow.down expand
+arrow.down.and.line.horizontal.and.arrow.up compress vertical_align_center
+arrow.turn.down.right subdirectory_arrow_right
+arrow.turn.down.left subdirectory_arrow_left
+arrow.turn.up.left turn_left
+arrow.turn.up.right turn_right
+arrow.uturn.down u_turn_left
+rotate.left rotate_left
+rotate.right rotate_right | Rotate
+rotate.3d 3d_rotation
+shuffle shuffle | Shuffle
+repeat repeat | RepeatAll
+repeat.1 repeat_one | RepeatOne
+repeat.slash | RepeatOff
+cursorarrow arrow_selector_tool
+cursorarrow.rays | Click
+arrow.left.and.right.righttriangle.left.righttriangle.right flip
+
+# signs
+plus add add_2 | Add CalculatorAddition
+minus remove check_indeterminate_small horizontal_rule | Remove CalculatorSubtract
+multiply | CalculatorMultiply
+divide | CalculatorDivide
+equal equal | CalculatorEqualTo
+plus.forwardslash.minus | CalculatorNegate
+percent percent | CalculatorPercentage
+squareroot | CalculatorSquareroot
+xmark close close_small | Cancel Clear ChromeClose
+checkmark check check_small | CheckMark Accept
+plus.circle add_circle
+minus.circle do_not_disturb_on
+xmark.circle cancel | StatusCircleErrorX
+xmark.octagon dangerous
+checkmark.circle check_circle task_alt | Completed StatusCircleCheckmark
+checkmark.circle.fill | CompletedSolid
+plus.square add_box
+minus.square indeterminate_check_box | CheckboxIndeterminateCombo
+checkmark.square check_box | CheckboxComposite
+xmark.square disabled_by_default
+plus.diamond add_diamond
+questionmark question_mark
+questionmark.circle help | Help
+questionmark.square help_center
+questionmark.bubble contact_support live_help
+exclamationmark exclamation priority_high | Important
+exclamationmark.circle error | Error
+exclamationmark.triangle warning | Warning
+exclamationmark.triangle.fill | WarningSolid
+exclamationmark.octagon report
+exclamationmark.bubble chat_error feedback
+info.circle info | Info
+info.circle.fill | InfoSolid
+info info_i
+info.bubble chat_info
+nosign block | Blocked Blocked2
+asterisk asterisk | Asterisk
+number tag numbers
+at alternate_email
+infinity all_inclusive
+function function
+sum functions
+curlybraces data_object
+chevron.left.forwardslash.chevron.right code | Code
+paragraph format_paragraph
+circle circle radio_button_unchecked | RadioBtnOff CircleRing
+circle.fill fiber_manual_record | CircleFill FullCircleMask
+largecircle.fill.circle radio_button_checked | RadioBtnOn
+smallcircle.filled.circle adjust
+square square crop_square check_box_outline_blank | Checkbox
+square.fill | CheckboxFill
+square.dotted select
+triangle change_history
+hexagon hexagon
+pentagon pentagon
+rectangle rectangle
+rectangle.portrait crop_portrait
+rectangle.ratio.16.to.9 crop_16_9
+rectangle.ratio.9.to.16 crop_9_16
+circle.lefthalf.filled contrast | Contrast
+drop.halffull invert_colors opacity
+star star | FavoriteStar
+star.fill | FavoriteStarFill
+star.leadinghalf.filled star_half
+star.circle stars
+heart favorite | Heart
+heart.fill | HeartFill
+heart.badge.plus heart_plus
+heart.badge.minus heart_minus
+heart.badge.checkmark heart_check
+💔 heart_broken | HeartBroken
+staroflife emergency
+cross health_cross
+c.circle copyright
+ellipsis more_horiz | More
+ellipsis.vertical more_vert
+ellipsis.circle pending
+dollarsign attach_money
+dollarsign.circle paid
+bitcoinsign currency_bitcoin
+francsign currency_franc
+turkishlirasign currency_lira
+sterlingsign currency_pound
+rublesign currency_ruble
+indianrupeesign currency_rupee
+indianrupeesign.circle currency_rupee_circle
+yensign currency_yen
+chineseyuanrenminbisign currency_yuan
+eurosign euro euro_symbol
+parkingsign local_parking | ParkingLocation
+0.circle counter_0
+1.circle counter_1
+2.circle counter_2
+3.circle counter_3
+4.circle counter_4
+5.circle counter_5
+6.circle counter_6
+7.circle counter_7
+8.circle counter_8
+9.circle counter_9
+1.square looks_one
+2.square looks_two
+3.square looks_3
+4.square looks_4
+5.square looks_5
+6.square looks_6
+b.circle b_circle
+x.circle x_circle
+y.circle y_circle
+view.2d 2d
+view.3d 3d
+♻️ recycling
+⚧️ transgender
+🚻 wc
+🚭 smoke_free
+
+# navigation and windows
+magnifyingglass search | Search SearchMedium
+plus.magnifyingglass zoom_in | ZoomIn
+minus.magnifyingglass zoom_out | ZoomOut
+line.3.horizontal menu dehaze | GlobalNavButton
+line.3.horizontal.decrease filter_list
+square.grid.3x3 apps
+square.grid.2x2 grid_view
+slider.horizontal.3 tune
+gearshape settings | Settings
+gearshape.fill | SettingsSolid
+house home house | Home
+house.fill | HomeSolid
+house.badge.plus add_home
+globe language
+globe.americas public globe | Globe World
+globe.asia.australia globe_asia
+globe.europe.africa globe_uk
+map map
+mappin location_on | MapPin
+mappin.and.ellipse pin_drop
+mappin.slash location_off
+mappin.badge.plus add_location add_location_alt
+mappin.badge.questionmark not_listed_location
+location near_me
+location.slash near_me_disabled
+location.north navigation
+dot.scope my_location | Location
+scope location_searching
+safari explore
+macwindow web_asset
+macwindow.badge.plus new_window | NewWindow
+arrow.up.forward.square open_in_new | OpenInNewWindow
+sidebar.left left_panel_open
+sidebar.right right_panel_open view_sidebar
+rectangle.portrait.and.arrow.right logout | SignOut
+pip picture_in_picture_alt
+square.stack stacks
+square.3.layers.3d layers | MapLayers
+power power_settings_new | PowerButton
+command keyboard_command_key
+control keyboard_control_key
+option keyboard_option_key
+return keyboard_return | ReturnKey
+delete.left backspace | BackSpaceQWERTY
+capslock keyboard_capslock
+shift shift
+space space_bar
+bookmark bookmark
+bookmark.badge.plus bookmark_add
+bookmark.badge.checkmark bookmark_added bookmark_check
+bookmark.badge.minus bookmark_remove
+bookmark.badge.star bookmark_star
+flag flag | Flag
+pin keep | Pin
+pin.fill | PinFill
+pin.slash keep_off | Unpin
+link link | Link
+link.slash link_off
+link.badge.plus add_link
+list.bullet.rectangle list_alt
+viewfinder crop_free
+
+# actions and editing
+pencil edit | Edit Pencil
+pencil.slash edit_off
+square.and.pencil edit_square
+pencil.and.scribble draw | Draw
+pencil.line drive_file_rename
+pencil.and.ruler design_services
+trash delete | Delete
+trash.badge.clock auto_delete
+xmark.bin delete_forever
+floppy save | Save
+floppy.badge.pencil save_as | SaveAs
+square.and.arrow.up share ios_share | Share
+scissors content_cut | Cut
+doc.on.doc content_copy file_copy | Copy
+doc.on.clipboard content_paste | Paste
+edit-find-replace find_replace
+printer print | Print
+printer.slash print_disabled
+printer.badge.plus print_add
+printer.badge.lock print_lock
+printer.badge.exclamationmark print_error
+crop crop | Crop
+crop.rotate crop_rotate
+eraser ink_eraser | EraseTool
+eraser.slash ink_eraser_off
+highlighter ink_highlighter format_ink_highlighter | Highlight
+paintbrush brush
+paintpalette palette | Color
+eyedropper colorize | Eyedropper
+paint.bucket.classic format_color_fill
+lasso lasso_select | Lasso
+scribble gesture
+signature signature
+aspectratio aspect_ratio | AspectRatio
+paperclip attach_file | Attach
+paperclip.badge.plus attach_file_add
+paperclip.slash attach_file_off
+textformat text_format | Font
+textformat.size format_size | FontSize
+textformat.123 123
+textformat.abc abc
+textformat.subscript subscript
+textformat.superscript superscript
+bold format_bold | Bold
+italic format_italic | Italic
+underline format_underlined | Underline
+strikethrough strikethrough_s format_strikethrough | Strikethrough
+text.alignleft format_align_left | AlignLeft
+text.aligncenter format_align_center | AlignCenter
+text.alignright format_align_right | AlignRight
+text.justify format_align_justify
+arrow.up.and.down.text.horizontal format_line_spacing
+increase.indent format_indent_increase
+decrease.indent format_indent_decrease
+list.bullet format_list_bulleted | BulletedList
+list.number format_list_numbered
+checklist checklist | CheckList
+quote.opening format_quote | LeftDoubleQuote
+quote.closing | RightDoubleQuote
+format-text-direction-ltr format_textdirection_l_to_r | BidiLtr
+format-text-direction-rtl format_textdirection_r_to_l | BidiRtl
+tools-check-spelling spellcheck | Spelling
+translate translate
+character.cursor.ibeam text_fields
+tablecells table
+align.horizontal.left align_horizontal_left
+align.horizontal.center align_horizontal_center
+align.horizontal.right align_horizontal_right
+align.vertical.top align_vertical_top
+align.vertical.center align_vertical_center
+align.vertical.bottom align_vertical_bottom
+distribute.horizontal horizontal_distribute
+distribute.vertical vertical_distribute
+edit-select-all select_all | SelectAll
+ruler straighten | Ruler
+📐 square_foot
+
+# media
+play play_arrow | Play
+play.fill | PlaySolid
+play.circle play_circle
+play.rectangle smart_display slideshow
+pause pause | Pause
+pause.circle pause_circle | CirclePause
+stop stop | Stop
+stop.fill | StopSolid
+stop.circle stop_circle
+playpause play_pause
+backward fast_rewind | Rewind
+forward fast_forward | FastForward
+backward.end skip_previous | Previous
+forward.end skip_next | Next
+record.circle screen_record | Record
+eject eject | Eject
+goforward.5 forward_5
+goforward.10 forward_10
+goforward.30 forward_30 | SkipForward30
+gobackward.5 replay_5
+gobackward.10 replay_10 | SkipBack10
+gobackward.30 replay_30
+speaker volume_mute | Volume0
+speaker.wave.1 volume_down | Volume1
+speaker.wave.2 | Volume2
+speaker.wave.3 volume_up | Volume Volume3
+speaker.slash volume_off no_sound | Mute
+waveform graphic_eq
+music.note music_note | MusicNote Audio
+music.note.slash music_off
+music.note.list queue_music
+mic mic | Microphone MicOn
+mic.slash mic_off | MicOff
+mic.badge.exclamationmark mic_alert | MicError
+camera photo_camera local_see | Camera
+camera.slash no_photography
+camera.badge.plus add_a_photo
+arrow.triangle.2.circlepath.camera flip_camera_ios flip_camera_android cameraswitch | RotateCamera
+camera.aperture camera
+photo image | Picture Photo Photo2
+photo.badge.plus add_photo_alternate
+photo.slash hide_image
+photo.badge.magnifyingglass image_search
+image-missing broken_image
+photo.on.rectangle photo_library | PhotoCollection
+photo.artframe photo_frame wall_art
+video videocam | Video
+video.slash videocam_off
+video.badge.plus video_call
+video.badge.exclamationmark videocam_alert
+film movie | Movies
+film.slash movie_off
+captions.bubble closed_caption subtitles | CC Subtitles
+captions.bubble.slash closed_caption_disabled subtitles_off
+headphones headphones | Headphone
+headset headset_mic | Headset
+speaker.1 speaker | Speakers
+speaker.2 speaker_group
+radio radio
+tv tv
+tv.slash tv_off
+opticaldisc album | StorageOptical
+recordingtape voicemail
+pianokeys piano
+text.badge.plus playlist_add
+text.badge.checkmark playlist_add_check
+text.badge.xmark playlist_remove
+bolt flash_on bolt electric_bolt | LightningBolt
+bolt.slash flash_off
+bolt.badge.automatic flash_auto
+flashlight.on.fill flashlight_on | Flashlight
+flashlight.off.fill flashlight_off
+slowmo slow_motion_video | SlowMotionOn
+timelapse timelapse
+pano panorama
+airplay.video airplay
+
+# files
+folder folder | Folder
+folder.fill | FolderFill
+folder-open folder_open | FolderOpen
+folder.badge.plus create_new_folder | NewFolder
+folder.badge.person.crop folder_shared
+folder.badge.gearshape folder_managed
+folder.badge.trash folder_delete
+folder.badge.star folder_special
+folder.badge.checkmark folder_check
+folder.badge.eye folder_eye
+folder.badge.magnifyingglass | FolderSearch
+folder.badge.info folder_info
+folder.slash folder_off
+folder-archive folder_zip | ZipFolder
+folder-code folder_code
+arrow.up.folder drive_folder_upload
+archivebox archive inventory_2
+doc draft | Document Page
+doc.fill | PageSolid
+doc.text description docs
+doc.text.magnifyingglass find_in_page
+doc.badge.plus note_add | PageAdd
+doc.questionmark unknown_document
+document-open file_open | OpenFile
+application-pdf picture_as_pdf | PDF
+text-csv csv
+note.text sticky_note_2
+list.clipboard assignment | ClipboardList
+list.clipboard.badge.plus assignment_add
+list.clipboard.badge.checkmark assignment_turned_in
+list.clipboard.badge.exclamationmark assignment_late
+calculator calculate | Calculator
+externaldrive hard_drive_2
+internaldrive hard_drive | HardDrive
+cylinder.split.1x2 database
+server.rack dns storage
+network lan
+tray inbox
+tray.2 all_inbox
+tray.and.arrow.down move_to_inbox
+tray.and.arrow.up outbox
+shippingbox package_2 package | Package
+cube deployed_code
+sdcard sd_card | SDCard
+
+# communication and people
+envelope mail local_post_office | Mail
+envelope.fill | MailFill
+envelope.open drafts | Read
+envelope.badge mark_email_unread
+envelope.badge.minus unsubscribe
+envelope.badge.checkmark mark_email_read
+envelope.badge.lock mail_lock
+envelope.badge.gearshape mail_gear
+envelope.badge.shield.half.filled mail_shield
+envelope.badge.person.crop mail_person
+envelope.badge.paperclip attach_email
+envelope.slash mail_off
+envelope.badge.arrow.right forward_to_inbox
+paperplane send | Send
+paperplane.fill | SendFill
+bubble.left chat_bubble mode_comment | Comment
+text.bubble chat comment speaker_notes
+text.bubble.slash speaker_notes_off comments_disabled
+ellipsis.bubble sms
+plus.bubble add_comment | ChatAdd
+bubble.left.and.bubble.right forum | ChatBubbles
+message | Message
+message.badge mark_chat_unread
+phone call phone_enabled | Phone
+phone.down call_end | HangUp DeclineCall
+phone.slash phone_disabled
+phone.badge.plus add_call
+phone.badge.lock phone_locked
+phone.badge.xmark phone_cancel
+phone.arrow.down.left phone_callback | IncomingCall
+phone.arrow.right phone_forwarded | CallForwarding ForwardCall
+phone.pause phone_paused
+phone.connection phone_in_talk
+bell notifications | Ringer
+bell.slash notifications_off
+bell.badge notifications_unread
+bell.badge.plus notification_add add_alert
+bell.badge.exclamationmark notification_important
+bell.badge.gearshape notification_settings
+bell.and.waves.left.and.right notifications_active
+bell.circle circle_notifications
+person person | Contact
+person.fill | ContactSolid
+person.2 group | People
+person.3 groups | Group
+person.crop.circle account_circle
+person.crop.circle.slash account_circle_off no_accounts
+person.crop.square account_box
+person.crop.rectangle contacts
+person.badge.plus person_add | AddFriend
+person.badge.minus person_remove | UserRemove
+person.badge.checkmark person_check how_to_reg
+person.badge.xmark person_cancel
+person.badge.gearshape manage_accounts
+person.badge.shield.half.filled person_shield
+person.badge.magnifyingglass person_search
+person.badge.pencil person_edit
+person.badge.exclamationmark person_alert
+person.badge.heart person_heart
+person.badge.eye person_eye
+person.slash person_off
+person.2.badge.plus group_add
+person.2.badge.minus group_remove
+person.2.badge.magnifyingglass group_search
+person.2.badge.eye group_eye
+person.2.slash group_off
+person.2.crop.square.stack switch_account
+person.text.rectangle id_card | ContactInfo
+lanyardcard badge | IDBadge
+megaphone campaign | Megaphone
+hand.thumbsup thumb_up | Like
+hand.thumbsup.fill | LikeSolid
+hand.thumbsdown thumb_down | Dislike
+hand.thumbsdown.fill | DislikeSolid
+hand.raised back_hand pan_tool front_hand
+hand.raised.slash do_not_touch
+hand.wave waving_hand
+hand.tap touch_app | Touch
+🤝 handshake
+🙏 folded_hands
+face.smiling mood sentiment_satisfied | Emoji2 Emoji
+face.smiling.badge.plus add_reaction
+smiley sentiment_very_satisfied
+😐 sentiment_neutral
+🙁 mood_bad sentiment_dissatisfied
+😢 sentiment_sad
+😟 sentiment_worried
+🤩 sentiment_excited
+🤒 sick
+👶 child_care
+🤰 pregnant_woman
+👷 engineering
+globe.badge.clock globe_clock
+newspaper news newspaper
+
+# devices
+iphone mobile | CellPhone
+iphone.slash mobile_off
+iphone.landscape mobile_landscape
+iphone.radiowaves.left.and.right mobile_vibrate | Vibrate
+iphone.badge.checkmark mobile_check
+iphone.badge.exclamationmark mobile_alert
+iphone.badge.gearshape mobile_gear
+iphone.badge.lock mobile_lock_portrait
+iphone.badge.xmark mobile_cancel
+ipad tablet tablet_android tablet_mac | Tablet
+laptopcomputer computer laptop_mac laptop_windows laptop_chromebook | DeviceLaptopNoPic DeviceLaptopPic
+desktopcomputer desktop_mac
+display desktop_windows monitor | TVMonitor
+display.badge.plus add_to_queue display_add
+display.slash desktop_access_disabled
+display.badge.gearshape display_settings
+macbook.and.iphone devices | Devices
+keyboard keyboard | KeyboardStandard KeyboardClassic
+keyboard.chevron.compact.down keyboard_hide | KeyboardDismiss
+keyboard.badge.lock keyboard_lock
+keyboard.slash keyboard_off
+computermouse mouse | Mouse
+gamecontroller sports_esports videogame_asset | Game
+gamecontroller.slash videogame_asset_off
+arcade.stick joystick
+dpad gamepad | Dpad
+scanner scanner
+faxmachine fax
+cpu memory | CPU
+memorychip memory_alt | RAM
+cable.connector cable
+powerplug power
+powerplug.slash power_off
+bluetooth bluetooth | Bluetooth
+bluetooth.slash bluetooth_disabled
+bluetooth.badge.checkmark bluetooth_connected
+bluetooth.badge.magnifyingglass bluetooth_searching
+wifi wifi | Wifi
+wifi.slash wifi_off signal_wifi_off
+wifi.badge.lock wifi_lock network_wifi_locked
+wifi.badge.plus wifi_add
+wifi.badge.magnifyingglass wifi_find
+wifi.badge.bell wifi_notification
+wifi.exclamationmark signal_wifi_bad
+wifi.router router
+personalhotspot wifi_tethering
+antenna.radiowaves.left.and.right cell_tower | NetworkTower
+cellularbars signal_cellular_alt
+battery.0 battery_android_0 battery_horiz_000 | Battery0 MobBattery0
+battery.25 battery_android_2 battery_android_frame_2
+battery.50 battery_android_3 battery_android_frame_3 battery_horiz_050 | Battery5 MobBattery5
+battery.75 battery_android_5 battery_android_frame_5 battery_horiz_075
+battery.100 battery_android_full battery_android_frame_full | Battery10 MobBattery10
+battery.100.bolt battery_android_bolt battery_android_frame_bolt | BatteryCharging10 MobBatteryCharging10
+battery-caution battery_alert battery_android_alert battery_android_frame_alert
+simcard sim_card
+simcard.slash no_sim
+watch.analog watch
+touchid fingerprint | Fingerprint
+touchid.slash fingerprint_off
+qrcode qr_code qr_code_2 | QRCode
+qrcode.viewfinder qr_code_scanner
+barcode barcode
+barcode.viewfinder barcode_scanner
+wave.3.right contactless
+terminal terminal | CommandPrompt
+light.max backlight_high | KeyboardBrightnessHigh
+light.min backlight_low | KeyboardBrightnessLow
+visionpro head_mounted_device | HMD HoloLens
+
+# status, security, time
+lock lock | Lock
+lock.open lock_open | Unlock
+lock.badge.clock lock_clock
+lock.rotation lock_reset
+lock.shield encrypted shield_lock | ShieldLock
+lock.badge.person.crop lock_person
+key key vpn_key | Permissions
+key.slash key_off vpn_key_off
+shield shield | Shield
+shield.lefthalf.filled security
+checkmark.shield verified_user
+exclamationmark.shield gpp_maybe
+xmark.shield gpp_bad
+shield.badge.plus add_moderator
+shield.badge.minus remove_moderator
+shield.badge.person.crop shield_person
+checkmark.seal verified
+checkmark.seal.slash verified_off
+rosette license | Certificate
+eye visibility | View
+eye.slash visibility_off | Hide
+calendar calendar_month calendar_today date_range | Calendar
+calendar.badge.plus calendar_add_on
+calendar.badge.clock calendar_clock event_upcoming
+calendar.badge.checkmark event_available calendar_check
+calendar.badge.xmark event_busy
+calendar.badge.lock calendar_lock
+calendar.badge.pencil edit_calendar
+clock schedule | Recent
+clock.arrow.circlepath history | History
+clock.badge.plus more_time
+alarm alarm
+alarm.slash alarm_off
+alarm.badge.plus alarm_add
+alarm.badge.checkmark alarm_on
+stopwatch timer | Stopwatch
+stopwatch.slash timer_off
+hourglass hourglass hourglass_empty hourglass_top
+hourglass.bottomhalf.filled hourglass_bottom
+hourglass.slash hourglass_disabled
+lightbulb lightbulb | Lightbulb
+ladybug bug_report | Bug
+cloud cloud | Cloud
+checkmark.icloud cloud_done
+exclamationmark.icloud cloud_alert
+lock.icloud cloud_lock
+icloud.slash cloud_off | CloudNotSynced
+icloud.and.arrow.down cloud_download | CloudDownload
+icloud.and.arrow.up cloud_upload
+arrow.triangle.2.circlepath.icloud cloud_sync
+icloud.circle cloud_circle
+icloud.badge.magnifyingglass | CloudSearch
+speedometer speed
+thermometer.medium device_thermostat thermometer
+puzzlepiece.extension extension | Puzzle
+puzzlepiece.extension.slash extension_off
+wrench build | Repair
+wrench.and.screwdriver construction handyman
+hammer hardware
+screwdriver tools_phillips
+brain.head.profile psychology
+wand.and.stars wand_stars
+accessibility | EaseOfAccess
+figure.arms.open accessibility accessibility_new
+figure.roll accessible
+figure.roll.runningpace accessible_forward
+
+# charts
+chart.bar bar_chart leaderboard
+chart.bar.slash bar_chart_off
+chart.pie pie_chart | PieSingle
+chart.xyaxis.line monitoring
+chart.dots.scatter scatter_plot
+chart.line.uptrend.xyaxis trending_up
+chart.line.downtrend.xyaxis trending_down
+chart.line.flattrend.xyaxis trending_flat
+waveform.path.ecg ecg vital_signs
+waveform.path.ecg.rectangle monitor_heart
+flowchart flowchart
+
+# weather and nature
+sun.max light_mode sunny clear_day wb_sunny brightness_7 | Brightness
+sun.min brightness_5 | LowerBrightness
+moon dark_mode bedtime mode_night nightlight | QuietHours
+moon.stars moon_stars
+moon.slash bedtime_off
+cloud.sun partly_cloudy_day
+cloud.moon partly_cloudy_night
+cloud.rain rainy
+cloud.drizzle rainy_light
+cloud.heavyrain rainy_heavy
+cloud.sleet rainy_snow
+cloud.snow weather_snowy
+cloud.hail weather_hail
+cloud.fog foggy
+cloud.bolt.rain thunderstorm
+snowflake ac_unit snowflake mode_cool
+tornado tornado
+hurricane cyclone
+sunset wb_twilight
+wind air
+drop water_drop
+water.waves waves water
+flame local_fire_department mode_heat
+leaf eco energy_savings_leaf | Leaf
+tree park nature
+🌲 forest
+🌷 local_florist
+🪴 potted_plant
+🌋 volcano
+🌾 wheat
+mountain.2 landscape
+pawprint pets
+🐰 cruelty_free
+🐌 snail
+🦉 owl
+🐀 pest_control_rodent
+
+# places, travel, things
+airplane flight | Airplane
+airplane.slash airplanemode_inactive
+airplane.departure flight_takeoff
+airplane.arrival flight_land
+airplane.ticket airplane_ticket
+car directions_car | Car
+bus directions_bus | Bus
+ferry directions_boat | Ferry
+bicycle directions_bike pedal_bike
+motorcycle motorcycle two_wheeler
+moped moped
+scooter electric_scooter
+🚆 train directions_railway | Train TrainSolid
+tram.fill.tunnel subway directions_subway
+tram tram
+🚝 monorail
+truck.box local_shipping
+🚕 local_taxi
+🚐 airport_shuttle
+🚑 ambulance
+🚒 fire_truck
+🚓 | PoliceCar
+🚜 agriculture
+🚁 helicopter
+🚀 rocket rocket_launch
+🛰️ satellite_alt
+🚠 cable_car gondola_lift
+🚦 traffic | TrafficLight
+⚓ anchor
+sailboat sailing
+fuelpump local_gas_station
+ev.charger ev_station
+road.lanes road | Street
+figure.walk directions_walk | Walk
+figure.run directions_run
+figure.hiking hiking
+figure.pool.swim pool
+figure.surfing surfing
+figure.snowboarding snowboarding
+figure.skiing.downhill downhill_skiing
+figure.mind.and.body self_improvement
+figure.skateboarding skateboarding
+figure.2.and.child.holdinghands family_restroom
+figure.child boy
+🏰 castle
+⛪ church
+🕌 mosque
+🕍 synagogue
+🛕 temple_hindu
+🏭 factory
+🏟️ stadium
+🎡 attractions
+🎪 festival
+building.2 domain apartment location_city | CityNext
+building.2.badge.plus domain_add
+building.2.slash domain_disabled
+building corporate_fare
+building.columns account_balance | Bank
+storefront storefront store
+storefront.badge.plus add_business
+door.left.hand.closed door_front
+door.left.hand.open meeting_room door_open
+door.garage.closed garage_door
+door.garage.open garage_door_open
+window.casement.closed window_closed
+tent camping
+⛳ golf_course
+beach.umbrella beach_access
+umbrella umbrella
+suitcase.rolling luggage
+backpack backpack
+briefcase work business_center | Work
+briefcase.fill | WorkSolid
+ticket confirmation_number
+birthday.cake cake
+gift redeem featured_seasonal_and_gifts
+party.popper celebration
+trophy trophy
+medal military_tech
+crown crown
+theatermasks theater_comedy
+die.face.5 casino
+♟️ chess_pawn | Chess
+basketball sports_basketball
+soccerball sports_soccer
+baseball sports_baseball
+tennisball sports_tennis
+volleyball sports_volleyball
+american.football sports_football
+rugbyball sports_rugby
+🏒 sports_hockey
+🏏 sports_cricket
+🥋 sports_martial_arts
+🥊 sports_mma
+🏸 badminton
+dumbbell fitness_center
+flag.checkered sports_score
+teddybear toys_and_games
+🤖 robot_2 smart_toy | Robot
+💣 bomb
+💥 explosion
+⚔️ swords
+💎 diamond
+🧱 brick
+🧹 cleaning_services | Broom
+🧼 soap
+🕯️ candle
+🪜 tools_ladder
+🔬 biotech
+flask science | Beaker
+syringe vaccines syringe
+pills medication
+pill pill
+stethoscope stethoscope
+cross.case medical_services
+bandage healing
+🩸 bloodtype
+🦷 dentistry
+facemask masks medical_mask
+lungs pulmonology
+ear hearing | Ear
+ear.slash hearing_disabled
+hearingdevice.ear hearing_aid | HearingAid
+eyeglasses eyeglasses
+microbe coronavirus microbiology
+allergens allergies
+🦴 orthopedics
+🧬 genetics
+book menu_book auto_stories
+book.closed book
+books.vertical library_books | Library
+character.book.closed dictionary | Dictionary
+graduationcap school | Education
+receipt receipt receipt_long
+cart shopping_cart | ShoppingCart
+cart.badge.plus add_shopping_cart
+cart.badge.minus remove_shopping_cart
+cart.slash shopping_cart_off
+bag shopping_bag local_mall
+basket shopping_basket
+tag sell | Tag
+creditcard credit_card payment_card | PaymentCard
+creditcard.badge.plus add_card
+creditcard.badge.clock credit_card_clock
+creditcard.badge.gearshape credit_card_gear
+creditcard.badge.heart credit_card_heart
+creditcard.slash credit_card_off
+💰 money_bag
+wallet.bifold account_balance_wallet wallet
+scalemass balance
+compass.drawing architecture
+🪙 toll
+🍪 cookie
+fork.knife restaurant local_dining
+cup.and.saucer coffee local_cafe | Cafe
+wineglass wine_bar
+🍸 local_bar
+🍺 sports_bar
+🍕 local_pizza
+🍔 lunch_dining
+🍦 icecream
+🍜 ramen_dining
+🍱 bento
+🥐 bakery_dining
+🍚 rice_bowl
+🥚 egg
+waterbottle water_bottle
+takeoutbag.and.cup.and.straw fastfood
+frying.pan skillet
+🚬 smoking_rooms
+bed.double bed hotel
+bathtub bathtub
+shower shower
+sofa weekend
+chair chair_alt
+chair.lounge chair
+lamp.floor floor_lamp
+lamp.table table_lamp
+lamp.ceiling light
+fan mode_fan
+refrigerator kitchen
+microwave microwave
+oven oven
+dishwasher dishwasher
+washer local_laundry_service
+fireplace fireplace
+air.purifier air_purifier
+hanger checkroom
+stroller stroller
+🛎️ concierge
+fire.extinguisher fire_extinguisher
+🛢️ oil_barrel
+lifepreserver support
+blinds.horizontal.open blinds
+blinds.horizontal.closed blinds_closed
+curtains.open curtains
+curtains.closed curtains_closed
+roller.shade.open roller_shades
+roller.shade.closed roller_shades_closed
+
+# drawn for these libraries (sf/signs.py), and more that only combine what is there
+arrow.down.tray download
+arrow.up.tray upload
+checkmark.tray download_done
+arrow.right.to.door login
+funnel filter_alt | Filter
+funnel.slash filter_alt_off
+chevron.down.chevron.up unfold_less
+checkmark.2 done_all
+corners.out expand_content
+corners.in collapse_content
+text.wrap wrap_text format_text_wrap
+arrow.bent.missed call_missed
+line.3.decrease.leading sort
+line.2.horizontal drag_handle
+grip.vertical drag_indicator
+line.style line_style
+polyline timeline
+az.arrow.down sort_by_alpha
+password password
+toggle.on toggle_on | ToggleRight
+toggle.off toggle_off | ToggleLeft
+triangle.square.circle category
+tiles dashboard | ViewDashboard
+tiles.plus dashboard_customize
+rows.3 table_rows view_stream
+rows.bullets view_list
+carousel view_carousel
+kanban view_kanban
+quilt view_quilt
+window.page web | Website
+window.tab tab
+bottom.panel.open bottom_panel_open dock_to_bottom
+top.panel.open top_panel_open
+doc.music audio_file
+doc.video video_file
+doc.person contact_page
+folder.stack folder_copy
+calendar.day calendar_view_day | CalendarDay
+calendar.week calendar_view_week | CalendarWeek
+calendar.month calendar_view_month
+calendar.single event
+calendar.list event_note
+cast cast
+rss rss_feed
+chart.area area_chart | AreaChart
+chart.candlestick candlestick_chart
+chart.bubble bubble_chart
+chart.line show_chart
+chart.line.stacked stacked_line_chart multiline_chart
+chart.bar.stacked stacked_bar_chart
+chart.waterfall waterfall_chart
+donut.large donut_large
+donut.small donut_small
+tree.boxes account_tree
+hub hub
+dots.blur blur_on
+a.bar format_color_text | FontColor
+a.slash format_clear
+a.overline format_overline
+a.squiggle format_underlined_squiggle
+abc.letterspacing format_letter_spacing
+letters.aminus text_decrease | FontDecrease
+letters.aplus text_increase | FontIncrease
+t title
+letters.brackets data_array
+border.all border_all
+border.none border_clear
+border.outer border_outer
+border.inner border_inner
+border.horizontal border_horizontal
+border.vertical border_vertical
+border.left border_left
+border.right border_right
+border.top border_top
+border.bottom border_bottom
+letters.h1 format_h1
+letters.h2 format_h2
+letters.h3 format_h3
+letters.h4 format_h4
+letters.h5 format_h5
+letters.h6 format_h6
+letters.gif gif | GIF
+letters.gif.square gif_box
+hd.square hd
+letters.hdr hdr_on
+letters.raw raw_on
+letters.html html
+letters.css css
+letters.php php
+letters.sql sql
+letters.http http
+letters.rtt rtt
+letters.tty tty
+letters.atm atm
+letters.ad.rectangle ad
+letters.3g 3g_mobiledata
+letters.4g 4g_mobiledata
+letters.4gplus 4g_plus_mobiledata
+letters.5g 5g
+letters.lte lte_mobiledata
+letters.lte.plus lte_plus_mobiledata
+letters.hplus h_plus_mobiledata
+letters.1k.square 1k
+letters.2k.square 2k
+letters.3k.square 3k
+letters.4k.square 4k
+letters.5k.square 5k
+letters.6k.square 6k
+letters.7k.square 7k
+letters.8k.square 8k
+letters.9k.square 9k
+letters.10k.square 10k
+letters.minus1 exposure_neg_1
+letters.minus2 exposure_neg_2
+letters.plus1 exposure_plus_1
+letters.plus2 exposure_plus_2
+letters.0.5x speed_0_5x
+letters.1.5x speed_1_5x
+letters.1.2x speed_1_2x
+letters.1.7x speed_1_7x
+letters.0.2x speed_0_2x
+letters.0.7x speed_0_7x
+letters.2x speed_2x
+plus.forwardslash.minus.square exposure
+
+wifi.bars.1 wifi_1_bar | Wifi1
+wifi.bars.2 wifi_2_bar | Wifi2
+wifi.bars.0 signal_wifi_0_bar
+signal.bars.1 | SignalBars1
+signal.bars.2 | SignalBars2
+signal.bars.3 | SignalBars3
+signal.bars.4 | SignalBars4
+signal.bars.5 | SignalBars5
+battery.10 | Battery1 MobBattery1
+battery.20 | Battery2 MobBattery2
+battery.30 | Battery3 MobBattery3
+battery.40 | Battery4 MobBattery4
+battery.60 | Battery6 MobBattery6
+battery.70 | Battery7 MobBattery7
+battery.80 | Battery8 MobBattery8
+battery.90 | Battery9 MobBattery9
+battery.0.bolt | BatteryCharging0 MobBatteryCharging0
+battery.10.bolt | BatteryCharging1 MobBatteryCharging1
+battery.20.bolt | BatteryCharging2 MobBatteryCharging2
+battery.30.bolt | BatteryCharging3 MobBatteryCharging3
+battery.40.bolt | BatteryCharging4 MobBatteryCharging4
+battery.50.bolt | BatteryCharging5 MobBatteryCharging5
+battery.60.bolt | BatteryCharging6 MobBatteryCharging6
+battery.70.bolt | BatteryCharging7 MobBatteryCharging7
+battery.80.bolt | BatteryCharging8 MobBatteryCharging8
+battery.90.bolt | BatteryCharging9 MobBatteryCharging9
+battery.vertical.0 battery_0_bar | VerticalBattery0
+battery.vertical.10 | VerticalBattery1
+battery.vertical.20 | VerticalBattery2
+battery.vertical.30 battery_2_bar | VerticalBattery3
+battery.vertical.40 battery_3_bar | VerticalBattery4
+battery.vertical.50 | VerticalBattery5
+battery.vertical.60 battery_4_bar | VerticalBattery6
+battery.vertical.70 battery_5_bar | VerticalBattery7
+battery.vertical.80 | VerticalBattery8
+battery.vertical.90 battery_6_bar | VerticalBattery9
+battery.vertical.100 battery_full battery_full_alt | VerticalBattery10
+battery.vertical.0.bolt | VerticalBatteryCharging0
+battery.vertical.10.bolt | VerticalBatteryCharging1
+battery.vertical.20.bolt battery_charging_20 | VerticalBatteryCharging2
+battery.vertical.30.bolt battery_charging_30 | VerticalBatteryCharging3
+battery.vertical.40.bolt | VerticalBatteryCharging4
+battery.vertical.50.bolt battery_charging_50 | VerticalBatteryCharging5
+battery.vertical.60.bolt battery_charging_60 | VerticalBatteryCharging6
+battery.vertical.70.bolt | VerticalBatteryCharging7
+battery.vertical.80.bolt battery_charging_80 | VerticalBatteryCharging8
+battery.vertical.90.bolt battery_charging_90 | VerticalBatteryCharging9
+battery.vertical.100.bolt battery_charging_full | VerticalBatteryCharging10
+
+plus.square.on.square library_add
+play.square.stack video_library
+square.on.square filter_none
+rectangle.grid.3x2 view_module
+rectangle.grid.1x2 view_agenda
+rectangle.split.3x1 view_column view_week
+squareshape.split.3x3 grid_on
+arrow.up.doc upload_file
+doc.badge.arrow.down file_save
+folder.badge.arrow.right drive_file_move | MoveToFolder
+checkmark.arrow.trianglehead.counterclockwise published_with_changes
+exclamationmark.arrow.triangle.2.circlepath sync_problem | SyncError
+arrow.triangle.2.circlepath.slash sync_disabled
+clock.arrow.2.circlepath update
+progress.indicator progress_activity
+exclamationmark.triangle.slash warning_off
+exclamationmark.octagon.slash report_off
+shield.badge.questionmark shield_question
+heart.shield shield_with_heart
+house.shield shield_with_house
+moon.shield shield_moon
+person.badge.key passkey | FIDOPasskey
+person.badge.shield.checkmark admin_panel_settings | Admin
+message.badge.checkmark mark_chat_read
+bubble.and.pencil rate_review
+star.bubble reviews
+alarm.badge.zzz snooze | Snooze
+av.remote tv_remote settings_remote
+dot.radiowaves.left.and.right sensors
+dot.radiowaves.left.and.right.slash sensors_off
+watch.analog.slash watch_off
+drive-removable-media usb | USB
+wand.and.rays wand_shine
+text.alignleft subject
+lineweight line_weight
+flag.circle flag_circle
+flag.badge.checkmark flag_check
+bookmark.badge.heart bookmark_heart
+wrench.circle build_circle
+lightbulb.circle lightbulb_circle
+play.slash play_disabled
+waveform.slash graphic_eq_off
+globe.slash public_off
+magnifyingglass.badge.checkmark search_check
+magnifyingglass.slash search_off
+arrow.up.trash restore_from_trash
+arrow.up.bin unarchive
+airplane.fill | AirplaneSolid
+bus.fill | BusSolid
+ferry.fill | FerrySolid

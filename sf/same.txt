@@ -292,3 +292,6 @@ x-office-spreadsheet table
 🫆 touchid
 📜 applescript
 🧭 safari
+bluetooth bluetooth
+accessories-calculator calculator
+💾 floppy
