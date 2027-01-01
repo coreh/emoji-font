@@ -1178,3 +1178,332 @@ arrow.up.bin unarchive
 airplane.fill | AirplaneSolid
 bus.fill | BusSolid
 ferry.fill | FerrySolid
+
+# second round: what was there already under another name
+figure.and.child.holdinghands escalator_warning
+dot.viewfinder center_focus_strong
+person.viewfinder frame_person
+text.viewfinder document_scanner
+cellularbars signal_cellular_4_bar
+cellularbars.slash signal_cellular_off signal_cellular_alt_off
+slider.vertical.3 | Equalizer
+hand.pinch pinch
+earbuds earbuds
+earbud.left earbud_left
+earbud.right earbud_right
+earbuds.case earbud_case
+robotic.vacuum vacuum_2
+humidity humidity_percentage
+aqi.medium airwave
+heat.waves heat
+air.conditioner.horizontal climate_mini_split
+fan.slash mode_fan_off
+sprinkler sprinkler
+spigot faucet
+door.sliding.left.hand.closed door_sliding
+door.garage.closed.badge.checkmark garage_check
+window.casement window
+lamp.ceiling.slash light_off
+lightbulb.2 lightbulb_2
+light.strip.2 lightstrip
+poweroutlet.type.b outlet
+fork.knife fork_spoon
+🍽️ dining
+🍡 hanami_dango
+🍛 japanese_curry
+🥤 local_drink
+🍧 shaved_ice
+🍎 nutrition
+hands.sparkles clean_hands
+♂️ male
+♀️ female
+🤱 breastfeeding
+figure.golf sports_golf
+figure.gymnastics sports_gymnastics
+figure.handball sports_handball
+figure.wrestling sports_kabaddi
+figure.outdoor.rowing rowing
+🛶 kayaking
+🤿 scuba_diving
+🛼 roller_skating
+⛸️ ice_skating
+🛷 sledding
+🪂 paragliding
+🏎️ sports_motorsports
+🚧 | Construction
+🏘️ holiday_village
+house.lodge cabin chalet
+🏥 local_hospital
+♨️ onsen hot_tub
+🌊 tsunami
+🪐 planet
+🪷 spa
+🐦‍⬛ raven
+🐷 savings
+💀 skull
+shoeprints footprint
+🦶 barefoot podiatry
+👄 lips
+brain neurology
+heart.text.clipboard clinical_notes
+🫀 cardiology
+🤧 allergy
+🩻 radiology
+🚨 siren
+person.2.circle supervised_user_circle
+person.2.circle.slash supervised_user_circle_off
+person.wave.2 record_voice_over
+person.wave.2.slash voice_over_off
+person.and.background.dotted background_replace
+🙋 emoji_people person_raised_hand
+🧑‍🎨 artist
+🃏 playing_cards
+tshirt apparel
+🧴 sanitizer
+📬 markunread_mailbox
+mail.stack stacked_email
+iphone.badge.magnifyingglass mobile_loupe
+iphone.badge.questionmark mobile_question
+iphone.badge.info mobile_info
+iphone.badge.bolt mobile_charge
+phone.and.waveform ring_volume
+bell.badge.pencil edit_notifications
+video.bubble video_chat | VideoChat
+video.badge.gearshape video_settings
+video.badge.magnifyingglass video_search
+star.fill star_rate
+star.leadinghalf.filled star_rate_half
+music.note.square.stack library_music
+music.note.badge.plus music_note_add
+bookmark.badge.flag bookmark_flag
+note.text.badge.plus add_notes
+checkmark.circle.badge.plus add_task
+chart.bar.square insert_chart
+chart.bar.xaxis bar_chart_4_bars
+chart.bar.badge.plus add_chart
+rectangle.and.text.magnifyingglass pageview
+terminal.badge.plus terminal_add
+cylinder.split.1x2.slash database_off
+cylinder.split.1x2.badge.magnifyingglass database_search
+macwindow.slash web_asset_off
+rectangle.lefthalf.inset.filled dock_to_left | Snapleft
+rectangle.righthalf.inset.filled dock_to_right | Snapright
+rectangle.tophalf.inset.filled | Snaptop
+rectangle.bottomhalf.inset.filled | Snapbottom
+inset.filled.topleft.rectangle | Snaptopleft
+inset.filled.topright.rectangle | Snaptopright
+inset.filled.bottomleft.rectangle | Snapbottomleft
+inset.filled.bottomright.rectangle | Snapbottomright
+pip pip
+rectangle.badge.plus rectangle_add
+rectangle.badge.xmark cancel_presentation
+square.3.layers.3d.slash layers_clear
+doc.on.doc.slash file_copy_off
+doc.on.clipboard.slash content_paste_off
+doc.on.clipboard.badge.magnifyingglass content_paste_search
+doc.badge.lock | ProtectedDocument
+doc.badge.magnifyingglass document_search
+doc.badge.checkmark task
+text.insert insert_text
+textformat match_case
+textformat.slash match_case_off
+characters.uppercase uppercase
+characters.lowercase lowercase
+globe.badge.magnifyingglass travel_explore
+location.circle assistant_navigation
+map.badge.magnifyingglass map_search
+mappin.badge.pencil edit_location edit_location_alt
+mappin.badge.checkmark where_to_vote
+mappin.badge.heart map_pin_heart
+mappin.badge.exclamationmark fmd_bad
+mappin.badge.xmark wrong_location
+point.topleft.down.curvedto.point.bottomright.up route
+signpost.right.and.left signpost
+arrow.triangle.turn.up.right.circle assistant_direction
+arrow.up.arrow.down.circle arrows_up_down_circle
+arrow.left.arrow.right.circle arrows_left_right_circle
+arrow.clockwise restart_alt
+arrowshape.right.circle forward_circle
+play.rectangle.on.rectangle subscriptions
+livephoto motion_photos_on
+hourglass.badge.pause hourglass_pause
+hourglass.badge.checkmark hourglass_check
+alarm.badge.pause alarm_pause
+clock.arrow.circlepath.slash history_off
+sun.max.badge.exclamationmark brightness_alert
+sun.max.badge.automatic light_mode_auto
+sun.horizon wb_twilight_2
+sun.snow sunny_snowing
+snow snowing
+tropicalstorm storm
+thermometer.medium thermostat
+thermometer.medium.badge.plus thermometer_add
+thermometer.medium.badge.minus thermometer_minus
+thermometer.medium.badge.exclamationmark thermometer_alert
+drop.slash format_color_reset
+camera.badge.gearshape settings_photo_camera
+hearingdevice.ear.slash hearing_aid_disabled
+mic.badge.gearshape mic_gear
+headset.slash headset_off
+computermouse.badge.lock mouse_lock
+macbook.and.iphone.slash devices_off
+simcard.badge.lock sim_card_lock | SIMLock MobSIMLock
+simcard.badge.exclamationmark | SIMError MobSIMError
+simcard.slash | SIMMissing MobSIMMissing
+esim | eSIM MobeSIM
+sdcard sd
+sdcard.badge.exclamationmark sd_card_alert
+wifi.router.slash router_off
+wifi.badge.key wifi_password
+personalhotspot.slash wifi_tethering_off portable_wifi_off
+network.slash | NetworkOffline
+network | Network
+bolt.car electric_car
+key.badge.exclamationmark vpn_key_alert
+lock.slash no_encryption encrypted_off
+lock.badge.plus enhanced_encryption
+shield.badge.magnifyingglass policy
+eye.badge.lock visibility_lock
+eyebrow eyebrow
+creditcard.badge.checkmark credit_score
+cart.badge.exclamationmark production_quantity_limits
+dollarsign.slash money_off
+dollarsign.arrow.trianglehead.counterclockwise.rotate.90 currency_exchange
+banknote payments money
+receipt.slash receipt_long_off
+briefcase.badge.exclamationmark work_alert
+briefcase.badge.clock work_history
+suitcase card_travel
+figure.run.circle run_circle
+figure.roll.slash not_accessible
+figure.fall falling
+stairs stairs
+pianokeys.slash piano_off
+pill.slash pill_off
+flask.slash science_off
+testtube.2 labs
+gearshape.badge.exclamationmark settings_alert
+gearshape.badge.heart settings_heart
+drone drone_2
+🆕 fiber_new
+😫 sentiment_extremely_dissatisfied
+😞 sentiment_very_dissatisfied
+😤 sentiment_frustrated
+😌 sentiment_calm
+🥰 mood_heart
+☕ emoji_food_beverage
+lightbulb emoji_objects
+🪣 cleaning_bucket
+
+# -- more Segoe Fluent Icons
+wrench.and.screwdriver | DeveloperTools
+figure.walk | WalkSolid
+hand.draw | FingerInking
+shippingbox | ProvisioningPackage
+speaker.slash | VolumeDisabled
+letters.1x | PlaybackRate1x
+moon.fill | MobQuietHoursSolid
+airplane | MobAirplane
+bluetooth | MobBluetooth
+wifi | MobWifi4
+wifi.bars.1 | MobWifi1
+wifi.bars.2 | MobWifi2
+wifi.bars.3 | MobWifi3 Wifi3
+signal.bars.1 | MobSignal1
+signal.bars.2 | MobSignal2
+signal.bars.3 | MobSignal3
+signal.bars.4 | MobSignal4
+signal.bars.5 | MobSignal5
+moon | MobQuietHours
+dot.scope | MobLocation
+zzz | MobSnooze
+bell | MobNotificationBell
+bell.fill | MobNotificationBellFilled
+personalhotspot | WifiHotspot MobWifiHotspot InternetSharing
+phone.arrow.right | MobCallForwarding
+arrow.up.forward.app | OpenWith
+faceid | NUIFace
+desktopcomputer | PC1 ThisPC
+videoprojector | Projector
+web.camera | Webcam Webcam2
+barcode.viewfinder | BarcodeScanner
+receipt | ReceiptPrinter
+lock.laptopcomputer | LaptopSecure
+🏛️ | Courthouse
+basket | Groceries
+leaf | Sustainable
+list.star | FavoriteList
+folder | FolderHorizontal FileExplorer
+envelope.badge | MailBadge12
+xmark.circle.fill | StatusErrorFull
+plus.magnifyingglass | Zoom
+paintbrush | Personalize
+paintbrush.pointed | EmojiBrush
+square.and.pencil | TextEdit QuickNote
+pencil.and.scribble | InkingTool
+pencil.and.ruler | Design
+globe | NetworkConnected
+clock | Clock
+calendar.badge.clock | DateTime
+square.on.square | ChromeRestore
+square | ChromeMaximize
+minus | ChromeMinimize
+gamecontroller | GameConsole
+l.joystick | LeftStick
+r.joystick | RightStick
+a.circle | ButtonA
+b.circle | ButtonB
+x.circle | ButtonX
+y.circle | ButtonY
+lt.button.roundedtop.horizontal | TriggerLeft
+rt.button.roundedtop.horizontal | TriggerRight
+lb.button.roundedbottom.horizontal | BumperLeft
+rb.button.roundedbottom.horizontal | BumperRight
+character | Characters
+figure.2.and.child.holdinghands | Family
+person.crop.circle.badge.xmark | BlockContact
+target | Bullseye
+questionmark | StatusCircleQuestionMark
+eyeglasses | Glasses2
+hand.point.up | PointerHand
+cursorarrow | TouchPointer
+circle.grid.3x3 dialpad | Dialpad
+ellipsis.rectangle | PINPad
+🎁 | GiftboxOpen
+line.diagonal diagonal_line
+square.grid.3x3 | AllApps
+square.grid.2x2 | Apps
+tiles | Tiles
+chart.line.uptrend.xyaxis | StockUp Market
+chart.line.downtrend.xyaxis | StockDown MarketDown
+square.and.arrow.down | Import
+square.and.arrow.up | Export
+calendar.single | GotoToday
+calendar.fill | CalendarSolid
+camera.badge.arrow.up | CameraArrowUp
+waveform | Speech
+mic.and.signal.meter | MicrophoneListening
+translate | LocaleLanguage
+lock.rotation | RotationLock
+exclamationmark.bubble | Feedback
+minus.circle | StatusCircleBlock2
+nosign | StatusCircleBlock
+checkmark.shield | StatusSecured
+lock.open | StatusUnsecure
+mappin | POI
+rectangle.dashed | Marquee
+rectangle.dashed.badge.record | RectangularClipping
+lasso | FreeFormClipping
+bag | Shop
+person.crop.circle.badge.questionmark | GuestUser
+person.crop.circle | Accounts
+arrow.left.arrow.right | Switch
+person.2.crop.square.stack | SwitchUser
+eraser | StrokeErase
+arrow.up.and.down | ScrollUpDown
+return | ReturnKeySm ReturnKeyLg
+delete.left | BackSpaceQWERTYSm BackSpaceQWERTYMd BackSpaceQWERTYLg CalculatorBackspace
+keyboard | KeyboardFull
+plus | AddBold
+minus | SubtractBold
+pause | PauseBold
