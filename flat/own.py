@@ -6,7 +6,7 @@ from emoji import REGISTRY, key
 from emojikit.props import Model
 from icons import DRAWN
 from emojikit.shapes import *
-from emojikit.signs import rotated
+from emojikit.signs import moved, rotated
 from sf.marks import fan
 
 DEEP = "#8C9BC8"                                            # lines on steel and paper
