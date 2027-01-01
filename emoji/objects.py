@@ -79,7 +79,7 @@ def battery(c): cell(c, 1.0, "green")
 def low_battery(c): cell(c, .24, "red")
 
 
-def cell(c, level, mat):
+def cell(c, level, mat, mark=True):
     m = Gear(c, 0, -.02, 0, (16, 0, -14), .95)
     m.lathe([(.18, .74), (.18, .9), (.15, .93), (.02, .93)], "steel", bevel=.02)
     m.lathe([(.44, .7), (.42, .78), (.02, .78)], "steel", bevel=.02)
@@ -92,6 +92,8 @@ def cell(c, level, mat):
         m.lathe([(.45, -.82), (.45, .7)], mat, bevel=.02)
     for y in (-.8, .68):
         m.lathe([(.455, y-.045), (.47, y-.03), (.47, y+.03), (.455, y+.045)], T(DARK), bevel=.01)
+    if not mark:
+        return
     bolt = poly((.08, .36), (-.24, -.06), (-.03, -.06), (-.08, -.36), (.24, .06), (.03, .06), r=.012)
     m.slab(affinity.scale(bolt, 1.1, 1.1, origin=(0, 0)), .06, "sun" if level == 1 else "red", loc=(0, .1 if level < 1 else 0, .46), bevel=.02)
 

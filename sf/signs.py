@@ -1,8 +1,7 @@
 """Drawings that only the names of Material Symbols and Segoe Fluent Icons need; other-names.txt says which. Their own names follow the same pattern."""
 from . import family, resolve, symbol
 from .documents import notes
-from .kit import light
-from .marks import ARCS, fan, lettered, mark, put, written
+from .marks import fan, put
 from .ui import *
 
 GREY, BLUE = "grey", "blue"
@@ -85,7 +84,7 @@ def toggle(c, on):
 
 symbol("toggle.on")(lambda c: toggle(c, True))
 symbol("toggle.off")(lambda c: toggle(c, False))
-TRIO = lambda: [(moved(poly((0, .46), (.5, -.4), (-.5, -.4), r=.05), 0, .46, .92), BLUE), (rbox(-.84, -.84, -.1, -.1, .08), "green"), (ell(.47, -.47, .39), "red")]
+TRIO = lambda: [(moved(poly((0, .46), (.5, -.4), (-.5, -.4), r=.05), 0, .46, .92), BLUE), (rbox(-.84, -.84, -.1, -.1, .08), "green"), (ell(.47, -.47, .39), "gold")]
 duo("triangle.square.circle", TRIO)
 TILES = lambda: [(rbox(-.84, -.06, -.08, .84, .1), BLUE), (rbox(-.84, -.84, -.08, -.22, .1), BLUE), (rbox(.08, .22, .84, .84, .1), BLUE), (rbox(.08, -.84, .84, .06, .1), BLUE)]
 duo("tiles", TILES, mark=True)
@@ -94,7 +93,7 @@ duo("rows.3", lambda: [(rbox(-.84, y-.2, .84, y+.2, .09), BLUE) for y in (.58, 0
 duo("rows.bullets", lambda: [(rbox(-.84, y-.18, -.48, y+.18, .07), BLUE) for y in (.56, 0, -.56)] + [(rbox(-.32, y-.18, .84, y+.18, .07), GREY) for y in (.56, 0, -.56)])
 duo("carousel", lambda: [(rbox(-.46, -.6, .46, .6, .09), BLUE), (rbox(-.94, -.42, -.6, .42, .07), GREY), (rbox(.6, -.42, .94, .42, .07), GREY)])
 duo("kanban", lambda: [(rbox(-.84, -.84, -.34, .84, .08), BLUE), (rbox(-.25, -.1, .25, .84, .08), "green"), (rbox(.34, -.44, .84, .84, .08), "gold")])
-duo("quilt", lambda: [(rbox(-.9, -.66, -.38, .66, .08), BLUE), (rbox(-.28, .06, .9, .66, .08), "green"), (rbox(-.28, -.66, .26, -.06, .08), "gold"), (rbox(.36, -.66, .9, -.06, .08), "red")])
+duo("quilt", lambda: [(rbox(-.9, -.66, -.38, .66, .08), BLUE), (rbox(-.28, .06, .9, .66, .08), "green"), (rbox(-.28, -.66, .26, -.06, .08), "gold"), (rbox(.36, -.66, .9, -.06, .08), GREY)])
 panel("window.page", RECT, lambda: [(rbox(-.78, .2, .78, .5, .04), BLUE), (rbox(-.78, -.5, .1, .08, .04), GREY), (rbox(.22, -.5, .78, .08, .04), GREY)])
 panel("window.tab", RECT, lambda: [(rbox(.0, .2, .8, .54, .05), BLUE)])
 panel("bottom.panel.open", RECT, lambda: [(rbox(-.8, -.54, .8, -.14, .05), BLUE)])
@@ -109,7 +108,7 @@ put("funnel", lambda: FUNNEL)
 
 def page_with(c, layers):
     draw(c, resolve("document"), 0, 0, 1)
-    lay(Model(c, -.02, -.16, .34, TILT, .5), layers, 0, .12)
+    lay(Model(c, 0, -.2, .1, TILT, .6), layers, 0, .12)
 
 
 symbol("doc.music")(lambda c: page_with(c, [(text("♪", 0, 0, 1.3), BLUE)]))
@@ -160,7 +159,7 @@ def signal_bars(c, m):
 @family(r"battery\.vertical\.(\d+)(\.bolt)?")
 def battery_upright(c, m):
     q = int(m[1])/100
-    cell(c, q, "red" if q <= .25 else "orange" if q <= .5 else "green")
+    cell(c, q, "red" if q <= .25 else "orange" if q <= .5 else "green", mark=False)
     if m[2]:
         Model(c, 0, -.06, .62, TILT, .62).slab(MARKS["bolt"](), .16, paint("gold"), bevel=.05)
 
@@ -190,10 +189,5 @@ duo("vertical.timeline", lambda: [(rbox(-.56, -.8, -.44, .8, .05), GREY)] + [(el
 
 
 # ---------------------------------------------------------------- pictures
-
-@symbol("photos.grid")
-def quarters(c):
-    lay(pane(c, SQ, []), [(rbox(-.66, .06, -.06, .66, .05), BLUE), (rbox(.06, .06, .66, .66, .05), "green"), (rbox(-.66, -.66, -.06, -.06, .05), "gold"), (rbox(.06, -.66, .66, -.06, .05), "red")], .13, .1)
-
 
 duo("dots.blur", lambda: [(ell(x*.36, y*.36, .15-.032*math.hypot(x, y)), BLUE) for x in range(-2, 3) for y in range(-2, 3)])
