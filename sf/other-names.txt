@@ -554,7 +554,7 @@ smiley sentiment_very_satisfied
 🙁 mood_bad sentiment_dissatisfied
 😢 sentiment_sad
 😟 sentiment_worried
-🤩 sentiment_excited
+😄 sentiment_excited
 🤒 sick
 👶 child_care
 🤰 pregnant_woman
@@ -747,7 +747,7 @@ tree park nature
 🌾 wheat
 mountain.2 landscape
 pawprint pets
-🐰 cruelty_free
+hare cruelty_free
 🐌 snail
 🦉 owl
 🐀 pest_control_rodent
@@ -904,7 +904,6 @@ creditcard.slash credit_card_off
 wallet.bifold account_balance_wallet wallet
 scalemass balance
 compass.drawing architecture
-🪙 toll
 🍪 cookie
 fork.knife restaurant local_dining
 cup.and.saucer coffee local_cafe | Cafe
@@ -1079,9 +1078,8 @@ letters.0.7x speed_0_7x
 letters.2x speed_2x
 plus.forwardslash.minus.square exposure
 
-wifi.bars.1 wifi_1_bar | Wifi1
-wifi.bars.2 wifi_2_bar | Wifi2
-wifi.bars.0 signal_wifi_0_bar
+wifi.bars.0 wifi_1_bar | Wifi1
+wifi.bars.1 wifi_2_bar | Wifi2
 signal.bars.1 | SignalBars1
 signal.bars.2 | SignalBars2
 signal.bars.3 | SignalBars3
@@ -1239,7 +1237,6 @@ house.lodge cabin chalet
 🪐 planet
 🪷 spa
 🐦‍⬛ raven
-🐷 savings
 💀 skull
 shoeprints footprint
 🦶 barefoot podiatry
@@ -1275,7 +1272,6 @@ star.fill star_rate
 star.leadinghalf.filled star_rate_half
 music.note.square.stack library_music
 music.note.badge.plus music_note_add
-bookmark.badge.flag bookmark_flag
 note.text.badge.plus add_notes
 checkmark.circle.badge.plus add_task
 chart.bar.square insert_chart
@@ -1406,9 +1402,9 @@ moon.fill | MobQuietHoursSolid
 airplane | MobAirplane
 bluetooth | MobBluetooth
 wifi | MobWifi4
-wifi.bars.1 | MobWifi1
-wifi.bars.2 | MobWifi2
-wifi.bars.3 | MobWifi3 Wifi3
+wifi.bars.0 | MobWifi1
+wifi.bars.1 | MobWifi2
+wifi.bars.2 | MobWifi3 Wifi3
 signal.bars.1 | MobSignal1
 signal.bars.2 | MobSignal2
 signal.bars.3 | MobSignal3

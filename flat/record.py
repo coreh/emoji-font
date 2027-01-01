@@ -102,7 +102,7 @@ def puff(self, g, mat, height=1.0):
 def flat(self, g, color):
     if self.solids:
         ob = self.solids[-1][0]
-        NOTES[ob.name].setdefault("marks", []).append((self._xf(g), color))
+        NOTES.setdefault(ob.name, {}).setdefault("marks", []).append((self._xf(g), color))
 
 
 def line(self, pts, color, w=.05, taper=0.0):

@@ -143,12 +143,12 @@ panel("cast", RECT, over=lambda: [(moved(union(*[stroke(arc(0, 0, r, r, 0, 90), 
 put("rss", lambda: union(ell(-.48, -.48, .18), *[stroke(arc(-.6, -.6, r, r, 2, 88), .22) for r in (.66, 1.12)]))
 
 
-@family(r"wifi\.bars\.([0-3])")
+@family(r"wifi\.bars\.([0-2])")
 def wifi_bars(c, m):
     n = int(m[1])
     at = lambda g: moved(g, 0, 0, 1.1)
-    k = union(*[stroke(arc(0, -.44, r, r, 45, 135), .19) for r in (.44, .78, 1.1)[n:]]) if n < 3 else None
-    glyph(c, [(at(fan(n)), BLUE)] + ([(at(k), GREY)] if k else []))
+    rest = union(*[stroke(arc(0, -.44, r, r, 45, 135), .19) for r in (.44, .78, 1.1)[n:]])
+    glyph(c, [(at(fan(n)), BLUE), (at(rest), GREY)])
 
 
 @family(r"signal\.bars\.([0-5])")

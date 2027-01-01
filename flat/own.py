@@ -7,6 +7,7 @@ from emojikit.props import Model
 from icons import DRAWN
 from emojikit.shapes import *
 from emojikit.signs import rotated
+from sf.marks import fan
 
 DEEP = "#8C9BC8"                                            # lines on steel and paper
 
@@ -238,3 +239,21 @@ def greeting(c):
     m.slab(poly((.3, -.72), (.92, -.6), (.92, .8), (.3, .72), r=.04), .05, "white", z=-.1)
     m.slab(rbox(-.82, -.86, .52, .86, .07), .1, "pink", z=.05)
     m.slab(heart(-.15, .02, .42), .1, "red", z=.2)
+
+
+@own("🪐")
+def ringed_planet(c):
+    m = Model(c, 0, 0, 0, (0, 0, 24))
+    band = ell(0, 0, 1.0, .34).difference(ell(0, 0, .8, .2))
+    m.slab(band, .1, "crust")
+    ob = m.slab(ell(0, 0, .6), .1, "gold", z=.1)
+    m.print(ob, [(rbox(-.7, .2, .7, .32, .01), "#F0A040")])
+    m.slab(band.intersection(rbox(-1.1, -.5, 1.1, 0, .001)).buffer(.045), .1, "white", z=.2)
+    m.slab(band.intersection(rbox(-1.1, -.5, 1.1, 0, .001)), .1, "crust", z=.3)
+
+
+# In one colour the unlit part of a signal would look lit.
+for _n in range(3):
+    MONO[f"wifi.bars.{_n}@small"] = lambda c, n=_n: Model(c).slab(fan(n), .1, "blue")
+for _n in range(1, 6):
+    MONO[f"signal.bars.{_n}@small"] = lambda c, n=_n: Model(c).slab(union(*[rbox(-.9+i*.38, -.72, -.62+i*.38, (-.36+i*.28) if i < n else -.58, .05) for i in range(5)]), .1, "blue")
